@@ -18,7 +18,14 @@ act.findLyrics=async d=>{const s=song(d.id);openSheet(`<h2>Lyrics for ${esc(show
 act.backToHits=d=>showHits(song(d.id));
 const readHit=(x,s)=>trimCredits(parseLyrics(x.syncedLyrics||x.plainLyrics).lines,s.title);
 act.seeLyrics=d=>{const s=song(d.id),x=hits[+d.i],l=readHit(x,s);openSheet(`<h2>Is this the song?</h2><p>${about(x,lengthOf(s))}</p><div class="box">${l.slice(0,3).map(v=>`<p style="color:var(--fg)">${esc(show(v.zh))}</p>`).join('')}<small>${l.length} lines</small></div>${s.lines.length?'<p>This replaces the lyrics you have now. English for matching lines is kept.</p>':''}<div class="grid"><button data-a="backToHits" data-id="${s.id}">Back</button><button class="primary" data-a="useLyrics" data-id="${s.id}" data-i="${d.i}">Use these lyrics</button></div>`)};
-act.useLyrics=async d=>{const s=song(d.id),x=hits[+d.i],old=s.lines,ready=s.times;s.lines=readHit(x,s).map(l=>{const o=old.find(k=>k.zh===l.zh);return{...l,en:l.en||o?.en||'',py:o?.py}});s.est=false;
- if(!s.audio&&ready?.length===s.lines.length)s.lines.forEach((l,i)=>[l.t,l.e]=ready[i]);await save();close();loop=false;looped=null;go('karaoke',{id:s.id,fix:lengthOf(s)>0&&x.gap>2});
- toast(!x.syncedLyrics?'Lyrics added. Use Tap along to time them.':x.gap>2?'Lyrics added. If they are early or late, use First line starts now.':'Lyrics added')};
+async function applyHit(s,x){const old=s.lines,ready=s.times;s.lines=readHit(x,s).map(l=>{const o=old.find(k=>k.zh===l.zh);return{...l,en:l.en||o?.en||'',py:o?.py}});s.est=false;
+ const exact=!s.audio&&ready?.length===s.lines.length;if(exact)s.lines.forEach((l,i)=>[l.t,l.e]=ready[i]);await save();return exact||!!x.syncedLyrics&&(x.gap<=2)}
+act.useLyrics=async d=>{const s=song(d.id),x=hits[+d.i],ok=await applyHit(s,x);close();loop=false;looped=null;go('karaoke',{id:s.id,fix:!ok&&!!x.syncedLyrics});
+ toast(ok?'Lyrics added':!x.syncedLyrics?'Lyrics added. Use Tap along to time them.':'Lyrics added. If they are early or late, use First line starts now.')};
+/* shared songs carry timing but no lyrics, so each device looks the lyrics up for itself */
+const tried=new Set();
+autoLyrics=async s=>{if(tried.has(s.id))return;tried.add(s.id);const here=()=>R.v==='karaoke'&&R.id===s.id&&!$('#dlg').open;lyricsFor=s.id;if(here())render(true);let ok=null;
+ try{for(let i=0;i<32&&!lengthOf(s);i++)await pause(250);const name=t2s(s.title.replace(/[(（\[].*$/,'').trim()),found=(await searchLyrics(s)).filter(x=>x.syncedLyrics&&t2s(x.trackName||'').includes(name)),n=s.times?.length,known=lengthOf(s)>0;
+  const x=found.find(x=>n&&x.gap<=20&&readHit(x,s).length===n)||found.find(x=>known&&x.gap<=15);if(x&&!s.lines.length&&S.songs.includes(s))ok=await applyHit(s,x)}catch{}
+ if(lyricsFor===s.id)lyricsFor=null;if(!here())return;const f=R.fix;R.fix=ok===false||f;render(true);toast(ok?'Synced lyrics added':ok===false?'Lyrics added. If they are early or late, use First line starts now.':'No sure match for the lyrics. Tap Find lyrics to choose.')};
 act.firstNow=()=>{const s=song(R.id),f=s.lines.find(l=>l.t!=null);if(!f)return;const n=M.t-f.t;for(const l of s.lines){if(l.t!=null)l.t=Math.max(0,+(l.t+n).toFixed(2));if(l.e!=null)l.e=+(l.e+n).toFixed(2)}save();cur=-1;s.lines.forEach((_,i)=>label(s,i));toast('All lines moved to match')};
