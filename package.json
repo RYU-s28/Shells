@@ -1,0 +1,13 @@
+{
+  "name": "shells",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Learn Mandarin through karaoke, synced lyrics and spaced repetition.",
+  "scripts": {
+    "start": "python3 -m http.server 4178",
+    "build:dict": "node tools/build-dict.js"
+  },
+  "devDependencies": {
+    "cedict-json": "1.3.20251213"
+  }
+}
