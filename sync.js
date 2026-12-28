@@ -24,7 +24,7 @@ primeSync=async()=>{const base=fresh(),known=S.dev;S.del??={};S.knownAt??={};S.d
  for(const l of LISTS)for(const o of S[l])if(o.mod===undefined){const f=base[l].find(x=>x.id===o.id);const same=f&&print({...f,added:0})===print({...o,added:0});o.mod=same?0:Date.now()}
  for(const w of S.known)S.knownAt[w]??=Date.now();
  if(!known)S.dev[DEV]=JSON.parse(JSON.stringify(S.log));
- for(const s of S.songs)if(s.audio&&!s.audV){s.audV=uid();s.mod=Date.now();await put('audv:'+s.id,s.audV)}
+ for(const s of S.songs)if(s.audio&&!s.audV&&!s.remote){s.audV=uid();s.mod=Date.now();await put('audv:'+s.id,s.audV)}
  takeSnap()};
 
 /* ---------- merge: newest edit wins per song, card and playlist ---------- */
@@ -68,7 +68,7 @@ async function pull(){const libs=await list(prop('shells','library'));for(const 
 async function getAudio(s){const b=await(await api(`${DRIVE}/files/${clean(s.driveId)}?alt=media`)).blob();await put('audio:'+s.id,b);await put('audv:'+s.id,s.driveV);if(loaded===s.id&&A.paused)loaded=null}
 async function run(){say('Syncing…');const dir=await folder();let libs=await pull();
  const files=await list(prop('shells','audio')),byId=new Map(files.map(f=>[f.id,f]));let n=0;const failed=[];
- for(const s of[...S.songs]){if(!s.audio)continue;const have=await get('audv:'+s.id);
+ for(const s of[...S.songs]){if(!s.audio||s.remote)continue;const have=await get('audv:'+s.id);
   try{if(have===s.audV&&(s.driveV!==s.audV||!byId.has(s.driveId))){say(`Uploading ${s.title}…`);const b=await get('audio:'+s.id);if(!b)continue;const v=s.audV,ext=(s.audio.match(/\.\w+$/)||['.mp3'])[0],id=byId.has(s.driveId)?s.driveId:null;const f=await upload({name:s.title+ext,appProperties:{shells:'audio',song:s.id},...(id?{}:{parents:[dir]})},b,id);s.driveId=f.id;s.driveV=v;byId.set(f.id,f);save.quiet();n++}
   else if(have!==s.audV&&s.driveV===s.audV&&byId.has(s.driveId)){say(`Downloading ${s.title}…`);await getAudio(s);n++}}catch(e){if(!tok||/full/.test(e.message))throw e;failed.push(s.title)}}
  /* write the library last, merging again if another device wrote meanwhile */

@@ -35,7 +35,7 @@ To set it up for your own copy:
 A song with a YouTube link and no audio file plays its video inside Shells, with synced lyrics. **Find lyrics** looks up a match on [LRCLIB](https://lrclib.net/) and keeps it on your device.
 
 ## Shared song list
-Anyone can see approved songs and suggest new ones, with no login. The list holds titles, artists, YouTube videos, word lists and line timing. It never holds audio or lyrics.
+Anyone can see approved songs and suggest new ones, with no login. The list holds titles, artists, YouTube videos, word lists and line timing. Audio and lyrics are never included, except for recordings people made themselves (below).
 
 1. Create a Google Sheet, then open **Extensions → Apps Script**.
 2. Replace the code there with [`apps-script/Code.gs`](apps-script/Code.gs) and save.
@@ -44,6 +44,14 @@ Anyone can see approved songs and suggest new ones, with no login. The list hold
 5. Put the web app address in `config.js` as `SHELLS_SHARED_URL`.
 
 New songs wait in the `Songs` tab. Tick **Approved** to show one to everyone.
+
+## Share your own recordings
+People can play a recording you made yourself, or have permission to share, without logging in. The file stays in your Drive, and only that file becomes public. Released songs are refused, but the check can miss some, so look before you approve.
+
+1. In Google Cloud, open **APIs & Services → Credentials → Create credentials → API key**.
+2. Restrict the key to the **Google Drive API** and to your site's address (for example `https://ryu-s28.github.io/*`).
+3. Put it in `config.js` as `SHELLS_GOOGLE_API_KEY`. The key is visible to visitors by design, which is why the restrictions matter.
+4. In Shells, open a song's options and choose **Share my own recording**, then tick **Approved** in the Sheet.
 
 ## Rebuild the dictionary
 `dict.js` is generated. To make it again:
