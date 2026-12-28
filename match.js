@@ -1,13 +1,13 @@
 'use strict';
 /* Automatic word timing for songs with an audio file. In each line it looks for the moments where the sound of
    the voice changes, then picks one per character, preferring an even rhythm. Tapped lines are never changed.
-   YouTube videos can't be used: a page is not allowed to read their sound. */
+   It is used when hear.js can't make out the words, and to fill in between the words it did hear. */
 const HOP=.01,FFT=512,FSR=16000;
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
  for(let len=2;len<=n;len<<=1){const h=len>>1,st=n/len;for(let i=0;i<n;i+=len)for(let k=0;k<h;k++){const c=FCOS[k*st],s=FSIN[k*st],a=i+k,b=a+h,x=re[b]*c-im[b]*s,y=re[b]*s+im[b]*c;re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y}}}
 const FCOS=Float32Array.from({length:FFT/2},(_,k)=>Math.cos(2*Math.PI*k/FFT)),FSIN=Float32Array.from({length:FFT/2},(_,k)=>-Math.sin(2*Math.PI*k/FFT));
 /* for every 10 ms: how much the centred sound (where singers usually sit) changes, and how loud it is */
-async function voiceChanges(blob){const ac=new OfflineAudioContext(2,FSR,FSR),buf=await ac.decodeAudioData(await blob.arrayBuffer()),L=buf.getChannelData(0),Q=buf.numberOfChannels>1?buf.getChannelData(1):L,H=Math.round(HOP*FSR),n=Math.max(0,Math.floor((L.length-FFT)/H)),B=22;
+async function voiceChanges(blob,mono){const ac=new OfflineAudioContext(2,FSR,FSR),buf=mono?{duration:mono.length/FSR}:await ac.decodeAudioData(await blob.arrayBuffer()),L=mono||buf.getChannelData(0),Q=!mono&&buf.numberOfChannels>1?buf.getChannelData(1):L,H=Math.round(HOP*FSR),n=Math.max(0,Math.floor((L.length-FFT)/H)),B=22;
  const lo=200,hi=5000,edge=Array.from({length:B+1},(_,b)=>Math.round(lo*(hi/lo)**(b/B)*FFT/FSR)),bands=Array.from({length:n},()=>null),loud=new Float32Array(n),win=Float32Array.from({length:FFT},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/FFT)),re=new Float32Array(FFT),im=new Float32Array(FFT);
  for(let f=0;f<n;f++){if(f%1500===0)await new Promise(r=>setTimeout(r));const o=f*H;for(let i=0;i<FFT;i++){re[i]=win[i]*(L[o+i]+Q[o+i])/2;im[i]=win[i]*(L[o+i]-Q[o+i])/2}fft(re,im);
   /* one transform holds both signals: middle in the real input, sides in the imaginary input */
@@ -41,8 +41,11 @@ function pickPhrases(v,l,to,N){const a=(l.a||[]).filter(p=>p[0]<N);if(a.length<2
  return out.every((x,i)=>!i||x>=out[i-1])?out:pickStarts(v,l.t,to,N)}
 const matchKey=s=>{let h=0;for(const ch of s.lines.map(l=>l.zh+(l.t!=null)).join(''))h=(h*31+ch.codePointAt(0))|0;return h+':'+(s.audV||s.remote||s.audio)};
 let matching=null;
-async function autoMatch(s,loud){if(matching||!s?.audio)return;matching=s.id;try{if(loud)toast('Listening for each word…');const n=await matchWords(s);s.matched=matchKey(s);await save();if(R.v==='karaoke'&&R.id===s.id){s.lines.forEach((_,i)=>label(s,i));cur=-1;if($('#unmatch'))$('#unmatch').hidden=!n;if($('#timeNote'))$('#timeNote').innerHTML=timeNote(s,false)}if(loud||n)toast(n?'Word timing matched to the singing':'No clear word starts found. Try tapping them instead.')}catch(e){if(loud)toast(e.name==='EncodingError'?'This file could not be read.':e.message)}matching=null}
+async function autoMatch(s,loud){if(matching||!s?.audio)return;matching=s.id;try{let n=0;/* the real listener needs one download, so it starts when asked for and runs by itself after that */
+ if(loud||await hearSaved())try{n=await hearLyrics(s)}catch(e){if(loud&&e.message!=='faint')toast(hearFail(e));if(e.message==='download'&&!loud)return void(matching=null)}
+ if(!n&&s.lines.some(l=>l.t==null)){if(!loud){matching=null;return}await autoTime(s.id)}
+ if(!n)n=await matchWords(s);s.matched=matchKey(s);await save();if(R.v==='karaoke'&&R.id===s.id){s.lines.forEach((_,i)=>label(s,i));cur=-1;if($('#unmatch'))$('#unmatch').hidden=!n;if($('#timeNote'))$('#timeNote').innerHTML=timeNote(s,false)}if(loud||n)toast(n?'Word timing matched to the singing':'No clear word starts found. Try tapping them instead.')}catch(e){if(loud)toast(e.name==='EncodingError'?'This file could not be read.':e.message)}matching=null}
 act.match=()=>autoMatch(song(R.id),true);
-act.unmatch=async()=>{const s=song(R.id);for(const l of s.lines)if(l.cc){delete l.c;delete l.cc}s.matched=matchKey(s);await save();render(true);toast('Automatic word timing removed')};
+act.unmatch=async()=>{const s=song(R.id);for(const l of s.lines)if(l.cc){delete l.c;delete l.cc;delete l.h}s.matched=matchKey(s);await save();render(true);toast('Automatic word timing removed')};
 /* runs once by itself when a song with audio and timed lines is opened */
-wordMatch=s=>{if(s.audio&&s.lines.some(l=>l.t!=null&&!l.c)&&s.matched!==matchKey(s))setTimeout(()=>{if(R.v==='karaoke'&&R.id===s.id)autoMatch(s)},800)};
+wordMatch=s=>{if(s.audio&&s.lines.some(l=>!l.c)&&s.matched!==matchKey(s))setTimeout(()=>{if(R.v==='karaoke'&&R.id===s.id)autoMatch(s)},800)};

@@ -65,9 +65,9 @@ async function lookUp(s,asked){const here=()=>R.v==='karaoke'&&R.id===s.id&&!$('
  if(!how&&s.audio&&s.lines.length&&!anyTime(s)){if(here())toast('Not on LRCLIB. Listening to your song…');try{await autoTime(s.id);how='guess'}catch{}}
  await save();if(lyricsFor===s.id)lyricsFor=null;if(!here())return how;R.fix=how==='near'||R.fix;render(true);
  if(!quiet)toast({exact:'Synced lyrics added',timed:'Line times added from LRCLIB',kept:'Your line times already match LRCLIB',near:s.audio?'Lyrics added':'Lyrics added. If they are early or late, use First line starts now.',guess:'Timing estimated from your file'}[how]||(failed?'Could not reach LRCLIB. Try again in a moment.':'No sure match on LRCLIB. Tap Find lyrics to choose.'));return how}
-act.autoAll=async(d,b)=>{const s=song(R.id);if(lyricsFor)return;b.disabled=true;await lookUp(s,true);if(R.v==='karaoke'&&R.id===s.id&&s.audio&&!R.gone&&anyTime(s))await autoMatch(s,true)};
-timeNote=(s,vid)=>{const own=s.lines.filter(l=>l.c&&!l.cc).length,heard=s.lines.filter(l=>l.cc).length,ph=s.lines.filter(l=>l.a&&!l.c).length;
- return[own?`${own} ${own===1?'line':'lines'} with exact word times`:'',heard?`${heard} matched to the singing`:'',ph?`${ph} using LRCLIB phrase times`:''].filter(Boolean).join(' · ')+(vid?`${own||heard||ph?'<br>':''}Words are estimated, because YouTube’s sound can’t be read. If lines are early or late, use the captions. For closer word times, add the audio file.`:'')};
+act.autoAll=async(d,b)=>{const s=song(R.id);if(lyricsFor)return;b.disabled=true;await lookUp(s,true);if(R.v==='karaoke'&&R.id===s.id&&s.audio&&!R.gone&&s.lines.length)await autoMatch(s,true)};
+timeNote=(s,vid)=>{const own=s.lines.filter(l=>l.c&&!l.cc).length,heard=s.lines.filter(l=>l.cc&&l.h).length,near=s.lines.filter(l=>l.cc&&!l.h).length,ph=s.lines.filter(l=>l.a&&!l.c).length;
+ return[own?`${own} ${own===1?'line':'lines'} with exact word times`:'',heard?`${heard} timed by listening`:'',near?`${near} matched by rhythm`:'',ph?`${ph} using LRCLIB phrase times`:''].filter(Boolean).join(' · ')+(vid?`${own||heard||ph?'<br>':''}${heard?'':'Words are estimated until Shells hears the song. '}Listen while it plays, or add the audio file for the closest times.`:!heard&&!own?`${heard||own||near||ph?'<br>':''}Shells can listen for each word. The first time downloads 36 MB.`:'')};
 /* ---------- YouTube captions ---------- */
 /* YouTube only lets a video's owner download captions, so the person pastes the transcript or picks a caption
    file. A transcript shows whole seconds, so its times are up to a second off. */

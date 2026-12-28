@@ -38,13 +38,15 @@ When you open a song without line times, Shells looks it up on LRCLIB by title, 
 
 How the word highlight is timed, best first:
 1. **Tapped by you**: choose **Tap each word myself** in Karaoke. These times are never changed by automatic timing.
-2. **Matched to the singing**: for songs with an audio file, Shells listens for each character. It is a best guess.
+2. **Timed by listening**: a small speech model on your device listens for the lyrics you already have, and characters that sound the same. What it can't make out is filled in from the rhythm. Songs with an audio file are read directly. For YouTube songs, **Listen while it plays** uses your microphone.
 3. **LRCLIB phrases**: some songs there have phrase times, usually one or two per Chinese line. Characters are estimated between them.
 4. **Estimated** from the line's start and end.
 
 YouTube only lets a video's owner download captions, so **Use the video's captions** takes a pasted transcript or an SRT or VTT file. If the words match, the lyrics you have keep their finer timing and are moved as a whole to fit the video.
 
-YouTube's sound can't be read by a web page, so those songs use 3 or 4 unless you tap them or add the audio file. **Time words automatically** runs the lookup and matching again.
+The listener downloads once (36 MB) when you first use it and then stays in the browser. The sound is never saved or sent. It understands Mandarin only.
+
+YouTube's sound can't be read by a web page, so those songs use 3 or 4 until you let Shells listen, tap them or add the audio file. **Time words automatically** runs the lookup and matching again.
 
 ## Search YouTube in the app
 The search box in **Music** looks through your songs, the Tide Pool and YouTube, and labels each group. To turn on the YouTube part:
@@ -89,5 +91,7 @@ npm run build:dict
 - Lyric lookup: [LRCLIB](https://lrclib.net/). Lyrics belong to their owners.
 - Font: Nunito, SIL Open Font License 1.1
 - Icons: [Lucide](https://lucide.dev/), ISC
+
+- Listener: [`vendor/hear/model.int8.onnx`](vendor/hear), an 8-bit version of sherpa-onnx-streaming-zipformer-small-ctc-zh-2025-04-01 by [k2-fsa](https://github.com/k2-fsa/sherpa-onnx), Apache 2.0, taken unchanged from the npm package `ptmaker-asr-zh-ctc` 1.0.0. It runs with [ONNX Runtime Web](https://onnxruntime.ai/) 1.22.0, MIT.
 
 License texts are in [`licenses/`](licenses).
