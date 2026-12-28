@@ -19,7 +19,17 @@ npm start
 
 Then open http://localhost:4178. Use Chrome for pronunciation practice.
 
-Songs, lyrics and progress stay in your browser. Nothing is uploaded, and no audio is included in this repository.
+Songs, lyrics and progress stay in your browser unless you connect Google Drive. No audio is included in this repository.
+
+## Google Drive sync
+Shells can keep songs, lyrics, cards and progress the same on every device, using a `Shells library` folder in your own Google Drive. It asks only for the `drive.file` permission, so it can see only files it made. You can move that folder anywhere in your Drive.
+
+To set it up for your own copy:
+1. In [Google Cloud](https://console.cloud.google.com/), create a project and enable the **Google Drive API**.
+2. In **Google Auth platform**, set up the app, choose **External**, and add your Google account under **Audience → Test users**.
+3. In **Clients**, create a **Web application** client. Under **Authorized JavaScript origins**, add the site's address, such as `https://ryu-s28.github.io`.
+4. Put the client ID in `config.js`. It is public by design. Never add a client secret.
+5. In Shells, open **Progress → Connect Google Drive** on each device.
 
 ## Rebuild the dictionary
 `dict.js` is generated. To make it again:
