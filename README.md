@@ -31,6 +31,20 @@ To set it up for your own copy:
 4. Put the client ID in `config.js`. It is public by design. Never add a client secret.
 5. In Shells, open **Progress → Connect Google Drive** on each device.
 
+## YouTube and lyrics
+A song with a YouTube link and no audio file plays its video inside Shells, with synced lyrics. **Find lyrics** looks up a match on [LRCLIB](https://lrclib.net/) and keeps it on your device.
+
+## Shared song list
+Anyone can see approved songs and suggest new ones, with no login. The list holds titles, artists, YouTube videos, word lists and line timing. It never holds audio or lyrics.
+
+1. Create a Google Sheet, then open **Extensions → Apps Script**.
+2. Replace the code there with [`apps-script/Code.gs`](apps-script/Code.gs) and save.
+3. Choose `setup`, press **Run**, and allow access. The script can reach only that Sheet.
+4. Choose **Deploy → New deployment → Web app**. Set **Execute as** to **Me** and **Who has access** to **Anyone**.
+5. Put the web app address in `config.js` as `SHELLS_SHARED_URL`.
+
+New songs wait in the `Songs` tab. Tick **Approved** to show one to everyone.
+
 ## Rebuild the dictionary
 `dict.js` is generated. To make it again:
 
@@ -42,6 +56,7 @@ npm run build:dict
 ## Credits
 - Dictionary: [CC-CEDICT](https://cc-cedict.org/), CC BY-SA 4.0. `dict.js` is a trimmed version that uses Taiwan readings where listed, under the same license.
 - Character conversion: [opencc-js](https://github.com/nk2028/opencc-js) and OpenCC, MIT and Apache 2.0
+- Lyric lookup: [LRCLIB](https://lrclib.net/). Lyrics belong to their owners.
 - Font: Nunito, SIL Open Font License 1.1
 - Icons: [Lucide](https://lucide.dev/), ISC
 

@@ -63,7 +63,7 @@ async function folder(){const f=await list(prop('shells','folder'));if(f[0])retu
 /* ---------- sync ---------- */
 const say=t=>{status=t;const e=$('#syncState');if(e)e.textContent=t};
 const store=()=>{takeSnap();return put('state',JSON.parse(JSON.stringify(S)))};
-const shared=()=>{const{last,...x}=S;return JSON.stringify(x)};
+const libraryJSON=()=>{const{last,...x}=S;return JSON.stringify(x)};
 async function pull(){const libs=await list(prop('shells','library'));for(const l of libs){const r=await(await api(`${DRIVE}/files/${l.id}?alt=media`)).json();if(!Array.isArray(r.songs)||!Array.isArray(r.cards))throw Error('The library file in Drive could not be read.');track();merge(r);await store()}return libs}
 async function getAudio(s){const b=await(await api(`${DRIVE}/files/${clean(s.driveId)}?alt=media`)).blob();await put('audio:'+s.id,b);await put('audv:'+s.id,s.driveV);if(loaded===s.id&&A.paused)loaded=null}
 async function run(){say('Syncing…');const dir=await folder();let libs=await pull();
@@ -73,13 +73,13 @@ async function run(){say('Syncing…');const dir=await folder();let libs=await p
   else if(have!==s.audV&&s.driveV===s.audV&&byId.has(s.driveId)){say(`Downloading ${s.title}…`);await getAudio(s);n++}}catch(e){if(!tok||/full/.test(e.message))throw e;failed.push(s.title)}}
  /* write the library last, merging again if another device wrote meanwhile */
  for(let i=0;i<4;i++){const now=await list(prop('shells','library'));if(now.map(f=>f.id+f.version).join()!==libs.map(f=>f.id+f.version).join()){libs=await pull();continue}break}
- track();await upload({name:'shells-library.json',appProperties:{shells:'library'},...(libs[0]?{}:{parents:[dir]})},new Blob([shared()],{type:'application/json'}),libs[0]?.id);
+ track();await upload({name:'shells-library.json',appProperties:{shells:'library'},...(libs[0]?{}:{parents:[dir]})},new Blob([libraryJSON()],{type:'application/json'}),libs[0]?.id);
  for(const f of libs.slice(1))await trash(f.id);
  for(const f of files){const id=f.appProperties?.song;if(id&&S.del[id]&&!song(id))await trash(f.id)}
  for(const id in S.del)if(!song(id)&&await get('audv:'+id)){await del('audio:'+id);await del('audv:'+id)}
  await store();const at=new Date();ls('shells-synced',String(+at));say(failed.length?`Could not sync the audio for ${failed.join(', ')}. It will try again next time.`:'Synced at '+at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));return n}
 const trash=id=>api(`${DRIVE}/files/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{"trashed":true}'});
-const calm=()=>!['edit','tap','session','recall','talk'].includes(R.v)&&!$('#dlg').open&&A.paused&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+const calm=()=>!['edit','tap','session','recall','talk'].includes(R.v)&&!$('#dlg').open&&M.paused&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
 async function sync(loud){if(!syncable||!live())return;if(R.v==='edit'||R.v==='tap'){again=true;return}if(busy){again=true;return busy}clearTimeout(timer);
  busy=(async()=>{try{await run();if(loud)toast('Your library is synced')}catch(e){say(e.message==='Failed to fetch'?'You are offline. Changes are kept here until you sync.':e.message);if(loud)toast(status)}})();await busy;busy=null;if(calm())render(true);if(again){again=false;later()}}
 const later=()=>{if(!syncable||!linked()||!live())return;clearTimeout(timer);timer=setTimeout(()=>sync(),4000)};
