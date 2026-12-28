@@ -46,7 +46,7 @@ Anyone can see approved songs and suggest new ones, with no login. The list hold
 New songs wait in the `Songs` tab. Tick **Approved** to show one to everyone.
 
 ## Share your own recordings
-People can play a recording you made yourself, or have permission to share, without logging in. The file stays in your Drive, and only that file becomes public. Released songs are refused, but the check can miss some, so look before you approve.
+People can play a recording you made yourself, or have permission to share, without logging in. The file stays in your Drive, and only that file becomes public. Sharing asks for a confirmation that you own or have permission to share the recording. Nothing checks this automatically, so look before you approve.
 
 1. In Google Cloud, open **APIs & Services → Credentials → Create credentials → API key**.
 2. Restrict the key to the **Google Drive API** and to your site's address (for example `https://ryu-s28.github.io/*`).
