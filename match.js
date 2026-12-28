@@ -1,0 +1,38 @@
+'use strict';
+/* Automatic word timing for songs with an audio file. In each line it looks for the moments where the sound of
+   the voice changes, then picks one per character, preferring an even rhythm. Tapped lines are never changed.
+   YouTube videos can't be used: a page is not allowed to read their sound. */
+const HOP=.01,FFT=512,FSR=16000;
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+ for(let len=2;len<=n;len<<=1){const h=len>>1,st=n/len;for(let i=0;i<n;i+=len)for(let k=0;k<h;k++){const c=FCOS[k*st],s=FSIN[k*st],a=i+k,b=a+h,x=re[b]*c-im[b]*s,y=re[b]*s+im[b]*c;re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y}}}
+const FCOS=Float32Array.from({length:FFT/2},(_,k)=>Math.cos(2*Math.PI*k/FFT)),FSIN=Float32Array.from({length:FFT/2},(_,k)=>-Math.sin(2*Math.PI*k/FFT));
+/* for every 10 ms: how much the centred sound (where singers usually sit) changes, and how loud it is */
+async function voiceChanges(blob){const ac=new OfflineAudioContext(2,FSR,FSR),buf=await ac.decodeAudioData(await blob.arrayBuffer()),L=buf.getChannelData(0),Q=buf.numberOfChannels>1?buf.getChannelData(1):L,H=Math.round(HOP*FSR),n=Math.max(0,Math.floor((L.length-FFT)/H)),B=22;
+ const lo=200,hi=5000,edge=Array.from({length:B+1},(_,b)=>Math.round(lo*(hi/lo)**(b/B)*FFT/FSR)),bands=Array.from({length:n},()=>null),loud=new Float32Array(n),win=Float32Array.from({length:FFT},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/FFT)),re=new Float32Array(FFT),im=new Float32Array(FFT);
+ for(let f=0;f<n;f++){if(f%1500===0)await new Promise(r=>setTimeout(r));const o=f*H;for(let i=0;i<FFT;i++){re[i]=win[i]*(L[o+i]+Q[o+i])/2;im[i]=win[i]*(L[o+i]-Q[o+i])/2}fft(re,im);
+  /* one transform holds both signals: middle in the real input, sides in the imaginary input */
+  const v=new Float32Array(B);for(let b=0;b<B;b++){let sum=0,c=0;for(let k=edge[b];k<Math.max(edge[b]+1,edge[b+1]);k++){const j=FFT-k,mr=(re[k]+re[j])/2,mi=(im[k]-im[j])/2,sr=(im[k]+im[j])/2,si=(re[j]-re[k])/2;sum+=Math.max(0,Math.hypot(mr,mi)-Math.hypot(sr,si));c++}v[b]=Math.log1p(20*sum/c)}bands[f]=v}
+ /* a short median drops drum hits but keeps the edges of held sounds; then take away each band's usual level */
+ const K=9,raw=bands.slice(),tmp=[];for(let b=0;b<B;b++){for(let f=0;f<n;f++){tmp.length=0;for(let k=Math.max(0,f-K);k<=Math.min(n-1,f+K);k++)tmp.push(raw[k][b]);tmp.sort((p,q)=>p-q);(bands[f]=b?bands[f]:new Float32Array(B))[b]=tmp[tmp.length>>1]}
+  const q=bands.filter((_,f)=>f%5===0).map(v=>v[b]).sort((p,q)=>p-q),base=q[Math.floor(q.length*.25)]||0;for(let f=0;f<n;f++){bands[f][b]=Math.max(0,bands[f][b]-base);loud[f]=(b?loud[f]:0)+bands[f][b]/B}if(b%4===3)await new Promise(r=>setTimeout(r))}
+ /* compare the 50 ms after with the 50 ms before, so short drum hits count less than a held vowel */
+ const W=5,nov=new Float32Array(n),fall=new Float32Array(n);for(let f=W;f<n-W;f++){let up=0,ch=0;for(let b=0;b<B;b++){let a=0,z=0;for(let k=0;k<W;k++){a+=bands[f+k][b];z+=bands[f-1-k][b]}const d=(a-z)/W;ch+=Math.abs(d);if(d>0)up+=d}nov[f]=up+ch*.35;fall[f]=ch-up}
+ return{nov,fall,loud,at:t=>Math.round((t-FFT/2/FSR)/HOP),dur:buf.duration}}
+/* best start for each of N characters between t0 and t1, in seconds after t0. It tries several moments where the
+   voice may stop, and keeps the rhythm that scores best */
+function pickStarts(v,t0,t1,N){const D=2,a=v.at(t0),n=Math.min(Math.floor((Math.min(v.at(t1),v.nov.length-1)-a)/D),Math.round(N*1.1/(D*HOP)));if(n<N*4)return null;
+ const take=src=>{const x=new Float32Array(n);for(let i=0;i<n;i++)for(let k=0;k<D;k++)x[i]=Math.max(x[i],src[Math.max(0,a+i*D+k)]||0);const top=[...x].sort((p,q)=>p-q)[Math.floor(n*.96)]||1;return x.map(q=>Math.min(1.3,q/top))},s=take(v.nov),off=take(v.fall),ends=[n-1];
+ for(let i=Math.max(N*5,8);i<n-1;i++)if(off[i]>.4&&off[i]>=off[i-1]&&off[i]>off[i+1])ends.push(i);
+ let win=null,top=-1e9;for(const end of ends){const g=(end+1)/N,min=Math.max(4,Math.round(g*.3)),pen=Array.from({length:end+2},(_,d)=>d?.2*Math.log(d/g)**2:0),from=[];let best=s.map((q,i)=>i<=Math.min(20,end)?q-1.2*i*D*HOP:-1e9);
+  for(let c=1;c<N;c++){const nx=new Float32Array(n).fill(-1e9),fr=new Int32Array(n);for(let i=c*min;i<=end;i++){let m=-1e9,w=0;for(let p=Math.max(0,i-Math.round(g*3.5));p<=i-min;p++){const q=best[p]-pen[i-p];if(q>m){m=q;w=p}}nx[i]=m+s[i];fr[i]=w}from.push(fr);best=nx}
+  let i=0,m=-1e9;for(let k=0;k<=end-3;k++){const q=best[k]-.5*pen[end+1-k];if(q>m){m=q;i=k}}m+=1.5*off[end]-.3*N*Math.log(Math.max(1,g*D*HOP/.6));if(m<=top||m<-1e8)continue;top=m;win=[i];for(let c=N-2;c>=0;c--)win.unshift(i=from[c][i])}
+ return win&&win.map((k,j)=>+Math.max(0,k*D*HOP-(j?.04:0)).toFixed(2))}
+async function matchWords(s){const b=remoteAudio.get(s.id)||await get('audio:'+s.id);if(!b)throw Error('This song has no audio file here.');const v=await voiceChanges(b);let n=0;
+ for(const[i,l]of s.lines.entries()){if(l.t==null||l.c&&!l.cc)continue;const N=lineChars(l).length;if(!N)continue;const nx=s.lines.slice(i+1).find(o=>o.t!=null),to=Math.min(nx?nx.t:v.dur,l.e>l.t+.15*N?l.e+.2:1e9),c=N>1?pickStarts(v,l.t,to,N):null;if(c){l.c=c;l.cc=1;n++}if(i%8===7)await new Promise(r=>setTimeout(r))}return n}
+const matchKey=s=>{let h=0;for(const ch of s.lines.map(l=>l.zh+(l.t!=null)).join(''))h=(h*31+ch.codePointAt(0))|0;return h+':'+(s.audV||s.remote||s.audio)};
+let matching=null;
+async function autoMatch(s,loud){if(matching||!s?.audio)return;matching=s.id;try{if(loud)toast('Listening for each word…');const n=await matchWords(s);s.matched=matchKey(s);await save();if(R.v==='karaoke'&&R.id===s.id&&$('#unmatch'))$('#unmatch').hidden=!n;if(loud||n)toast(n?'Word timing matched to the singing':'No clear word starts found. Try tapping them instead.')}catch(e){if(loud)toast(e.name==='EncodingError'?'This file could not be read.':e.message)}matching=null}
+act.match=()=>autoMatch(song(R.id),true);
+act.unmatch=async()=>{const s=song(R.id);for(const l of s.lines)if(l.cc){delete l.c;delete l.cc}s.matched=matchKey(s);await save();render(true);toast('Automatic word timing removed')};
+/* runs once by itself when a song with audio and timed lines is opened */
+wordMatch=s=>{if(s.audio&&s.lines.some(l=>l.t!=null&&!l.c)&&s.matched!==matchKey(s))setTimeout(()=>{if(R.v==='karaoke'&&R.id===s.id)autoMatch(s)},800)};

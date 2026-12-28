@@ -34,6 +34,8 @@ To set it up for your own copy:
 ## YouTube and lyrics
 A song with a YouTube link and no audio file plays its video inside Shells, with synced lyrics. **Find lyrics** looks up a match on [LRCLIB](https://lrclib.net/) and keeps it on your device.
 
+The highlight inside each line is an estimate until you time it. In Karaoke, choose **Tap each word to match the singing** and tap once per character. For songs with an audio file, Shells also listens for each word by itself. That is a best guess, and tapped lines are never changed. YouTube videos can only be tapped. LRC files that already time each word are used as they are.
+
 ## Tide Pool: the shared song list
 Anyone can see shared songs and suggest new ones, with no login. The list holds titles, artists, small cover images, YouTube videos, word lists and line timing. Audio and lyrics are never included, except for recordings people made themselves (below).
 

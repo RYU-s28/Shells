@@ -18,8 +18,8 @@ act.findLyrics=async d=>{const s=song(d.id);openSheet(`<h2>Lyrics for ${esc(show
 act.backToHits=d=>showHits(song(d.id));
 const readHit=(x,s)=>trimCredits(parseLyrics(x.syncedLyrics||x.plainLyrics).lines,s.title);
 act.seeLyrics=d=>{const s=song(d.id),x=hits[+d.i],l=readHit(x,s);openSheet(`<h2>Is this the song?</h2><p>${about(x,lengthOf(s))}</p><div class="box">${l.slice(0,3).map(v=>`<p style="color:var(--fg)">${esc(show(v.zh))}</p>`).join('')}<small>${l.length} lines</small></div>${s.lines.length?'<p>This replaces the lyrics you have now. English for matching lines is kept.</p>':''}<div class="grid"><button data-a="backToHits" data-id="${s.id}">Back</button><button class="primary" data-a="useLyrics" data-id="${s.id}" data-i="${d.i}">Use these lyrics</button></div>`)};
-async function applyHit(s,x){const old=s.lines,ready=s.times;s.lines=readHit(x,s).map(l=>{const o=old.find(k=>k.zh===l.zh);return{...l,en:l.en||o?.en||'',py:o?.py}});s.est=false;
- const exact=!s.audio&&ready?.length===s.lines.length;if(exact)s.lines.forEach((l,i)=>[l.t,l.e]=ready[i]);await save();return exact||!!x.syncedLyrics&&(x.gap<=2)}
+async function applyHit(s,x){const old=s.lines,ready=s.times;s.lines=readHit(x,s).map(l=>{const o=old.find(k=>k.zh===l.zh);return{...l,en:l.en||o?.en||'',py:o?.py,c:l.c||o?.c}});s.est=false;
+ const exact=!s.audio&&ready?.length===s.lines.length;if(exact)s.lines.forEach((l,i)=>{[l.t,l.e]=ready[i];if(ready[i][2])l.c=ready[i][2]});await save();return exact||!!x.syncedLyrics&&(x.gap<=2)}
 act.useLyrics=async d=>{const s=song(d.id),x=hits[+d.i],ok=await applyHit(s,x);close();loop=false;looped=null;go('karaoke',{id:s.id,fix:!ok&&!!x.syncedLyrics});
  toast(ok?'Lyrics added':!x.syncedLyrics?'Lyrics added. Use Tap along to time them.':'Lyrics added. If they are early or late, use First line starts now.')};
 /* shared songs carry timing but no lyrics, so each device looks the lyrics up for itself */

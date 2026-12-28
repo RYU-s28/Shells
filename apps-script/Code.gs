@@ -112,10 +112,13 @@ function doPost(e) {
   if (!title || !(audio || /^[\w-]{11}$/.test(video))) return reply_({ ok: false, error: 'bad' });
   /* single words only, sorted, so the list never spells out the lyrics */
   const words = [...new Set((Array.isArray(d.words) ? d.words : []).map(String).filter(w => /^[\u3400-\u9fff]{1,6}$/.test(w)))].sort().slice(0, 400);
-  const times = (Array.isArray(d.times) ? d.times : []).slice(0, 300).map(p => [Number(p && p[0]), Number(p && p[1])]).filter(p => p[0] >= 0 && p[0] < 7200 && p[1] >= p[0] && p[1] < 7200);
+  /* when each character starts, in seconds after its line */
+  const offsets = c => (Array.isArray(c) && c.length && c.length <= 120 && c.every((x, i) => typeof x === 'number' && x >= (i ? c[i - 1] : 0) && x < 120) ? c : null);
+  let times = (Array.isArray(d.times) ? d.times : []).slice(0, 300).map(p => [Number(p && p[0]), Number(p && p[1])].concat(offsets(p && p[2]) ? [p[2]] : [])).filter(p => p[0] >= 0 && p[0] < 7200 && p[1] >= p[0] && p[1] < 7200);
+  if (JSON.stringify(times).length > 45000) times = times.map(p => p.slice(0, 2));
 
   const time = v => (typeof v === 'number' && v >= 0 && v < 7200 ? v : null);
-  const lyrics = audio && Array.isArray(d.lyrics) ? d.lyrics.slice(0, 300).filter(Array.isArray).map(l => [text(l[0], 120), text(l[1], 240), time(l[2]), time(l[3])]).filter(l => l[0]) : [];
+  const lyrics = audio && Array.isArray(d.lyrics) ? d.lyrics.slice(0, 300).filter(Array.isArray).map(l => [text(l[0], 120), text(l[1], 240), time(l[2]), time(l[3]), offsets(l[4])]).filter(l => l[0]) : [];
   if (JSON.stringify(lyrics).length > 45000) return reply_({ ok: false, error: 'long' });
 
   const cover = /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(String(d.cover || '')) && d.cover.length <= 16000 ? d.cover : '';
