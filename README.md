@@ -34,7 +34,25 @@ To set it up for your own copy:
 ## YouTube and lyrics
 A song with a YouTube link and no audio file plays its video inside Shells, with synced lyrics. **Find lyrics** looks up a match on [LRCLIB](https://lrclib.net/) and keeps it on your device.
 
-The highlight inside each line is an estimate until you time it. In Karaoke, choose **Tap each word to match the singing** and tap once per character. For songs with an audio file, Shells also listens for each word by itself. That is a best guess, and tapped lines are never changed. YouTube videos can only be tapped. LRC files that already time each word are used as they are.
+When you open a song without line times, Shells looks it up on LRCLIB by title, artist and length, and adds the lyrics or times by itself. If you pasted your own lyrics, only the times are added. If nothing matches and the song has an audio file, line times are estimated from the file.
+
+How the word highlight is timed, best first:
+1. **Tapped by you**: choose **Tap each word myself** in Karaoke. These times are never changed by automatic timing.
+2. **Matched to the singing**: for songs with an audio file, Shells listens for each character. It is a best guess.
+3. **LRCLIB phrases**: some songs there have phrase times, usually one or two per Chinese line. Characters are estimated between them.
+4. **Estimated** from the line's start and end.
+
+YouTube only lets a video's owner download captions, so **Use the video's captions** takes a pasted transcript or an SRT or VTT file. If the words match, the lyrics you have keep their finer timing and are moved as a whole to fit the video.
+
+YouTube's sound can't be read by a web page, so those songs use 3 or 4 unless you tap them or add the audio file. **Time words automatically** runs the lookup and matching again.
+
+## Search YouTube in the app
+The search box in **Music** looks through your songs, the Tide Pool and YouTube, and labels each group. To turn on the YouTube part:
+
+1. In Google Cloud, open **APIs & Services → Library** and enable **YouTube Data API v3**.
+2. Open **Credentials**, choose the API key, and add **YouTube Data API v3** to its allowed APIs. Keep the Google Drive API and the website restriction.
+
+Google allows 100 searches a day for the whole site. After that, Shells links to YouTube until the next day.
 
 ## Tide Pool: the shared song list
 Anyone can see shared songs and suggest new ones, with no login. The list holds titles, artists, small cover images, YouTube videos, word lists and line timing. Audio and lyrics are never included, except for recordings people made themselves (below).
@@ -53,7 +71,7 @@ New songs wait for approval. The owner of the Sheet, and anyone who can edit it,
 People can play a recording you made yourself, or have permission to share, without logging in. The file stays in your Drive, and only that file becomes public. Sharing asks for a confirmation that you own or have permission to share the recording. Nothing checks this automatically, so an admin should before approving it.
 
 1. In Google Cloud, open **APIs & Services → Credentials → Create credentials → API key**.
-2. Restrict the key to the **Google Drive API** and to your site's address (for example `https://ryu-s28.github.io/*`).
+2. Restrict the key to the **Google Drive API** (and **YouTube Data API v3**, if you use YouTube search) and to your site's address (for example `https://ryu-s28.github.io/*`).
 3. Put it in `config.js` as `SHELLS_GOOGLE_API_KEY`. The key is visible to visitors by design, which is why the restrictions matter.
 4. In Shells, open a song's options and choose **Share my own recording**.
 

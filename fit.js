@@ -16,7 +16,7 @@ act.fitSkip=()=>fitMove(song(R.id),true);
 act.fitBack=()=>{const s=song(R.id);if(!R.k){let i=R.i-1;while(i>0&&!lineChars(s.lines[i]).length)i--;if(i>=0&&lineChars(s.lines[i]).length)R.i=i}fitCue(s);M.play();render(true)};
 function fitMove(s,jump){const i=nextLine(s,R.i+1);if(i>=s.lines.length){toast('That was the last line');return act.fitDone()}R.i=i;R.k=0;R.tmp=[];if(jump&&R.on)fitCue(s);render(true)}
 /* keep one finished line, and give the same rhythm to repeats of it that nobody has tapped */
-function fitSave(s,i,at){const l=s.lines[i],last=at.at(-1);l.t=at[0];l.c=at.map(t=>+(t-at[0]).toFixed(2));delete l.cc;if(!(l.e>last+.2))l.e=null;
+function fitSave(s,i,at){const l=s.lines[i],last=at.at(-1);l.t=at[0];l.c=at.map(t=>+(t-at[0]).toFixed(2));delete l.cc;delete l.a;if(!(l.e>last+.2))l.e=null;
  for(const o of s.lines)if(o!==l&&o.zh===l.zh&&(!o.c||o.cc)){o.c=[...l.c];o.cc=1}
  for(let k=i+1,t=last+.2;k<s.lines.length&&s.lines[k].t!=null&&s.lines[k].t<t;k++,t+=.2)s.lines[k].t=+t.toFixed(2);
  s.est=false;save()}
