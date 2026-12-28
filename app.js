@@ -273,7 +273,7 @@ function drawCrop(){const{img,c}=crop,k=Math.max(400/img.width,400/img.height)*c
 const PROMPTS=[['你最近有沒有想到「{w}」？','Has “{w}” come up for you lately?'],['用「{w}」說說你今天過得怎麼樣。','Use “{w}” to talk about your day.'],['跟朋友聊天的時候，你會怎麼用「{w}」？','How would you use “{w}” with a friend?'],['用「{w}」介紹一首你喜歡的歌。','Use “{w}” to describe a song you like.']];
 const session=(q,free)=>go('session',{q:q.map(c=>c.id),done:0,ok:0,flip:false,free});
 const flick=g=>{const id=R.q.shift(),c=S.cards.find(x=>x.id===id);if(!R.free)grade(c,g);if(g){R.done++;R.ok++}else if(R.free||c.last===0){R.q.splice(Math.min(3,R.q.length),0,id)}R.flip=R.py=false;render()};
-async function setAudio(s,f){await put('audio:'+s.id,f);s.audio=f.name;s.audV=uid();await put('audv:'+s.id,s.audV);s.dur=null;if(loaded===s.id)loaded=null;try{navigator.storage?.persist?.()}catch{}}
+async function setAudio(s,f){await put('audio:'+s.id,f);s.audio=f.name;s.audV=uid();await put('audv:'+s.id,s.audV);s.dur=null;if(loaded===s.id)loaded=null;await useFileCover(s,f);try{navigator.storage?.persist?.()}catch{}}
 const readImg=f=>new Promise((r,j)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
 const act={
 go:d=>go(d.v,d.id?{id:d.id}:{...(d.v==='karaoke'&&R.id&&song(R.id)?{id:R.id}:{})}),close,import:()=>go('edit'),edit:d=>{close();go('edit',{id:d.id})},open:d=>{close();go('karaoke',{id:d.id})},pick(){M.pause();S.last=null;go('karaoke')},
@@ -297,7 +297,7 @@ songMenu(d){const s=song(d.id);openSheet(`<h2>${esc(show(s.title))}</h2><button 
 askDel(d){openSheet(`<h2>Delete ${esc(show(song(d.id).title))}?</h2><p>This removes its audio, lyrics and timing. Your saved words stay.</p><div class="grid"><button data-a="close">Keep it</button><button class="danger" data-a="delSong" data-id="${d.id}">Delete song</button></div>`)},
 async delSong(d){if(loaded===d.id){A.pause();loaded=null}await del('audio:'+d.id);await del('audv:'+d.id);S.songs=S.songs.filter(s=>s.id!==d.id);S.playlists.forEach(p=>p.songs=p.songs.filter(x=>x!==d.id));if(S.last===d.id)S.last=null;save();close();toast('Song deleted')},
 newList:()=>openSheet('<h2>New playlist</h2><form data-f="playlist"><label>Name<input id="plName" required></label><button class="primary wide">Create playlist</button></form>'),toList(d){const p=S.playlists.find(x=>x.id===d.pl);p.songs=p.songs.includes(d.id)?p.songs.filter(x=>x!==d.id):[...p.songs,d.id];save();close();render(true)},delList(d){S.playlists=S.playlists.filter(p=>p.id!==d.id);save();go('music');toast('Playlist deleted')},
-cover:d=>coverDialog(song(d.id)),saveCover(d){song(d.id).cover=crop.c.toDataURL('image/jpeg',.82);save();close();render(true)},noCover(d){delete song(d.id).cover;save();close();render(true)},
+cover:d=>coverDialog(song(d.id)),saveCover(d){const s=song(d.id);s.cover=crop.c.toDataURL('image/jpeg',.82);s.autoCover=false;save();close();render(true)},noCover(d){const s=song(d.id);delete s.cover;s.autoCover=false;save();close();render(true)},
 async backup(){const name=`shells-backup-${today()}.json`,data=JSON.stringify(S);const dl=window.claude?.use?await window.claude.use('downloads'):null;if(dl){try{await dl.save({filename:name,data});toast('Backup saved')}catch{toast('The backup was not saved.')}return}if(window.claude?.use)return toast('Downloads are not available here.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click()},
 licenses:()=>openSheet('<h2>Data and licenses</h2><p>Dictionary: CC-CEDICT, CC BY-SA 4.0, trimmed, with Taiwan readings used where listed.</p><p>Character conversion: OpenCC and opencc-js, Apache 2.0 and MIT.</p><p>Font: Nunito, SIL Open Font License. Icons: Lucide, ISC.</p><p>Lyrics you look up come from LRCLIB. Videos play through YouTube.</p><p>Songs and lyrics you add stay in this browser, and in your own Google Drive if you connect it.</p>')};
 const label=(s,i)=>{const b=$(`#lyrics .num[data-i="${i}"]`);if(b&&s.lines[i].t!=null)b.textContent=clock(s.lines[i].t)};
@@ -336,6 +336,6 @@ for(const n of['pointerup','pointercancel'])document.addEventListener(n,e=>{if(!
 
 /* ---------- start ---------- */
 async function start(d){idb=await openDB();try{const s=await get('state');if(s){const b=fresh();S={...b,...s,set:{...b.set,...s.set}}}}catch{}
- if(d?.v&&V[d.v]&&!['session','recall','talk','tap'].includes(d.v))R=d;for(const s of S.songs)if(SEED[s.id]&&!s.link&&!s.audio)s.link=SEED[s.id];await primeSync();render();afterStart()}
+ if(d?.v&&V[d.v]&&!['session','recall','talk','tap'].includes(d.v))R=d;for(const s of S.songs)if(SEED[s.id]&&!s.link&&!s.audio)s.link=SEED[s.id];await primeSync();render();afterStart();fillCovers()}
 window.claude?.hot?.snapshot?.(()=>({v:R.v,id:R.id,q:typeof R.q==='string'?R.q:undefined,draft:R.draft}));
 addEventListener('DOMContentLoaded',()=>{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});});
