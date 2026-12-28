@@ -1,0 +1,29 @@
+'use strict';
+/* Managing the Tide Pool. The Google sign-in is sent to the list's own script, which checks that this person
+   can edit the Sheet. That happens only after someone taps the admin button, never for other visitors. */
+let pool=null,poolNote='';
+const wasAdmin=()=>ls('shells-admin')==='1',waiting=()=>(pool||[]).filter(s=>!s.approved);
+const tidyPool=l=>(Array.isArray(l)?l:[]).map(x=>({id:clean(x.id),approved:x.approved===true,title:String(x.title||'').slice(0,80),artist:String(x.artist||'').slice(0,80),link:/^[\w-]{11}$/.test(x.video)?'https://youtu.be/'+x.video:'',audio:AUDIO_ID.test(x.audio)?x.audio:'',cover:okCover(x.cover),added:Date.parse(x.added)||0})).reverse();
+async function askPool(body){const j=await(await fetch(SHARED_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,admin:tok.t})})).json();
+ if(!j.ok||!Array.isArray(j.songs)){if(j.error==='admin'||j.error==='bad'&&body.act==='list'){pool=null;ls('shells-admin',null)}throw Error({admin:'This Google account can’t manage the Tide Pool. Use the account that owns the Sheet.',busy:'The list is busy. Try again.',gone:'That song is no longer in the list.'}[j.error]||'The list did not respond as expected. Its script may need updating.')}
+ pool=tidyPool(j.songs);ls('shells-admin','1')}
+const poolFail=e=>e.message==='Failed to fetch'?'The list could not be reached. Check your connection.':e.message;
+poolBadge=()=>wasAdmin()?`<button data-a="admin">Manage${waiting().length?` · ${waiting().length} new`:''}</button>`:'';
+adminBox=()=>SHARED_URL&&syncable?`<h2>Tide Pool admin</h2><p>${wasAdmin()?waiting().length?`${waiting().length} waiting for your approval.`:'Approve, rename or remove the songs everyone sees.':'For the owner of this song list.'}</p><button class="wide" data-a="admin">${wasAdmin()?'Manage songs':'Sign in as admin'}</button>`:'';
+act.admin=async(d,b)=>{if(b)b.disabled=true;try{if(!live())await signIn();toast('Opening the Tide Pool…');await askPool({act:'list'});poolNote='';go('admin')}catch(e){toast(poolFail(e));if(b)b.disabled=false;if(R.v==='admin')render(true)}};
+const poolCard=s=>`<div class="box adminSong"><div class="flex">${cover(s)}<span class="songInfo"><b>${esc(show(s.title))}</b><small>${esc(s.artist||'Unknown artist')}</small><small>${s.audio?'Recording':'YouTube'}${s.added?' · '+new Date(s.added).toLocaleDateString([],{month:'short',day:'numeric'}):''} · <a target="_blank" rel="noopener" href="${s.audio?'https://drive.google.com/file/d/'+s.audio+'/view':esc(s.link)}">Listen</a></small></span></div>
+${s.audio&&!s.approved?'<p><small>Approve a recording only if the sender made it or has permission to share it.</small></p>':''}<div class="grid"><button ${s.approved?'':'class="primary"'} data-a="poolSet" data-id="${s.id}" data-do="${s.approved?'hide':'approve'}">${s.approved?'Hide':'Approve'}</button><button data-a="poolName" data-id="${s.id}">Rename</button><button class="deleteOption" data-a="poolAsk" data-id="${s.id}">Remove</button></div></div>`;
+V.admin=()=>{const w=waiting(),on=(pool||[]).filter(s=>s.approved);return head('Tide Pool admin','music')+(!pool?'<div class="box"><p>Sign in again to manage songs.</p><button class="primary wide" data-a="admin">Sign in</button></div>':`<p role="status">${esc(poolNote)}</p><div class="flex"><h2>Waiting for you${w.length?` (${w.length})`:''}</h2><button class="plain" data-a="admin">Refresh</button></div>${w.map(poolCard).join('')||'<p>Nothing to check. New songs show up here first.</p>'}<h2>Everyone can see (${on.length})</h2>${on.map(poolCard).join('')||'<p>No songs yet.</p>'}`)};
+async function poolDo(body,done){const x=pool?.find(s=>s.id===body.id);try{if(!live())await signIn();await askPool(body);
+  /* taking down my own recording also closes its file */
+  const mine=x?.audio&&(body.act==='hide'||body.act==='remove')&&S.songs.find(s=>s.driveId===x.audio);if(mine){await closeFile(x.audio);mine.own=false;await save()}
+  poolNote=done;loadShared()}catch(e){poolNote=poolFail(e)}close();toast(poolNote);if(R.v==='admin')render(true)}
+act.poolSet=(d,b)=>{b.disabled=true;const x=pool.find(s=>s.id===d.id);
+ if(d.do==='approve'&&x.audio&&S.songs.some(s=>s.driveId===x.audio&&s.own===false)){b.disabled=false;return toast('This recording is private. Share it again from the song’s options first.')}
+ return poolDo({act:d.do,id:d.id},d.do==='approve'?`${x.title} is in the Tide Pool.`:`${x.title} is hidden.`)};
+act.poolName=d=>{const x=pool.find(s=>s.id===d.id);openSheet(`<h2>Rename song</h2><form data-f="poolName" data-id="${x.id}"><label>Title<input id="poolT" required maxlength="80" value="${esc(x.title)}"></label><label>Artist<input id="poolA" maxlength="80" value="${esc(x.artist)}"></label><button type="button" class="plain wide" data-a="poolSwap">Swap title and artist</button><div class="grid"><button type="button" data-a="close">Cancel</button><button class="primary">Save</button></div></form>`)};
+act.poolSwap=()=>{const t=$('#poolT'),a=$('#poolA');[t.value,a.value]=[a.value,t.value]};
+form.poolName=f=>{const t=$('#poolT').value.trim(),id=f.dataset.id;if(t)return poolDo({act:'rename',id,title:t,artist:$('#poolA').value.trim()},'Name saved.')};
+act.poolAsk=d=>{const x=pool.find(s=>s.id===d.id);openSheet(`<h2>Remove ${esc(show(x.title))}?</h2><p>It disappears for everyone and its row is deleted from your Sheet. This can’t be undone here.</p><div class="grid"><button data-a="close">Cancel</button><button class="danger" data-a="poolGone" data-id="${x.id}">Remove</button></div>`)};
+act.poolGone=(d,b)=>{b.disabled=true;return poolDo({act:'remove',id:d.id},'Song removed.')};
+addEventListener('DOMContentLoaded',()=>{if(SHARED_URL&&wasAdmin()&&live())askPool({act:'list'}).then(()=>{if(['music','progress'].includes(R.v)&&calm())render(true)}).catch(()=>{})});

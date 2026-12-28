@@ -4,7 +4,7 @@
 const API_KEY=window.SHELLS_GOOGLE_API_KEY||'';
 const canOwn=s=>!!(SHARED_URL&&API_KEY&&syncable&&linked()&&s.audio&&!s.remote);
 ownRows=s=>!canOwn(s)?'':s.own?`<button class="row" data-a="stopOwn" data-id="${s.id}"><span>Stop sharing my recording</span></button>`:`<button class="row" data-a="own" data-id="${s.id}"><span>Share my own recording</span></button>`;
-act.own=d=>{const s=song(d.id);openSheet(`<h2>Share ${esc(show(s.title))} with everyone?</h2>
+act.own=d=>{const s=song(d.id);openSheet(`<h2>Share your recording of ${esc(show(s.title))}?</h2><p>Anyone will be able to play this file once it’s approved.</p>
 <label class="keepStarts"><input id="ownOk" type="checkbox">I confirm that I own or have permission to share this recording.</label><p id="ownNote" role="status"></p><div class="grid"><button data-a="close">Cancel</button><button class="primary" id="ownGo" data-a="ownNow" data-id="${s.id}" disabled>Share</button></div>`);$('#ownOk').onchange=e=>$('#ownGo').disabled=!e.target.checked};
 const openFile=id=>api(`${DRIVE}/files/${clean(id)}/permissions`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"type":"anyone","role":"reader"}'});
 const closeFile=id=>api(`${DRIVE}/files/${clean(id)}/permissions/anyoneWithLink`,{method:'DELETE'}).catch(e=>{if(e.status!==404)throw e});
@@ -14,7 +14,7 @@ act.ownNow=async(d,b)=>{const s=song(d.id),say2=t=>{const e=$('#ownNote');if(e)e
   say2('Sharing…');await openFile(s.driveId);opened=true;
   const r=await(await fetch(SHARED_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({own:true,audio:s.driveId,title:s.title,artist:s.artist||'',cover:await smallCover(s),words:songWords(s).sort(),times:[],lyrics:s.lines.map(l=>[l.zh,l.en||'',l.t??null,l.e??null]),web:''})})).json();
   if(!r.ok&&r.error!=='exists')throw Error({full:'No more songs can be shared right now. Try again tomorrow.',long:'These lyrics are too long to share.'}[r.error]||'The song could not be sent. Try again.');
-  s.own=true;await save();close();loadShared();toast(r.error==='exists'?'This recording is already in the shared list.':sentNote(r))}
+  s.own=true;await save();close();loadShared();toast(r.error==='exists'?'This recording was already added.':sentNote(r))}
  catch(e){if(opened)await closeFile(s.driveId).catch(()=>{});say2(e.message==='Failed to fetch'?'You seem to be offline. Nothing was shared.':e.message);b.disabled=false}};
 act.stopOwn=async d=>{const s=song(d.id);try{if(!live())await signIn();await closeFile(s.driveId);s.own=false;await save();close();toast('Your recording is private again. Untick it in your Sheet to remove it from the list.')}catch(e){toast(e.message)}};
 /* playing someone's shared recording */

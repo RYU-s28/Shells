@@ -34,8 +34,8 @@ To set it up for your own copy:
 ## YouTube and lyrics
 A song with a YouTube link and no audio file plays its video inside Shells, with synced lyrics. **Find lyrics** looks up a match on [LRCLIB](https://lrclib.net/) and keeps it on your device.
 
-## Shared song list
-Anyone can see shared songs and add new ones, with no login. The list holds titles, artists, small cover images, YouTube videos, word lists and line timing. Audio and lyrics are never included, except for recordings people made themselves (below).
+## Tide Pool: the shared song list
+Anyone can see shared songs and suggest new ones, with no login. The list holds titles, artists, small cover images, YouTube videos, word lists and line timing. Audio and lyrics are never included, except for recordings people made themselves (below).
 
 1. Create a Google Sheet, then open **Extensions → Apps Script**.
 2. Replace the code there with [`apps-script/Code.gs`](apps-script/Code.gs) and save.
@@ -45,10 +45,10 @@ Anyone can see shared songs and add new ones, with no login. The list holds titl
 
 If `Code.gs` changes later, paste the new code, then choose **Deploy → Manage deployments → Edit → New version**. The address stays the same.
 
-New songs show to everyone straight away. To hide one, untick **Approved** in the `Songs` tab.
+New songs wait for approval. The owner of the Sheet, and anyone who can edit it, can sign in under **Progress → Tide Pool admin** to approve, hide, rename or remove songs. Ticking **Approved** in the `Songs` tab works too. If you use your own Google client ID, set the same one as `CLIENT_ID` in `Code.gs`.
 
 ## Share your own recordings
-People can play a recording you made yourself, or have permission to share, without logging in. The file stays in your Drive, and only that file becomes public. Sharing asks for a confirmation that you own or have permission to share the recording. Nothing checks this, and the recording shows to everyone straight away.
+People can play a recording you made yourself, or have permission to share, without logging in. The file stays in your Drive, and only that file becomes public. Sharing asks for a confirmation that you own or have permission to share the recording. Nothing checks this automatically, so an admin should before approving it.
 
 1. In Google Cloud, open **APIs & Services → Credentials → Create credentials → API key**.
 2. Restrict the key to the **Google Drive API** and to your site's address (for example `https://ryu-s28.github.io/*`).

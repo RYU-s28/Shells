@@ -122,3 +122,10 @@ rt{font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;c
 #ytBox:not([hidden])~main #localPanel{position:static}#ytBox:not([hidden])~main{padding-top:14px}
 #ytBox:not([hidden])~main #lyrics{height:clamp(170px,28dvh,320px);padding:9dvh 0}
 @media (min-width:800px){#ytBox:not([hidden]){margin-top:16px}#ytFrame{border-radius:22px;overflow:hidden}}
+.pool{margin:22px 0;padding:16px;border-radius:26px;border:1px solid var(--edge);background:radial-gradient(circle at 100% 0,#ffd4a033,transparent 45%),linear-gradient(160deg,var(--soft),var(--glass))}
+.poolHead{display:flex;align-items:center;gap:11px;margin-bottom:14px}.poolHead>span svg{width:36px;height:36px}.poolHead>div{flex:1 1 0}.poolHead h2{margin:0}
+.poolGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 13px}
+.poolGrid button{display:block;background:none;box-shadow:none;padding:0;text-align:left;color:var(--fg);border-radius:20px}
+.poolGrid .cover{display:grid;width:100%;height:auto;aspect-ratio:1;border-radius:20px;box-shadow:0 6px 18px #0002;margin-bottom:8px}.poolGrid .cover svg{width:40px;height:40px}
+.poolGrid b,.poolGrid small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}.poolGrid small{font-size:13px;font-weight:600}
+.adminSong{padding:13px}.adminSong .flex{justify-content:flex-start;gap:12px;margin:0}.adminSong .grid{margin:12px 0 0;grid-template-columns:repeat(3,1fr);gap:8px}.adminSong .grid button{font-size:14px;padding:8px 4px}
