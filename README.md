@@ -48,6 +48,13 @@ The listener downloads once (36 MB) when you first use it and then stays in the 
 
 YouTube's sound can't be read by a web page, so those songs use 3 or 4 until you let Shells listen, tap them or add the audio file. **Time words automatically** runs the lookup and matching again.
 
+## Learning a word
+Tap any word for its sheet. The example is the word's own line in the song, and its play button plays that part of the song.
+
+- **Speak** draws the pitch of your voice next to the tone you're aiming for, for words of up to four characters. If the listener is downloaded, it checks the sounds too.
+- **Write** checks each stroke and its order. A few rare characters have no stroke guide.
+- **New** adds the word to your cards, **Familiar** brings it back in 5 days, and **By heart** counts it as known.
+
 ## Search YouTube in the app
 The search box in **Music** looks through your songs, the Tide Pool and YouTube, and labels each group. To turn on the YouTube part:
 
@@ -92,6 +99,7 @@ npm run build:dict
 - Font: Nunito, SIL Open Font License 1.1
 - Icons: [Lucide](https://lucide.dev/), ISC
 
+- Stroke order: [Hanzi Writer](https://hanziwriter.org/) 3.7.3, MIT. Each character's strokes load from `hanzi-writer-data` 2.0.1 on jsDelivr (Arphic Public License) the first time you write it.
 - Listener: [`vendor/hear/model.int8.onnx`](vendor/hear), an 8-bit version of sherpa-onnx-streaming-zipformer-small-ctc-zh-2025-04-01 by [k2-fsa](https://github.com/k2-fsa/sherpa-onnx), Apache 2.0, taken unchanged from the npm package `ptmaker-asr-zh-ctc` 1.0.0. It runs with [ONNX Runtime Web](https://onnxruntime.ai/) 1.22.0, MIT.
 
 License texts are in [`licenses/`](licenses).
