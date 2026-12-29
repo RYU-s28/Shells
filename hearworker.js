@@ -45,21 +45,26 @@ async function probs({s},x,hop,step){const pad=new Float32Array(x.length+hop*100
 function heard(P,list){const T=P.length,one=new Float32Array(T),best=new Float32Array(T);for(const e of list){if(e.length===1){for(let t=0;t<T;t++)one[t]+=P[t][e[0]];continue}
   for(let t=0;t<T;t++){let m=P[t][e[0]];if(m<.02)continue;for(let q=1;q<e.length;q++){let w=0;for(let d=q;d<q+3&&t+d<T;d++)w=Math.max(w,P[t+d][e[q]]);m*=w}if(m>best[t])best[t]=m}}
  return one.map((v,t)=>Math.max(v,best[t]))}
-/* chars: [{line, same, near}], where same and near index into groups of characters that sound alike */
-function spots(runs,chars,groups,tok,range){const sets=groups.map(g=>{const u=new Map();for(const ch of g){const e=spell(ch,tok);if(e)u.set(e.join(),e)}return[...u.values()]}),found=runs.map(({P,dt})=>{const got=new Map();return(i)=>{let l=got.get(i);if(!l){const e=heard(P,sets[i]);got.set(i,l=e)}return[l,dt]}}),memo=new Map(),out=[];
- chars.forEach((c,i)=>{const key=c.same+'/'+c.near;let list=memo.get(key);if(!list){const all=[];for(const f of found){const[a,dt]=f(c.same),[b]=f(c.near),v=a.map((q,t)=>Math.max(q,.5*b[t]));for(let t=0;t<v.length;t++)if(v[t]>.06&&v[t]>=(v[t-1]||0)&&v[t]>=(v[t+1]||0))all.push([t*dt,Math.log(v[t]/.03)])}
-   all.sort((a,b)=>a[0]-b[0]);list=[];for(const[t,g]of all){const p=list.at(-1);if(p&&Math.abs(p.t-t)<.25){const w=p.w+g;p.t=(p.t*p.w+t*g)/w;p.g=Math.max(p.g,g)+.4*Math.min(p.g,g);p.w=w}else list.push({t,g,w:g})}memo.set(key,list)}
-  for(const p of list)if(!range?.[c.line]||p.t>range[c.line][0]&&p.t<range[c.line][1])out.push({i,t:p.t,g:p.g})});return out.sort((a,b)=>a.t-b.t||a.i-b.i)}
+/* what one pass over the song says about every sound in the lyrics */
+function sounds(P,dt,keys,groups,tok){const memo=new Map(),of=g=>{let e=memo.get(g);if(!e){const u=new Map();for(const ch of groups[g]){const t=spell(ch,tok);if(t)u.set(t.join(),t)}memo.set(g,e=heard(P,[...u.values()]))}return e};
+ return{dt,by:keys.map(([a,b])=>{const x=of(a),y=of(b);return Float32Array.from(x,(q,t)=>Math.max(q,.5*y[t]))})}}
+/* moments where a sound peaks, with passes that agree adding up */
+function peaksOf(passes,k,low){const all=[];for(const{dt,by}of passes){const v=by[k];for(let t=0;t<v.length;t++)if(v[t]>low&&v[t]>=(v[t-1]||0)&&v[t]>=(v[t+1]||0))all.push([t*dt-LAG(dt),Math.log(v[t]/(low/2))])}
+ all.sort((a,b)=>a[0]-b[0]);const list=[];for(const[t,g]of all){const p=list.at(-1);if(p&&Math.abs(p.t-t)<.25){const w=p.w+g;p.t=(p.t*p.w+t*g)/w;p.g=Math.max(p.g,g)+.4*Math.min(p.g,g);p.w=w}else list.push({t,g,w:g})}return list}
+/* the model answers a little after a sound begins */
+const LAG=()=>.1;
+const spots=(lists,chars,range)=>{const out=[];chars.forEach((c,i)=>{const r=range?.[c.line];for(const p of lists[c.key])if(!r||p.t>r[0]&&p.t<r[1])out.push({i,t:p.t,g:p.g})});return out.sort((a,b)=>a.t-b.t||a.i-b.i)};
 /* the best chain of spots that goes through the lyrics in order at a singable speed */
-function chain(pk,chars){const n=pk.length,b=new Float64Array(n),fr=new Int32Array(n).fill(-1);let top=-1;for(let j=0;j<n;j++){const J=pk[j];b[j]=J.g;for(let k=j-1;k>=0;k--){const K=pk[k],di=J.i-K.i,d=J.t-K.t;if(di<1||d<.1*di)continue;if(b[k]+J.g<=b[j])continue;const r=d/di,q=Math.max(0,Math.log(.22/r)),z=chars[J.i].line===chars[K.i].line?Math.max(0,Math.log(r)):0,v=b[k]+J.g-.5*q*q-.25*z*z-.03*(di-1);if(v>b[j]){b[j]=v;fr[j]=k}}if(top<0||b[j]>b[top])top=j}
+function chain(pk,chars){const n=pk.length,b=new Float64Array(n),fr=new Int32Array(n).fill(-1);let top=-1;for(let j=0;j<n;j++){const J=pk[j];b[j]=J.g;for(let k=j-1;k>=0;k--){const K=pk[k],di=J.i-K.i,d=J.t-K.t;if(di<1||d<.1*di)continue;if(b[k]+J.g<=b[j])continue;const r=d/di,q=Math.max(0,Math.log(.22/r)),z=chars[J.i].line===chars[K.i].line?Math.max(0,Math.log(r/.7)):0,v=b[k]+J.g-.5*q*q-2.5*z*z-.3*(di-1);if(v>b[j]){b[j]=v;fr[j]=k}}if(top<0||b[j]>b[top])top=j}
  const out=[];for(let j=top;j>=0;j=fr[j])out.push(pk[j]);return out.reverse()}
 /* a faint spot on its own is more likely chance than singing */
 const trust=c=>c.filter((p,k)=>p.g>2||[c[k-1],c[k+1]].some(q=>q&&Math.abs(q.i-p.i)<=3&&Math.abs(q.t-p.t)<1.6*Math.abs(q.i-p.i)));
 
-onmessage=async({data:{L,R,chars,groups,starts}})=>{try{const eng=await load();say('hear',0);let x=R?centre(L,R):L,top=1e-6;for(let i=0;i<x.length;i++)top=Math.max(top,Math.abs(x[i]));x=x.map(v=>v/top*.9);
-  const runs=[];for(const[k,hop]of[160,224].entries())runs.push(await probs(eng,x,hop,p=>say('hear',k?.58+.42*p:.58*p)));
-  let hits=trust(chain(spots(runs,chars,groups,eng.tok),chars)),shift=0;
-  /* line times that come from another copy of the song may all be early or late by the same amount */
-  if(starts){const first=new Map();chars.forEach((c,i)=>{if(!first.has(c.line))first.set(c.line,i)});const d=hits.filter(h=>first.get(chars[h.i].line)===h.i&&starts.t[chars[h.i].line]!=null).map(h=>h.t-.15-starts.t[chars[h.i].line]).sort((a,b)=>a-b),mid=d[d.length>>1]||0;if(starts.move&&d.length>=4&&Math.abs(mid)>.3&&d.filter(v=>Math.abs(v-mid)<.5).length>=d.length*.6)shift=mid;
-   const ts=starts.t.map(t=>t==null?null:t+shift),range=ts.map((t,i)=>{if(t==null)return null;const nx=ts.slice(i+1).find(v=>v!=null);return[t-.5,(nx??1e9)+.6]});const again=trust(chain(spots(runs,chars,groups,eng.tok,range),chars));hits=again}
-  postMessage({hits:hits.map(h=>[h.i,+Math.max(0,h.t-.15).toFixed(2),+h.g.toFixed(1)]),shift:+shift.toFixed(2)})}catch(e){postMessage({error:e.message==='download'||e instanceof TypeError&&/fetch|network|load/i.test(e.message)?'download':String(e.message||e)})}};
+async function listen({L,R,keys,groups,hops}){const eng=await load();say('hear',0);let x=R?centre(L,R):L,top=1e-6;for(let i=0;i<x.length;i++)top=Math.max(top,Math.abs(x[i]));x=x.map(v=>v/top*.9);const cost=hops.reduce((a,h)=>a+1/h,0);let done=0;const passes=[];
+ for(const hop of hops){const{P,dt}=await probs(eng,x,hop,p=>say('hear',(done+p/hop)/cost));done+=1/hop;passes.push(sounds(P,dt,keys,groups,eng.tok))}return{passes}}
+function find({passes,chars,starts,count}){const lists=Array.from({length:count},(_,k)=>peaksOf(passes,k,.06)),faint=Array.from({length:count},(_,k)=>peaksOf(passes,k,.012).map(p=>[+p.t.toFixed(2),+p.g.toFixed(2)]));let hits=trust(chain(spots(lists,chars),chars)),shift=0;
+ /* line times that come from another copy of the song may all be early or late by the same amount */
+ if(starts){const first=new Map();chars.forEach((c,i)=>{if(!first.has(c.line))first.set(c.line,i)});const d=hits.filter(h=>first.get(chars[h.i].line)===h.i&&starts.t[chars[h.i].line]!=null).map(h=>h.t-starts.t[chars[h.i].line]).sort((a,b)=>a-b),mid=d[d.length>>1]||0;if(starts.move&&d.length>=4&&Math.abs(mid)>.3&&d.filter(v=>Math.abs(v-mid)<.5).length>=d.length*.6)shift=mid;
+  const ts=starts.t.map(t=>t==null?null:t+shift),range=ts.map((t,i)=>{if(t==null)return null;const nx=ts.slice(i+1).find(v=>v!=null);return[t-.65,(nx??1e9)+.45]});hits=trust(chain(spots(lists,chars,range),chars))}
+ return{hits:hits.map(h=>[h.i,+Math.max(0,h.t).toFixed(2),+h.g.toFixed(1)]),shift:+shift.toFixed(2),faint}}
+onmessage=async({data})=>{try{postMessage({ok:data.job==='find'?find(data):await listen(data)})}catch(e){postMessage({error:e.message==='download'||e instanceof TypeError&&/fetch|network|load/i.test(e.message)?'download':String(e.message||e)})}};

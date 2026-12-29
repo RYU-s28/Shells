@@ -20,11 +20,11 @@ async function voiceChanges(blob,mono){const ac=new OfflineAudioContext(2,FSR,FS
  return{nov,fall,loud,at:t=>Math.round((t-FFT/2/FSR)/HOP),dur:buf.duration}}
 /* best start for each of N characters between t0 and t1, in seconds after t0. It tries several moments where the
    voice may stop, and keeps the rhythm that scores best */
-function pickStarts(v,t0,t1,N){const D=2,a=v.at(t0),n=Math.min(Math.floor((Math.min(v.at(t1),v.nov.length-1)-a)/D),Math.round(N*1.1/(D*HOP)));if(n<N*4)return null;
+function pickStarts(v,t0,t1,N,hint){const D=2,a=v.at(t0),n=Math.min(Math.floor((Math.min(v.at(t1),v.nov.length-1)-a)/D),Math.round(N*1.1/(D*HOP)));if(n<N*4)return null;
  const take=src=>{const x=new Float32Array(n);for(let i=0;i<n;i++)for(let k=0;k<D;k++)x[i]=Math.max(x[i],src[Math.max(0,a+i*D+k)]||0);const top=[...x].sort((p,q)=>p-q)[Math.floor(n*.96)]||1;return x.map(q=>Math.min(1.3,q/top))},s=take(v.nov),off=take(v.fall),ends=[n-1];
  for(let i=Math.max(N*5,8);i<n-1;i++)if(off[i]>.4&&off[i]>=off[i-1]&&off[i]>off[i+1])ends.push(i);
- let win=null,top=-1e9;for(const end of ends){const g=(end+1)/N,min=Math.max(4,Math.round(g*.3)),pen=Array.from({length:end+2},(_,d)=>d?.2*Math.log(d/g)**2:0),from=[];let best=s.map((q,i)=>i<=Math.min(20,end)?q-1.2*i*D*HOP:-1e9);
-  for(let c=1;c<N;c++){const nx=new Float32Array(n).fill(-1e9),fr=new Int32Array(n);for(let i=c*min;i<=end;i++){let m=-1e9,w=0;for(let p=Math.max(0,i-Math.round(g*3.5));p<=i-min;p++){const q=best[p]-pen[i-p];if(q>m){m=q;w=p}}nx[i]=m+s[i];fr[i]=w}from.push(fr);best=nx}
+ let win=null,top=-1e9;for(const end of ends){const g=(end+1)/N,min=Math.max(4,Math.round(g*.3)),pen=Array.from({length:end+2},(_,d)=>d?.2*Math.log(d/g)**2:0),from=[];let best=s.map((q,i)=>hint?.pin?i?-1e9:q:hint?i*D*HOP<=hint.free&&i<=end?q-1.2*Math.abs(i*D*HOP-hint.near)+hint.at(0,i):-1e9:i<=Math.min(20,end)?q-1.2*i*D*HOP:-1e9);
+  for(let c=1;c<N;c++){const nx=new Float32Array(n).fill(-1e9),fr=new Int32Array(n);for(let i=c*min;i<=end;i++){let m=-1e9,w=0;for(let p=Math.max(0,i-Math.round(g*3.5));p<=i-min;p++){const q=best[p]-pen[i-p];if(q>m){m=q;w=p}}nx[i]=m+s[i]+(hint?hint.at(c,i):0);fr[i]=w}from.push(fr);best=nx}
   let i=0,m=-1e9;for(let k=0;k<=end-3;k++){const q=best[k]-.5*pen[end+1-k];if(q>m){m=q;i=k}}m+=1.5*off[end]-.3*N*Math.log(Math.max(1,g*D*HOP/.6));if(m<=top||m<-1e8)continue;top=m;win=[i];for(let c=N-2;c>=0;c--)win.unshift(i=from[c][i])}
  return win&&win.map((k,j)=>+Math.max(0,k*D*HOP-(j?.04:0)).toFixed(2))}
 /* A file can start earlier or later than the version LRCLIB timed. Try shifts and keep one only when line starts
