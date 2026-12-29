@@ -69,12 +69,15 @@ async function pull(){const libs=await list(prop('shells','library'));for(const 
 async function getAudio(s,tell){const r=await api(`${DRIVE}/files/${clean(s.driveId)}?alt=media`),all=+r.headers.get('Content-Length')||0;let b;
  if(tell&&r.body?.getReader){const rd=r.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;tell(all?Math.min(1,n/all):null,n)}b=new Blob(bits,{type:r.headers.get('Content-Type')||'audio/mpeg'})}else b=await r.blob();
  await put('audio:'+s.id,b);await put('audv:'+s.id,s.driveV);hereAudio.add(s.id);if(loaded===s.id&&A.paused)loaded=null}
+/* songs on the path are numbered in Drive, like "01 月亮代表我的心.mp3", so they sort in order */
+const driveName=s=>{const c=placeOf(s),ext=(String(s.audio).match(/\.\w+$/)||['.mp3'])[0];return(c&&c.zone!=='more'?String(c.n).padStart(2,'0')+' '+c.title:s.title)+ext};
 async function run(){say('Syncing…');const dir=await folder();let libs=await pull();
  const files=await list(prop('shells','audio')),byId=new Map(files.map(f=>[f.id,f]));let n=0;const failed=[];
  for(const s of[...S.songs]){if(!s.audio||s.remote)continue;const have=await get('audv:'+s.id);
-  try{if(have===s.audV&&(s.driveV!==s.audV||!byId.has(s.driveId))){say(`Uploading ${s.title}…`);const b=await get('audio:'+s.id);if(!b)continue;const v=s.audV,ext=(s.audio.match(/\.\w+$/)||['.mp3'])[0],id=byId.has(s.driveId)?s.driveId:null;const f=await upload({name:s.title+ext,appProperties:{shells:'audio',song:s.id},...(id?{}:{parents:[dir]})},b,id);s.driveId=f.id;s.driveV=v;byId.set(f.id,f);save.quiet();n++}
+  try{if(have===s.audV&&(s.driveV!==s.audV||!byId.has(s.driveId))){say(`Uploading ${s.title}…`);const b=await get('audio:'+s.id);if(!b)continue;const v=s.audV,id=byId.has(s.driveId)?s.driveId:null;const f=await upload({name:driveName(s),appProperties:{shells:'audio',song:s.id},...(id?{}:{parents:[dir]})},b,id);s.driveId=f.id;s.driveV=v;byId.set(f.id,{...f,name:driveName(s)});save.quiet();n++}
+  else if(byId.has(s.driveId)&&byId.get(s.driveId).name!==driveName(s))await api(`${DRIVE}/files/${s.driveId}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:driveName(s)})});
   /* a song that isn't here yet is downloaded when it is tapped; one that was replaced elsewhere is refreshed now */
-  else if(have&&have!==s.audV&&s.driveV===s.audV&&byId.has(s.driveId)){say(`Downloading ${s.title}…`);await getAudio(s);n++}}catch(e){if(!tok||/full/.test(e.message))throw e;failed.push(s.title)}}
+  if(have&&have!==s.audV&&s.driveV===s.audV&&byId.has(s.driveId)){say(`Downloading ${s.title}…`);await getAudio(s);n++}}catch(e){if(!tok||/full/.test(e.message))throw e;failed.push(s.title)}}
  /* write the library last, merging again if another device wrote meanwhile */
  for(let i=0;i<4;i++){const now=await list(prop('shells','library'));if(now.map(f=>f.id+f.version).join()!==libs.map(f=>f.id+f.version).join()){libs=await pull();continue}break}
  track();await upload({name:'shells-library.json',appProperties:{shells:'library'},...(libs[0]?{}:{parents:[dir]})},new Blob([libraryJSON()],{type:'application/json'}),libs[0]?.id);
