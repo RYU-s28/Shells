@@ -13,7 +13,7 @@ Listen → sing → understand the lyrics → remember the words → use them in
 ## Songs
 Every song plays from your own audio file (MP3, M4A or WAV). **Import songs** takes many files at once, matches them to the song path by file name and tags, and lets you fix wrong matches. It then finds the lyrics, fits the words, and lists the songs that still need timing by hand.
 
-Files stay in the browser, and go to your private Google Drive if it is connected. On another device with the same Drive, a song downloads when you tap it and then works offline. Songs saved earlier with a YouTube link keep their lyrics, timing and progress, and ask for an audio file.
+Files stay in the browser, and go to your private Google Drive if it is connected. On another device with the same Drive, a song downloads when you tap it and then works offline. Songs saved earlier with a YouTube link keep their lyrics, timing and progress, and play again once their song file is in Drive.
 
 The path itself is the `PATH` list in `songs.js`. Stars, shells and quests are in `game.js`.
 
@@ -29,14 +29,19 @@ Then open http://localhost:4178. Use Chrome for pronunciation practice.
 Songs, lyrics and progress stay in your browser unless you connect Google Drive. No audio is included in this repository.
 
 ## Google Drive sync
-Shells can keep songs, lyrics, cards and progress the same on every device, using a `Shells library` folder in your own Google Drive. It asks only for the `drive.file` permission, so it can see only files it made. You can move that folder anywhere in your Drive.
+Shells keeps songs, lyrics, cards and progress the same on every device, using a `Shells library` folder in your own Google Drive. Songs you put in that folder yourself show up in the app, matched by name. You can move the folder anywhere in your Drive, and it can stay private.
+
+It asks for two permissions: `drive.file` to save its own files, and `drive.readonly` to notice songs you added by hand. Google has no permission for a single folder, so the second one covers all of Drive, but the code only looks inside the Shells folder. Without it, everything else still works. Google treats it as a restricted permission and shows a warning until an app is verified. For personal use, keep the app in **Testing** and add yourself as a test user.
+
+**Me → Copy songs to this phone** is for someone who shouldn't have to log in: sign in once on their phone, and Shells copies the songs, lyrics and timing, then signs out. Cards, streaks and settings are not copied.
 
 To set it up for your own copy:
 1. In [Google Cloud](https://console.cloud.google.com/), create a project and enable the **Google Drive API**.
 2. In **Google Auth platform**, set up the app, choose **External**, and add your Google account under **Audience → Test users**.
 3. In **Clients**, create a **Web application** client. Under **Authorized JavaScript origins**, add the site's address, such as `https://ryu-s28.github.io`.
-4. Put the client ID in `config.js`. It is public by design. Never add a client secret.
-5. In Shells, open **Me → Connect Google Drive** on each device.
+4. In **Data Access**, add the scopes `drive.file` and `drive.readonly`.
+5. Put the client ID in `config.js`. It is public by design. Never add a client secret.
+6. In Shells, open **Me → Connect Google Drive** on each device.
 
 ## Lyrics
 **Find lyrics** looks up a match on [LRCLIB](https://lrclib.net/) and keeps it on your device.

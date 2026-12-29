@@ -24,7 +24,7 @@ async function startImport(files,fixed){files=files.filter(f=>/^audio\//.test(f.
  for(const x of imp.items)if(x.pick==='new'){const p=parseLyrics('',x.f.name);x.title=toTrad(x.tags.title||p.title).slice(0,80);x.artist=(x.tags.artist||p.artist).slice(0,80);x.why??='Not on your list, so it’s added as a new song'}
  imp.stage='match';if(fixed)return runImport();if(R.v==='import')render(true)}
 const pickName=v=>v==='new'||v==='skip'?'':v[0]==='c'?PATH.find(c=>'c:'+c.key===v)?.title:song(v.slice(2))?.title;
-function importView(){if(!imp)return head('Import songs','music')+`<div class="box center"><p>Pick your song files to begin.</p>${pickSongs('primary link wide','Choose files')}</div>`;const n=imp.items.filter(x=>x.pick!=='skip').length,I=imp.items;
+function importView(){if(!imp)return head('Import songs','music')+`<div class="box center"><p>Pick your song files to begin.</p><label class="primary link wide pick">${ic('plus',22)}Choose files<input type="file" multiple accept="${AUDIO_TYPES}" data-c="songs"></label></div>`;const n=imp.items.filter(x=>x.pick!=='skip').length,I=imp.items;
  if(imp.stage==='read')return head('Import songs','music')+'<p role="status">Reading your files…</p>';
  if(imp.stage==='match'){const places=allPlaces();return head('Check the matches','music')+`<p>Shells guessed the song for ${I.length===1?'your file':`each of your ${I.length} files`}. Change any that look wrong.</p>${I.map((x,i)=>`<div class="impRow ${x.sure?'':'ask'}"><small>${esc(x.f.name)}</small><select data-imp="${i}" aria-label="Song for ${esc(x.f.name)}">${x.title?`<option value="new" ${x.pick==='new'?'selected':''}>New song: ${esc(x.title)}</option>`:`<option value="new" ${x.pick==='new'?'selected':''}>Add as a new song</option>`}${places.map(c=>`<option value="${esc(c.v)}" ${c.v===x.pick?'selected':''}>${c.n&&c.zone!=='more'?c.n+'. ':''}${esc(show(c.title))}</option>`).join('')}<option value="skip" ${x.pick==='skip'?'selected':''}>Don’t import</option></select>${x.why?`<em>${x.why}</em>`:''}${replaces(x.pick)?'<em>Replaces the audio you have now</em>':''}</div>`).join('')}
 <button class="primary wide" data-a="importGo" ${n?'':'disabled'}>Import ${n} ${n===1?'song':'songs'}</button><button class="plain wide" data-a="importStop">Cancel</button>`}
@@ -40,15 +40,21 @@ const impDraw=()=>{if(R.v==='import'&&!$('#dlg').open)render(true)};
 document.addEventListener('change',e=>{const i=e.target.dataset?.imp;if(i===undefined||!imp)return;const x=imp.items[+i],v=e.target.value;for(const o of imp.items)if(o!==x&&v[1]===':'&&o.pick===v){o.pick='skip';o.sure=false;o.why='Same song as another file'}x.pick=v;x.sure=true;x.why='';render(true)});
 act.importGo=()=>runImport();act.importStop=act.importDone=()=>{imp=null;go(R.v==='import'&&S.songs.some(hasAudio)?'home':'music')};
 const songLength=f=>new Promise(r=>{const a=new Audio(),u=URL.createObjectURL(f),end=v=>{clearTimeout(t);URL.revokeObjectURL(u);a.removeAttribute('src');r(v)},t=setTimeout(()=>end(0),5000);a.preload='metadata';a.onloadedmetadata=()=>end(Number.isFinite(a.duration)?a.duration:0);a.onerror=()=>end(-1);a.src=u;a.load()});
+/* finds a song's lyrics and fits its words; says what still needs a person */
+async function prepSong(s,tell=()=>{}){let how=null;try{if(wants(s)){tried.add(s.id);if(!navigator.onLine)how='offline';else{while(lyricsFor)await pause(300);how=await lookUp(s,false)}}else how='kept'}catch{}
+ if(!s.lines.length){if(how==='offline')tried.delete(s.id);return{state:how==='offline'?'later':'nolyrics',note:''}}
+ tell('match');try{while(matching)await pause(300);if(dictOn)await autoMatch(s)}catch{}
+ const han=s.lines.filter(l=>HAN.test(l.zh)),fit=han.filter(l=>l.c||l.a).length,note=s.est||how==='guess'?'The line times are a guess':how==='near'?'The lyrics are for a different length':han.some(l=>l.t==null)?'Some lines have no time':fit<han.length*.5?'Most words are only estimated':'';return{state:note?'hand':'ok',note}}
+/* songs that arrived from Drive get their lyrics one after another, quietly */
+let prepping=false;
+async function prepAll(){if(prepping)return;prepping=true;try{await getDict();for(const s of[...S.songs]){if(!hasAudio(s)||s.remote||tried.has(s.id)||!wants(s)&&!(s.lines.length&&s.matched!==matchKey(s)))continue;if(!s.dur){const b=await get('audio:'+s.id);if(b){const n=await songLength(b);if(n>0)s.dur=n}}await prepSong(s);if(R.v==='home'&&!$('#dlg').open)render(true)}}catch{}prepping=false;translateAll()}
+{const begin=afterStart;afterStart=()=>{begin();setTimeout(prepAll,4000)}}
 async function runImport(){const run=imp,list=run.items.filter(x=>x.pick!=='skip');run.stage='work';for(const x of list)x.state='wait';impDraw();let full=false;
  /* save every file first, so nothing is lost if the page is closed */
  for(const x of list){if(full){x.state='full';continue}x.state='save';impDraw();const len=await songLength(x.f);if(len<0){x.state='bad';continue}
   let s=x.pick==='new'?null:x.pick[0]==='c'?ensureSong(PATH.find(c=>'c:'+c.key===x.pick)):song(x.pick.slice(2));const add=!s;if(!s)s={id:uid(),title:x.title||x.base,artist:x.artist||'',link:'',lines:[]};const had=!!s.audio;
   try{await setAudio(s,x.f);if(add)S.songs.push(s);if(len)s.dur=len;/* times found in the old file may not fit the new one */if(had)delete s.matched;x.id=s.id;await save();x.state='lyrics'}catch(e){full=/quota|space|full/i.test(e.name+e.message)||e.name==='UnknownError';x.state='full';if(!add&&!s.lines.length&&!s.audio&&s.id.startsWith('p-'))S.songs=S.songs.filter(o=>o!==s)}impDraw()}
  try{await getDict()}catch{}
- for(const x of list){if(x.state!=='lyrics')continue;const s=song(x.id);if(!s){x.state='bad';continue}impDraw();let how=null;try{if(wants(s)){tried.add(s.id);if(!navigator.onLine)how='offline';else{while(lyricsFor)await pause(300);how=await lookUp(s,false)}}else how='kept'}catch{}
-  if(!s.lines.length){x.state=how==='offline'?'later':'nolyrics';if(how==='offline')tried.delete(s.id);impDraw();continue}
-  x.state='match';impDraw();try{while(matching)await pause(300);if(dictOn)await autoMatch(s)}catch{}
-  const han=s.lines.filter(l=>HAN.test(l.zh)),fit=han.filter(l=>l.c||l.a).length;x.note=s.est||how==='guess'?'The line times are a guess':how==='near'?'The lyrics are for a different length':han.some(l=>l.t==null)?'Some lines have no time':fit<han.length*.5?'Most words are only estimated':'';x.state=x.note?'hand':'ok';impDraw()}
+ for(const x of list){if(x.state!=='lyrics')continue;const s=song(x.id);if(!s){x.state='bad';continue}impDraw();const r=await prepSong(s,t=>{x.state=t;impDraw()});x.state=r.state;x.note=r.note;impDraw()}
  run.stage='done';impDraw();translateAll();if(R.v!=='import')toast('Your import is finished. See it in Music.');else if(list.length===1&&imp===run&&list[0].state==='ok'){imp=null;songSheet(song(list[0].id),placeOf(song(list[0].id)))}}
 pickFile.songs=f=>startImport(f);
