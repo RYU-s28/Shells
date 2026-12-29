@@ -82,52 +82,53 @@ cycle:function(list){clearInterval(B.t);var i=Math.floor(Math.random()*list.leng
 bar:function(p){var b=$('lBar');b.className=p==null?'lBar free':'lBar';b.firstChild.style.transform=p==null?'':'translateX('+(Math.min(1,p)*100-100)+'%)'},
 fail:function(title,text,out,again){clearInterval(B.t);$('lTitle').textContent=title;$('lCap').textContent=text;$('lCap').style.opacity=1;$('lCap').removeAttribute('aria-hidden');$('lWord').hidden=true;$('lBar').hidden=true;$('lOut').textContent=out[0];$('lOut').onclick=out[1];$('lAgain').onclick=again;$('lFail').hidden=false},
 ok:function(title){$('lFail').hidden=true;$('lBar').hidden=false;$('lCap').setAttribute('aria-hidden','true');$('lTitle').textContent=title}};
-B.word();B.cycle(B.caps);
+B.at=performance.now();B.word();B.cycle(B.caps);
 /* rough sizes in KB, so the bar follows real downloads */
 var got=0,seen={},all=1520,size={'opencc.js':1200,'app.js':75,'word.js':25,'style.css':28};
-document.addEventListener('load',function(e){var u=e.target.src||e.target.href||'',f=String(u).split('/').pop().split('?')[0];if(!f||seen[f]||!/\.(js|css)$/.test(f)||f==='dict.js')return;seen[f]=1;got+=size[f]||12;if(!B.open)B.bar(Math.min(.98,got/all))},true);
+document.addEventListener('load',function(e){var u=e.target.src||e.target.href||'',f=String(u).split('/').pop().split('?')[0];if(!f||seen[f]||!/\.(js|css)$/.test(f)||f==='dict.js')return;seen[f]=1;got+=size[f]||12;if(!B.open)B.bar(Math.min(.98,got/all,(performance.now()-B.at)/4000))},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'||e.target.rel==='stylesheet')stuck(true)},true);
 var again=function(){location.reload()};
 function stuck(bad){if(B.open)return;B.fail(bad?'The tide went out':'This is taking a while',navigator.onLine===false?'You seem to be offline. Your songs are safe.':'Some files didn’t arrive. Your songs are safe.',['Keep waiting',function(){B.ok('Getting ready…');B.word();B.cycle(B.caps);B.slow=setTimeout(stuck,15000)}],again)}
 B.slow=setTimeout(stuck,15000);
-var l=document.createElement('link');l.rel='stylesheet';l.href="style.css?v=20261229t";B.css=new Promise(function(r){l.onload=r;l.onerror=r});document.head.appendChild(l);var g=document.createElement('link');g.rel='stylesheet';g.href="sing.css?v=20261229t";document.head.appendChild(g);var c=document.createElement('link');c.rel='stylesheet';c.href="cards.css?v=20261229t";document.head.appendChild(c);var n=document.createElement('link');n.rel='stylesheet';n.href="ending.css?v=20261229t";document.head.appendChild(n);var e=document.createElement('link');e.rel='stylesheet';e.href="me.css?v=20261229t";document.head.appendChild(e);var m=document.createElement('link');m.rel='stylesheet';m.href="music.css?v=20261229t";document.head.appendChild(m)})();
+var l=document.createElement('link');l.rel='stylesheet';l.href="style.css?v=20261230d";B.css=new Promise(function(r){l.onload=r;l.onerror=r});document.head.appendChild(l);var g=document.createElement('link');g.rel='stylesheet';g.href="sing.css?v=20261230d";document.head.appendChild(g);var c=document.createElement('link');c.rel='stylesheet';c.href="cards.css?v=20261230d";document.head.appendChild(c);var n=document.createElement('link');n.rel='stylesheet';n.href="ending.css?v=20261230d";document.head.appendChild(n);var e=document.createElement('link');e.rel='stylesheet';e.href="me.css?v=20261230d";document.head.appendChild(e);var m=document.createElement('link');m.rel='stylesheet';m.href="music.css?v=20261230d";document.head.appendChild(m)})();
 </script>
 <noscript><link rel="stylesheet" href="style.css"><p>Shells needs JavaScript.</p></noscript>
 <main id="main"></main>
 <nav id="nav" aria-label="Main"></nav>
 <dialog id="dlg"></dialog>
 <aside id="toast" role="status"></aside>
-<script defer src="vendor/opencc.js?v=20261229t"></script>
-<script defer src="config.js?v=20261229t"></script>
-<script defer src="covers.js?v=20261229t"></script>
-<script defer src="app.js?v=20261229t"></script>
-<script defer src="load.js?v=20261229t"></script>
-<script defer src="sync.js?v=20261229t"></script>
-<script defer src="shared.js?v=20261229t"></script>
-<script defer src="lyrics.js?v=20261229t"></script>
-<script defer src="own.js?v=20261229t"></script>
-<script defer src="admin.js?v=20261229t"></script>
-<script defer src="fit.js?v=20261229t"></script>
-<script defer src="match.js?v=20261229t"></script>
-<script defer src="hear.js?v=20261229t"></script>
-<script defer src="tone.js?v=20261229t"></script>
-<script defer src="word.js?v=20261229t"></script>
-<script defer src="translate.js?v=20261229t"></script>
-<script defer src="game.js?v=20261229t"></script>
-<script defer src="songs.js?v=20261229t"></script>
-<script defer src="import.js?v=20261229t"></script>
-<script defer src="timing.js?v=20261229t"></script>
-<script defer src="checked.js?v=20261229t"></script>
-<script defer src="singcore.js?v=20261229t"></script>
-<script defer src="singaudio.js?v=20261229t"></script>
-<script defer src="srs.js?v=20261229t"></script>
-<script defer src="gulls.js?v=20261229t"></script>
-<script defer src="sing.js?v=20261229t"></script>
-<script defer src="singsetup.js?v=20261229t"></script>
-<script defer src="learn.js?v=20261229t"></script>
-<script defer src="cards.js?v=20261229t"></script>
-<script defer src="ending.js?v=20261229t"></script>
-<script defer src="me.js?v=20261229t"></script>
-<script defer src="music.js?v=20261229t"></script>
+<script defer src="vendor/opencc.js?v=20261230d"></script>
+<script defer src="config.js?v=20261230d"></script>
+<script defer src="covers.js?v=20261230d"></script>
+<script defer src="app.js?v=20261230d"></script>
+<script defer src="load.js?v=20261230d"></script>
+<script defer src="sync.js?v=20261230d"></script>
+<script defer src="shared.js?v=20261230d"></script>
+<script defer src="lyrics.js?v=20261230d"></script>
+<script defer src="own.js?v=20261230d"></script>
+<script defer src="admin.js?v=20261230d"></script>
+<script defer src="fit.js?v=20261230d"></script>
+<script defer src="match.js?v=20261230d"></script>
+<script defer src="hear.js?v=20261230d"></script>
+<script defer src="tone.js?v=20261230d"></script>
+<script defer src="word.js?v=20261230d"></script>
+<script defer src="translate.js?v=20261230d"></script>
+<script defer src="game.js?v=20261230d"></script>
+<script defer src="songs.js?v=20261230d"></script>
+<script defer src="import.js?v=20261230d"></script>
+<script defer src="timing.js?v=20261230d"></script>
+<script defer src="checked.js?v=20261230d"></script>
+<script defer src="singcore.js?v=20261230d"></script>
+<script defer src="singaudio.js?v=20261230d"></script>
+<script defer src="srs.js?v=20261230d"></script>
+<script defer src="gulls.js?v=20261230d"></script>
+<script defer src="singbar.js?v=20261230d"></script><script defer src="sing.js?v=20261230d"></script>
+<script defer src="singsetup.js?v=20261230d"></script>
+<script defer src="learn.js?v=20261230d"></script>
+<script defer src="cards.js?v=20261230d"></script>
+<script defer src="ending.js?v=20261230d"></script>
+<script defer src="sea.js?v=20261230d"></script>
+<script defer src="me.js?v=20261230d"></script>
+<script defer src="music.js?v=20261230d"></script>
 </body>
 </html>

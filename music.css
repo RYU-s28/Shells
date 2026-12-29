@@ -32,7 +32,7 @@
 /* the player above the tabs */
 #mqBar{--pk:#d6115f;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),600px);z-index:4;display:flex;align-items:center;padding:0 6px 0 9px;height:64px;border-radius:19px;background:#fbe1e9;color:var(--fg);box-shadow:0 5px 18px #7a1c4424}.dark #mqBar{background:#4a2350;box-shadow:0 5px 18px #0006}
 #mqBar button{background:none;box-shadow:none;color:var(--fg);width:46px;height:50px;padding:0;flex:none}#mqBar .mqSong{flex:1 1 0;width:auto;height:100%;gap:13px;justify-content:flex-start}#mqBar .cover{width:49px;height:49px;border-radius:11px;flex:none}#mqBar .cover svg{width:100%;height:100%}
-:root[data-mq] main{padding-bottom:calc(172px + env(safe-area-inset-bottom))}:root[data-mq] .z-more{padding-bottom:calc(190px + env(safe-area-inset-bottom))}:root[data-mq] aside{bottom:calc(152px + env(safe-area-inset-bottom))}
+:root[data-mq] main{padding-bottom:calc(172px + env(safe-area-inset-bottom))}:root[data-mq] .zEnd{height:calc(152px + env(safe-area-inset-bottom))}:root[data-mq] aside{bottom:calc(152px + env(safe-area-inset-bottom))}
 #toast:has(button){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px 8px 17px}#toast button{background:none;box-shadow:none;color:#ff9acb;font-weight:900}.dark #toast button{color:#b8145a}
 @media (prefers-reduced-motion:reduce){.pop svg,.pop::after{animation:none}.pop::after{opacity:0}.muIn,.leave,.sorting .muRow{transition:none!important}}
 .muSheet .muFind{clear:both}.muSheet h2{min-height:40px;display:flex;align-items:center}.muRow[data-swipe] :not(.muGrip,.muGrip *){touch-action:pan-y}

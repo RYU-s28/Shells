@@ -17,9 +17,11 @@ for(const[name,lead,g]of[['female',5,1],['male',-9,1],['quiet voice',0,.55]]){co
 {const s=tune(0,0),m=C.readMelody(s.L,s.Q,s.lines.map(l=>[l.t,l.e]));console.log('no singer: fit',C.melodyFit(C.melodyNotes(m,s.lines),s.lines).toFixed(2))}
 /* 3. scores move the way they should */
 const N=Array.from({length:12},(_,i)=>({t:i,e:i+.8,midi:60+i%5})),sing=(f)=>N.map(n=>{const fr=[];for(let t=n.t-.2;t<n.e;t+=.02)fr.push({t,midi:f(t,n)});return C.judgeNote(n,fr)}),S=f=>C.songScore(sing(f));
-const perfect=S((t,n)=>t>=n.t?n.midi:0),octave=S((t,n)=>t>=n.t?n.midi-12:0),silent=S(()=>0),mono=S(()=>55),late=S((t,n)=>t>=n.t+.3?n.midi:0),flat=S((t,n)=>t>=n.t?n.midi-1.5:0),half=S((t,n)=>t>=n.t&&t<n.t+.35?n.midi:0);
+const perfect=S((t,n)=>t>=n.t?n.midi:0),octave=S((t,n)=>t>=n.t?n.midi-12:0),silent=S(()=>0),mono=S(()=>55),late=S((t,n)=>t>=n.t+.5?n.midi:0),flat=S((t,n)=>t>=n.t?n.midi-3:0),half=S((t,n)=>t>=n.t&&t<n.t+.2?n.midi:0);
 console.log('scores',Object.fromEntries(Object.entries({perfect,octave,silent,mono,late,flat,half}).map(([k,v])=>[k,v.total])));
-assert(perfect.total>=97&&octave.total===perfect.total&&silent.total===0&&mono.total<30&&late.total<perfect.total-10&&flat.total<late.total&&half.total<perfect.total);assert.equal(sing(()=>0)[0].mark,'miss');assert.equal(sing((t,n)=>t>=n.t?n.midi:0)[0].mark,'perfect');
-/* 4. more room for a real singer, but noise and talking still score low */
-const near=S((t,n)=>t>=n.t+.12?n.midi+1.3*Math.sin(n.t*2.7+t*3):0),wander=S(t=>60+6*Math.sin(t*2.3)+3*Math.sin(t*7.1));console.log('near',near.total,'wandering',wander.total);assert(near.total>=80&&wander.total<60);
+assert(perfect.total>=97&&octave.total===perfect.total&&silent.total===0&&mono.total<55&&late.total<perfect.total-10&&flat.total<perfect.total-20&&half.total<perfect.total-5);assert.equal(sing(()=>0)[0].mark,'miss');assert.equal(sing((t,n)=>t>=n.t?n.midi:0)[0].mark,'perfect');
+/* 4. more room for a real singer, but one note, noise and talking stay well under real singing */
+const near=S((t,n)=>t>=n.t+.12?n.midi+1.3*Math.sin(n.t*2.7+t*3):0),wander=S(t=>60+6*Math.sin(t*2.3)+3*Math.sin(t*7.1));console.log('near',near.total,'wandering',wander.total);assert(near.total>=90&&wander.total<75&&wander.total<near.total-20);
+/* 5. the score line only grows while singing, and ends on the final score */
+for(const f of[(t,n)=>t>=n.t+.12?n.midi+2.6*Math.sin(n.t*2.7+t*3):0,(t,n)=>n.t%3?n.midi:0]){const r=sing(f),end=C.songScore(r).total;let was=0;for(let j=1;j<=r.length;j++){const v=C.scoreSoFar(r.slice(0,j),N,j);assert(v>=was-1e-9);was=v}console.log('score line ends at',was.toFixed(1),'final',end);assert(Math.abs(was-end)<=.51)}
 console.log('all good');

@@ -21,17 +21,17 @@ const PATH=[
  ['aihenjiandan','愛很簡單','Ài hěn jiǎndān','陶喆','David Tao','more','Easy'],
  ['kexi','可惜沒如果','Kěxī méi rúguǒ','林俊傑','JJ Lin','more','Medium'],
  ['naxienian','那些年','Nàxiē nián','胡夏','Hu Xia','more','Medium'],
- ['youdiantian','有點甜','Yǒudiǎn tián','汪蘇瀧、BY2','Silence Wang, BY2','more','Medium'],
+ ['youdiantian','有點甜','Yǒu diǎn tián','汪蘇瀧、BY2','Silence Wang, BY2','more','Medium'],
  ['xiaojiuwo','小酒窩','Xiǎo jiǔwō','林俊傑、蔡卓妍','JJ Lin, Charlene Choi','more','Medium'],
  ['aiaiai','愛愛愛','Ài ài ài','方大同','Khalil Fong','more','Medium'],
- ['qilixiang','七里香','Qīlǐxiāng','周杰倫','Jay Chou','more','Hard'],
+ ['qilixiang','七里香','Qī lǐ xiāng','周杰倫','Jay Chou','more','Hard'],
  ['xiangjianni','想見你想見你想見你','Xiǎng jiàn nǐ xiǎng jiàn nǐ xiǎng jiàn nǐ','八三夭','831','more','Hard'],
  ['duimian','對面的女孩看過來','Duìmiàn de nǚhái kàn guòlái','任賢齊','Richie Jen','more','Easy'],
  ['hongdou','紅豆','Hóngdòu','王菲','Faye Wong','more','Medium'],
  ['xiaobaima','陽光彩虹小白馬','Yángguāng cǎihóng xiǎo báimǎ','大張偉','Wowkie Zhang','more','Hard'],
- ['reai105','熱愛105°C的你','Rè’ài 105°C de nǐ','阿肆','A Si','more','Medium'],
+ ['reai105','熱愛105°C的你','Rè’ài yì bǎi líng wǔ dù de nǐ','阿肆','A Si','more','Medium'],
  ['yijianmei','一剪梅','Yì jiǎn méi','費玉清','Fei Yu-Ching','more','Medium'],
- ['bafanglaicai','八方來財','Bāfāng lái cái','攬佬','SKAI ISYOURGOD','more','Hard']
+ ['bafanglaicai','八方來財','Bā fāng lái cái','攬佬','SKAI ISYOURGOD','more','Hard']
 ].map(([key,title,py,artist,en,zone,x,also],i)=>({key,title,py,artist,en:en||artist,zone,n:i+1,level:zone==='more'?x:{shore:'Easy',shallows:'Medium',deep:'Hard'}[zone],alt:zone==='more'?'':x,names:[artist,en,also].filter(Boolean).flatMap(x=>x.split(/[、,]\s*/))}));
 const AUDIO_TYPES='audio/*,.mp3,.m4a,.wav';
 // Only the selected Drive recordings are linked here. Never list the sync folder by default.
@@ -245,6 +245,8 @@ const SHAPE='M17 40 3 25Q-1 16 7 14Q8 7 15 8Q20 1 24 6Q29 1 33 8Q40 7 41 14Q49 1
 const starRow=(n,size=19)=>`<span class="stars" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24"><path class="${i<=n?'won':''}" stroke-width="2" stroke-linejoin="round" d="m12 2.500 2.900 6 6.600.9-4.800 4.600 1.200 6.500-5.900-3.200-5.900 3.200 1.200-6.500L2.500 9.400l6.600-.9Z"/></svg>`).join('')}</span>`;
 const coin=(s=20)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 48 48"><path fill="currentColor" d="${SHAPE}"/></svg>`;
 /* The one hermit crab. Each part is its own group, so other scenes can move the claws, eyes and shell. */
+/* the little fan shell on the sand beside the crab on Home */
+const shoreShell=(()=>{const each=f=>[[-50,.86],[50,.86],[-26,.98],[26,.98],[0,1.040]].map(([a,k],i)=>`<g transform="rotate(${a}) scale(${k})">${f(i)}</g>`).join('');return`<svg class="hShell" viewBox="0 0 104 96" aria-hidden="true"><ellipse cx="52" cy="90" rx="46" ry="6" fill="#8a4a2c" opacity=".2"/><g transform="translate(53 82) rotate(-4)">${each(i=>`<path fill="${i<2?'#dd5f70':i<4?'#e76b7a':'#ee7884'}" d="M-9 2-17-54A17.200 17.200 0 0 1 17-54L9 2Z"/>`)}${each(()=>'<path d="M0-15V-55" stroke="#ffc6c6" stroke-width="4.600" stroke-linecap="round"/>')}<path fill="#dd5f70" d="M-15-2Q-13-10 0-10T15-2Q13 6 0 6T-15-2Z"/></g></svg>`})();
 const crab=(prop='')=>`<svg class="crab" viewBox="-14 -6 306 250" role="img" aria-label="${prop==='mic'?'A hermit crab holding a microphone':'A hermit crab'}">
 <ellipse cx="160" cy="222" rx="118" ry="13" fill="#7a3b1c" opacity=".16"/>
 <g class="cLegs" fill="#e4483f"><path d="M176 156C196 160 204 184 199 206C196 219 186 216 186 206C187 190 178 176 168 170Z"/><path d="M196 150C220 154 231 176 228 200C226 212 216 210 215 200C214 184 204 172 188 166Z"/><path d="M82 160C70 166 64 184 68 204C71 214 80 211 79 202C78 190 84 180 94 174Z"/></g>
@@ -261,38 +263,43 @@ ${prop==='mic'?`<g class="cProp"><path stroke="#3d0f1c" stroke-width="13" stroke
 /* what to sing next: the first song without 3 stars that can play, then songs of your own */
 function nextUp(){const can=PATH.filter(c=>hasAudio(savedOf(c))),lyr=c=>savedOf(c).lines.some(l=>l.t!=null)?0:1,c=can.sort((a,b)=>lyr(a)-lyr(b)||(bestOf(a.key).stars||0)-(bestOf(b.key).stars||0)||a.n-b.n)[0];if(c)return{c,s:savedOf(c)};
  const own=S.songs.filter(hasAudio).sort((a,b)=>b.lines.length-a.lines.length)[0];if(own)return{s:own};const far=PATH.find(c=>inDrive(savedOf(c)));return far?{c:far,s:savedOf(far)}:{c:PATH[2]}}
-const tail=c=>starRow(bestOf(c.key).stars);
 /* what a selected song offers, right under or beside it: no pop-up in between */
 const songActs=(s,c)=>hasAudio(s)?`<button class="aSing" data-a="singNow" data-id="${s.id}">${ic('mic',24)}Sing</button><button class="aLearn" data-a="open" data-id="${s.id}">${ic('book',24)}Learn</button>`:`<button class="aSing" data-a="needSong" data-id="${s?.id||''}" data-k="${c?.key||''}">${ic('cloud',24)}Get song</button>${s?.lines.length?`<button class="aLearn" data-a="open" data-id="${s.id}">${ic('book',24)}Learn</button>`:''}`;
 /* the open song on the path; only one at a time */
 let picked=null;P.book='<path d="M12 6.500C10 4.800 7.200 4 3 4v14.500c4.200 0 7 .8 9 2.500 2-1.700 4.800-2.500 9-2.500V4c-4.200 0-7 .8-9 2.500ZM12 6.500V21"/>';
-act.pickSong=(d,b)=>{picked=picked===d.k?null:d.k;for(const m of document.querySelectorAll('[data-a=pickSong]')){const on=m.dataset.k===picked,r=m.closest('.stop,.pickRow');r.classList.toggle('on',on);m.setAttribute('aria-expanded',on);r.querySelector('.stopActs').inert=!on}
- if(picked)setTimeout(()=>{if(b.isConnected&&picked===d.k)b.closest('.stop,.pickRow').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},230)};
-/* a plain row, in Music or More music, that opens the same way */
-const pickRow=(k,cls,row,s,c)=>{const on=picked===k;return`<div class="pickRow ${cls} ${on?'on':''}">${row(`data-a="pickSong" data-k="${k}" aria-expanded="${on}"`)}<div class="stopActs" ${on?'':'inert'}><div>${songActs(s,c)}</div></div></div>`};
+act.pickSong=(d,b)=>{picked=picked===d.k?null:d.k;for(const m of document.querySelectorAll('[data-a=pickSong]')){const on=m.dataset.k===picked,r=m.closest('.stop');r.classList.toggle('on',on);m.setAttribute('aria-expanded',on);r.querySelector('.stopActs').inert=!on}
+ if(picked)setTimeout(()=>{if(b.isConnected&&picked===d.k)b.closest('.stop').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},230)};
 /* The dotted trail is drawn through wherever the shells are, so it follows along while a row opens. */
 function drawTrail(z){const svg=z.querySelector('.zPath'),h=z.clientHeight,mid=88,rows=[...z.querySelectorAll('.stop')];if(!svg||!h||!rows.length)return;
- const at=rows.map(r=>{const s=r.querySelector('.shellNo').parentNode;return[parseFloat(getComputedStyle(s).paddingLeft)+38,r.offsetTop+s.offsetTop+s.offsetHeight/2]}),first=z.matches('.z-shore'),last=z.matches('.z-deep');
- let d=first?`M${at[0]}`:`M${mid} 0C${mid} ${at[0][1]*.45} ${at[0][0]} ${at[0][1]*.6} ${at[0]}`;at.forEach(([x,y],i)=>{if(!i)return;const[a,b]=at[i-1],m=(y-b)/2;d+=`C${a} ${b+m} ${x} ${y-m} ${x} ${y}`});if(!last){const[x,y]=at.at(-1),m=(h-y)*.5;d+=`C${x} ${y+m} ${mid} ${h-m} ${mid} ${h}`}
+ const bay=z.matches('.bay'),low=innerWidth<600?62:76,top=bay?low:mid,end=bay||z.matches('.z-deep')?low:mid,at=rows.map(r=>{const s=r.querySelector('.shellNo').parentNode;return[parseFloat(getComputedStyle(s).paddingLeft)+38,r.offsetTop+s.offsetTop+s.offsetHeight/2]}),first=z.matches('.z-shore'),tail=z.matches('.z-midnight')?70:0;
+ let d=first?`M${at[0]}`:bay?`M${top} 0C${top+22} ${at[0][1]*.3} ${top+18} ${at[0][1]*.55} ${at[0]}`:`M${mid} 0C${mid} ${at[0][1]*.45} ${at[0][0]} ${at[0][1]*.6} ${at[0]}`;at.forEach(([x,y],i)=>{if(!i)return;const[a,b]=at[i-1],m=(y-b)/2,w=bay?i%2?9:-9:0;d+=`C${a-w} ${b+m} ${x+w} ${y-m} ${x} ${y}`});{const[x,y]=at.at(-1),m=(h-y)*.5;d+=bay?`C${x-16} ${y+m} ${end-9} ${h-m*.6} ${end} ${h}`:`C${x} ${y+m} ${end} ${h-m} ${end} ${h}`;if(tail)d+=`q9 18 11 ${tail}`}
  svg.setAttribute('height',h);svg.firstChild.setAttribute('d',d);
  /* when the buttons sit under the song, the trail stops at the card instead of running behind them */
- const on=z.querySelector('.stop.on'),hide=on&&innerWidth<600;svg.style.clipPath=hide?`path(evenodd,"M0 0H200V${h}H0ZM0 ${on.offsetTop+5}H200V${on.offsetTop+on.offsetHeight-5}H0Z")`:''}
-let trail;function watchPath(){trail?.disconnect();trail=new ResizeObserver(l=>l.forEach(e=>drawTrail(e.target.closest('.zone'))));for(const z of document.querySelectorAll('.z-shore,.z-shallows,.z-deep')){drawTrail(z);trail.observe(z);z.querySelectorAll('.stop').forEach(r=>trail.observe(r))}}
+ const on=z.querySelector('.stop.on'),hide=on&&innerWidth<600;svg.style.clipPath=hide?`path(evenodd,"M0 0H200V${h+tail}H0ZM0 ${on.offsetTop+5}H200V${on.offsetTop+on.offsetHeight-5}H0Z")`:''}
+let trail;function watchPath(){trail?.disconnect();trail=new ResizeObserver(l=>l.forEach(e=>drawTrail(e.target.closest('.zone'))));for(const z of document.querySelectorAll('.z-shore,.z-shallows,.z-deep,.bay')){drawTrail(z);trail.observe(z);z.querySelectorAll('.stop').forEach(r=>trail.observe(r))}}
+/* songs 11 to 31, in four more areas below Deep water: [id, name, first song, last song, picture] */
+const BAYS=[
+ ['sunset','Sunset Bay',11,15,'<svg width="77" height="38" viewBox="0 0 77 38"><path fill="#cc6478" d="M19 22a20.500 20.500 0 0 1 41 0Z"/><path fill="#cc6478" d="M0 22.200 19 21H60L77 22.200 60 23.200H19Z"/><path stroke="#cc6478" stroke-width="2" stroke-linecap="round" d="M24 29.500H56M34 35.500H46"/></svg>'],
+ ['lagoon','Moonlight Lagoon',16,20,'<svg width="52" height="41" viewBox="0 0 52 41"><path fill="#a974ae" d="M23 1.500A12 12 0 1 0 37 18.600 12.500 12.500 0 0 1 23 1.500Z"/><path stroke="#a974ae" stroke-width="2" stroke-linecap="round" d="M2 28.500H50M14 34H38M21 39H31"/></svg>'],
+ ['pearl','Pearl Paradise',21,25,'<svg width="52" height="46" viewBox="0 0 52 46" fill="none" stroke="#b578ad" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 29C4 24 1 20 2 15.500 3 11.500 7 10 10 11.500 10 6.500 15 4 19 6.500 21 1 31 1 33 6.500 37 4 42 6.500 42 11.500 45 10 49 11.500 50 15.500 51 20 48 24 44 29M11 15 18 25M20 10 23 21M32 10 29 21M41 15 34 25M3 31Q26 37 49 31 45 45 26 45T3 31Z"/><path d="M3 31Q12 27.500 19 28M49 31Q40 27.500 33 28"/><circle cx="26" cy="27.500" r="5.500" fill="#fff0f8" stroke="none"/></svg>'],
+ ['midnight','Midnight Ocean',26,31,'<svg width="54" height="24" viewBox="0 0 54 24"><path stroke="#aab0ff" stroke-width="1.300" stroke-linecap="round" d="M10 12Q20 5 32 1M31 17Q41 10 52 7"/><path fill="#aab0ff" stroke="#aab0ff" stroke-width="1.200" stroke-linejoin="round" d="m4.700 11.400 1.800 2.500 3-.4-1.700 2.500 1.300 2.800-3-.9-2.200 2.100-.1-3L1 15.500l2.900-1.100ZM26.500 16.600l1.400 2 2.400-.3-1.400 2 1 2.200-2.300-.7-1.800 1.700v-2.400l-2.200-1.200 2.300-.9Z"/></svg>']];
+/* the colored water at the top and bottom of each of them, with the trail running over it */
+const bayWave=at=>`<svg class="bWave ${at}" viewBox="0 0 390 28" preserveAspectRatio="none" aria-hidden="true"><path d="${at==='top'?'M0 20C60 6 100 28 165 28S270 12 310 14 360 22 390 20V0H0Z':'M0 9C60-3 100 13 165 13S270-3 310 1 360 7 390 5V28H0Z'}"/></svg>`;
 function homeView(){const up=nextUp(),s=up.s,c=up.c,title=c?.title||s.title,sub=c?`${c.py}, ${c.en}`:s.artist||'Your own song',n=[...title].length,q=quest();
+ const stops=list=>list.map(c=>{const s=savedOf(c),b=bestOf(c.key),on=c.key===picked,bay=c.zone==='more',by=bay&&/,/.test(c.en)?show(c.artist):c.en;return`<div class="stop ${bay||c.n%2?'':'rt'} ${on?'on':''}" style="--n:${[...c.title].length};--p:${[...c.py].reduce((w,x)=>w+(/[ijlīíǐì ’]/.test(x)?.27:.62),0).toFixed(1)}"><button class="stopMain" data-a="pickSong" data-k="${c.key}" aria-expanded="${on}" aria-controls="acts-${c.key}"><svg class="shellNo" width="76" height="76" viewBox="-2 -1 52 48" aria-hidden="true"><path stroke-width="2.400" d="${SHAPE}"/><text x="24" y="31" text-anchor="middle">${c.n}</text></svg><span class="stopText"><b lang="zh-Hant">${esc(show(c.title))}</b><span>${c.py}</span><span class="stopEnd">${starRow(b.stars)}${b.score?`<em>Best ${b.score}</em>`:''}<i>${esc(by)}</i></span></span></button>
+<div class="stopActs" id="acts-${c.key}" ${on?'':'inert'}><div>${songActs(s,c)}</div></div></div>`}).join('');
  const zone=(id,name,level)=>`<section class="zone z-${id}">${id==='shore'?'':'<svg class="zWave" viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q50 2 110 20T230 18T330 16T390 12V41H0Z"/></svg>'}<svg class="zPath" width="200" height="1" aria-hidden="true"><path/></svg><div class="zName"><h2>${name}</h2><span>${level}</span></div>
-${PATH.filter(c=>c.zone===id).map(c=>{const s=savedOf(c),b=bestOf(c.key),on=c.key===picked;return`<div class="stop ${c.n%2?'':'rt'} ${on?'on':''}"><button class="stopMain" data-a="pickSong" data-k="${c.key}" aria-expanded="${on}" aria-controls="acts-${c.key}"><svg class="shellNo" width="76" height="76" viewBox="-2 -1 52 48" aria-hidden="true"><path stroke-width="2.400" d="${SHAPE}"/><text x="24" y="31" text-anchor="middle">${c.n}</text></svg><span class="stopText"><b lang="zh-Hant">${esc(show(c.title))}</b><span>${c.py}</span><span class="stopEnd">${starRow(b.stars)}${b.score?`<em>Best ${b.score}</em>`:''}<i>${esc(c.en)}</i></span></span></button>
-<div class="stopActs" id="acts-${c.key}" ${on?'':'inert'}><div>${songActs(s,c)}</div></div></div>`}).join('')}</section>`;
+${stops(PATH.filter(c=>c.zone===id))}${id==='deep'?bayWave('low'):''}</section>`,bay=([id,name,a,z,art])=>`<section class="zone bay z-${id}">${bayWave('top')}${bayWave('low')}<svg class="zPath" width="200" height="1" aria-hidden="true"><path/></svg><div class="zName"><h2>${name}</h2><span>Songs ${a}–${z}</span><div class="bArt" aria-hidden="true">${art}</div></div>
+${stops(PATH.slice(a-1,z))}</section>`;
  queueMicrotask(watchPath);
  return`<div class="hero"><svg class="hSky" viewBox="0 0 390 384" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#pStars"/></svg><div class="hSun" aria-hidden="true"></div><svg class="hLand" viewBox="0 0 390 384" preserveAspectRatio="none" aria-hidden="true"><path class="h1" d="M0 232Q70 200 150 226T300 212T390 206V384H0Z"/><path class="h2" d="M0 262Q90 232 190 258T390 240V384H0Z"/><path class="h3" d="M0 338Q60 318 130 336T270 334T390 328V384H0Z"/><path class="h4" d="M0 348Q60 328 130 346T270 344T390 338V385H0Z"/></svg>
 <div class="hTop"><h1 class="brand">${SHELL}Shells</h1><div class="hCount"><b class="cFire" role="img" aria-label="${streak()} day streak"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 2-2 0-6 2-10Z"/></svg><span>${streak()}</span></b><b class="cShells" role="img" aria-label="${shellCount()} shells">${coin(20)}<span>${shellCount()}</span></b></div></div>
 <div class="hNext"><div class="up">Next up</div><h2 lang="zh-Hant" style="--n:${n}">${esc(show(title))}</h2><div class="py2">${esc(sub)}</div></div>
 ${hasAudio(s)?`<button class="bigSing" data-a="singNow" data-id="${s.id}">${ic('mic',24)}Sing</button>`:inDrive(s)?`<button class="bigSing" data-a="getSong" data-id="${s.id}">${ic('cloud',24)}Get song</button>`:`<button class="bigSing" data-a="connect">${ic('cloud',24)}Get songs</button>`}
-<div class="hCrab">${crab('mic')}</div></div>
+<div class="hCrab">${shoreShell}${crab('mic')}</div></div>
 <section class="zone z-quest">${q?`<div class="quest"><b class="qWord" lang="zh-Hant">${q.ch}</b><div><strong>${q.done?'Quest done!':`Sing ${QUEST_LINES} lines with ${q.py}`}</strong><div class="qBar"><span><i style="width:${Math.min(100,100*questCount(q)/QUEST_LINES)}%"></i></span>${Math.min(QUEST_LINES,questCount(q))} of ${QUEST_LINES}</div></div><b class="qPay" aria-label="${QUEST_SHELLS} shells">+${QUEST_SHELLS}${coin(17)}</b></div>`:`<div class="quest"><b class="qWord" lang="zh-Hant">歌</b><div><strong>Your first quest is waiting</strong><p>Start a song to practice your first lines.</p></div></div>`}</section>
 ${zone('shore','Shore','Easy')}${zone('shallows','Shallows','Medium')}${zone('deep','Deep water','Hard')}
-<section class="zone z-more"><svg class="zReef" viewBox="0 0 390 84" preserveAspectRatio="none" aria-hidden="true"><path class="coral" d="M318 72C308 56 328 46 318 28M338 72C346 58 332 48 342 38"/><path class="floor" d="M0 66Q50 44 110 62T230 60T330 58T390 54V85H0Z"/></svg><h2>More music</h2>
-${PATH.filter(c=>c.zone==='more').map(c=>{const s=savedOf(c),b=bestOf(c.key);return pickRow(c.key,'more',x=>`<button class="extra" ${x}><svg class="shellNo ${b.stars?'got':''}" width="44" height="44" viewBox="-2 -1 52 48" aria-hidden="true"><path stroke-width="2.400" d="${SHAPE}"/><text x="24" y="31" text-anchor="middle">${c.n}</text></svg><span class="stopText"><b lang="zh-Hant">${esc(show(c.title))}</b><span>${c.py}, ${esc(c.en)}</span></span><span class="extraEnd">${tail(c,s)}<i>${c.level}</i></span></button>`,s,c)}).join('')}
-<button class="seeAll" data-a="go" data-v="music">See all songs</button></section>`}
+${BAYS.map(bay).join('')}<div class="zEnd"></div>`}
 
 /* ---------- getting a song that isn't here yet ---------- */
 act.needSong=d=>{const c=PATH.find(c=>c.key===d.k),s=song(d.id)||(c?savedOf(c):null);getSheet(s,c||(s?placeOf(s):null))};

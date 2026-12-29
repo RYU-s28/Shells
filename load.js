@@ -52,6 +52,10 @@ function keepLook(){const n=nightNow(),e=document.documentElement;n?e.dataset.ni
 const lookAgain=()=>{if(nightNow()!==('night'in document.documentElement.dataset))keepLook()};
 matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',lookAgain);setInterval(lookAgain,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lookAgain()});addEventListener('pageshow',lookAgain);
-function openApp(){BOOT.css.then(()=>{BOOT.open=true;clearTimeout(BOOT.slow);if(!load.want)load.hide();getDict().catch(()=>{});
+/* the opening beach stays for SHOW_MS even when everything is already here. A tap skips the rest, except on the word, which says it */
+const SHOW_MS=4000;
+function openApp(){BOOT.css.then(()=>{BOOT.open=true;clearTimeout(BOOT.slow);getDict().catch(()=>{});const box=$('#load'),left=SHOW_MS-(performance.now()-BOOT.at);
+ if(!load.want){if(left<150)load.hide();else{$('#main').inert=$('#nav').inert=true;const bar=$('#lBar i');bar.style.transition=`transform ${left}ms ease-in-out`;BOOT.bar(1);
+  const done=()=>{clearTimeout(t);box.removeEventListener('click',tap);bar.style.transition='';if(!load.want)load.hide()},tap=e=>{if(!e.target.closest('button'))done()},t=setTimeout(done,left);box.addEventListener('click',tap)}}
  /* lets the app and downloaded songs open without internet */
  if('serviceWorker'in navigator&&!window.claude&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})})}

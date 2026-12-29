@@ -62,8 +62,8 @@ const WEIGHT={pitch:.5,time:.3,hold:.1,done:.1};
 /* how far the singer is from a note, in semitones; with octaves on, any octave of it is right */
 const offBy=(p,target,octave)=>{let d=p-target;if(octave)d-=12*Math.round(d/12);return d};
 /* how strict scoring is: 1 is the original, and lower gives every limit below more room */
-const STRICT=.75,NEAR=.7/STRICT,FAR=2/STRICT;
-/* close enough: at .75, full marks within 0.93 semitone, none past 2.67 */
+const STRICT=.5,NEAR=.7/STRICT,FAR=2/STRICT;
+/* close enough: at .5, full marks within 1.4 semitones, none past 4 */
 const hitOf=d=>{const a=Math.abs(d);return a<=NEAR?1:a>=FAR?0:(FAR-a)/(FAR-NEAR)};
 /* frames: [{t,midi}] in song time, sorted, covering the note. now: when the singer's sound was last read */
 function judgeNote(n,frames,octave=true){const len=n.e-n.t;let voiced=0,good=0,all=0,start=null;for(const f of frames){if(f.t<n.t-.2)continue;if(f.t>n.e)break;const h=f.midi?hitOf(offBy(f.midi,n.midi,octave)):0;if(start==null&&h>.3)start=f.t;if(f.t<n.t)continue;all++;if(f.midi){voiced++;good+=h}}
@@ -74,7 +74,9 @@ function judgeNote(n,frames,octave=true){const len=n.e-n.t;let voiced=0,good=0,a
 function songScore(list){if(!list.length)return null;let W=0,p=0,t=0,d=0,h=0,hw=0;for(const n of list){const w=Math.sqrt(Math.min(2,Math.max(.1,n.len)));W+=w;p+=w*n.pitch;t+=w*n.time;d+=w*n.done;if(n.hold!=null){h+=w*n.hold;hw+=w}}
  const r={pitch:p/W,time:t/W,done:d/W,hold:hw?h/hw:null};/* a song without long notes shares that part out */const k=r.hold==null?1-WEIGHT.hold:1;
  r.total=Math.round(100*(WEIGHT.pitch*r.pitch+WEIGHT.time*r.time+WEIGHT.done*r.done+(r.hold==null?0:WEIGHT.hold*r.hold))/k);return r}
+/* the score line while singing: notes still to come count as nothing yet, so it only grows and ends exactly on songScore */
+function scoreSoFar(res,notes,from){let W=0,s=0,H=0,h=0;notes.forEach((n,k)=>{const r=res[k];if(!r&&k<from)return;const len=n.e-n.t,w=Math.sqrt(Math.min(2,Math.max(.1,len)));W+=w;if(len>=.6)H+=w;if(r){s+=w*(WEIGHT.pitch*r.pitch+WEIGHT.time*r.time+WEIGHT.done*r.done);if(r.hold!=null)h+=w*r.hold}});return W?100*(s/W+(H?WEIGHT.hold*h/H:0))/(H?1:1-WEIGHT.hold):0}
 
 /* ---------- as a worker ---------- */
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope)self.onmessage=({data:d})=>{try{let at=0;const m=readMelody(d.L,d.R,d.spans,p=>{if(p-at>.03){at=p;postMessage({p})}});postMessage({ok:m},[m.midi.buffer,m.sure.buffer])}catch(e){postMessage({error:String(e?.message||e)})}};
-if(typeof module!=='undefined')module.exports={voicePitch,readMelody,melodyNotes,melodyFit,judgeNote,songScore,offBy,hitOf,midiOf,hzOf,SING_HOP};
+if(typeof module!=='undefined')module.exports={voicePitch,readMelody,melodyNotes,melodyFit,judgeNote,songScore,scoreSoFar,offBy,hitOf,midiOf,hzOf,SING_HOP};

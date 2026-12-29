@@ -39,7 +39,7 @@ const fresh=()=>({v:1,songs:[
  {id:'s3',link:'',title:'水星記',artist:'郭頂 · Guo Ding',lines:[{zh:'著迷於你眼睛',en:'Mesmerized by your eyes.',t:null,e:null}]}],
  playlists:[],known:[],log:{},newDone:{},
  cards:[['著迷','zháomí','to be fascinated'],['於','yú','at / by'],['眼睛','yǎnjīng','eyes']].map(([zh,py,en],i)=>newCard({id:'c'+i,zh,py,en,ex:'著迷於你眼睛',exen:'Mesmerized by your eyes.',song:'s3'})),
- set:{goal:10,perDay:5,pinyin:'fade',chars:'t',look:'time',lookV:1,first:'zh',aloud:'on',hint:'on',swipe:'on'}});
+ set:{goal:10,perDay:5,pinyin:'fade',chars:'t',look:'time',lookV:1,first:'zh',aloud:'on',hint:'on',swipe:'on',sea:'on'}});
 /* 'light' used to be the default, so settings saved before the day and night look follow the clock from now on */
 /* Learn preferences; older saves had one pinyin setting for everything */
 const LEARN_DEF={pinyin:'active',fade:true,english:true,marks:true,rep:5,gap:1,fadeVoc:false,shadow:false,next:false,speed:1};

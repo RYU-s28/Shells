@@ -140,3 +140,19 @@ html:has(#sing){overflow:hidden}
 [data-night] #sing .ssSeg [aria-pressed=true]{background:#6c3f78!important;color:#fff!important}[data-night] #sing .ssKey button{border-color:#a34a7c}
 [data-night] #sing #sgGo{background:linear-gradient(#ee2079,#d4115f);box-shadow:none}[data-night] #sing #sgGo:disabled{background:#6d2f50}
 [data-night] #sing.setup .sgTop{--pink:#ff8cc4}[data-night] #sing.setup .sgTop h1{color:#fffafd}[data-night] #sing.setup .sgTop p{color:#e3cfe8}[data-night] .ssCard .ssCardBest .stars{--st:#ffd98a}
+/* the score line under the notes, only in Karaoke */
+.sgGoalBox{position:relative;z-index:3;flex:none;width:calc(var(--u)*280);margin:calc(var(--u)*12) auto 0;translate:calc(var(--u)*-5) 0;--gold:#f4b63c;--rim:#c98612}[data-t=moon] .sgGoalBox{--gold:#ffdf8e;--rim:#ffdf8e}.sgGoalBox[hidden]{display:none}
+#sing .sgGoal{display:flex;align-items:center;gap:calc(var(--u)*10);width:100%;height:calc(var(--u)*30);position:relative}#sing .sgGoal::before{content:'';position:absolute;inset:-7px -12px}
+.sgGoal>span:first-child{flex:none;min-width:calc(var(--u)*17);text-align:right;font:800 calc(var(--u)*14)/1 var(--lat);font-variant-numeric:tabular-nums;color:var(--soft)}
+.sgRail{position:relative;flex:1;height:3px;border-radius:3px;background:var(--line)}
+.sgFill{position:absolute;inset:0;border-radius:3px;background:var(--pink);transform:scaleX(0);transform-origin:0 50%;transition:transform .6s cubic-bezier(.3,.8,.3,1)}
+.sgMark{position:absolute;top:50%;width:calc(var(--u)*11);height:calc(var(--u)*11);margin:calc(var(--u)*-5.500) 0 0 calc(var(--u)*-5.500);display:grid;place-items:center}.sgMark svg{width:100%;height:100%;overflow:visible}.sgMark path{fill:var(--bg);stroke:var(--rim);transition:fill .4s}.sgMark.got path{fill:var(--gold)}
+.sgMark b{width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e3cdea 55%,#b796c6);transition:box-shadow .5s}.sgMark.got b{box-shadow:0 0 calc(var(--u)*7) calc(var(--u)*2) #ffd9ec}
+.sgMark.sgPopIn>*{animation:sgPop .9s cubic-bezier(.3,1.500,.5,1)}.sgMark.sgPopIn::after{content:'';position:absolute;inset:0;border-radius:50%;border:1.500px solid var(--gold);animation:sgRing 1s ease-out forwards}.sgMark.sgPearl.pop::after{border-color:#f3dcff}
+@keyframes sgPop{0%{transform:scale(.6)}40%{transform:scale(1.800)}100%{transform:scale(1)}}@keyframes sgRing{from{transform:scale(.6);opacity:.9}to{transform:scale(3.400);opacity:0}}
+.sgGoalBox.off .sgGoal{opacity:.5}
+.sgGoals{position:absolute;left:50%;width:max(100%,300px);box-sizing:border-box;margin-left:calc(max(100%,300px)/-2);white-space:nowrap;top:calc(100% + var(--u)*6);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:8px 16px 11px;box-shadow:0 8px 24px #0003;font:700 14px/1.3 var(--lat);color:var(--ink);animation:sgOpen .2s ease-out}.sgGoals[hidden]{display:none}@keyframes sgOpen{from{opacity:0;transform:translateY(-6px)}}
+.sgGoals>div{display:flex;align-items:center;gap:11px;min-height:29px}.sgGoals .sgMark{position:static;margin:0;width:16px;height:16px;flex:none}.sgGoals .sgMark b{width:10px;height:10px}.sgGoals span{flex:1}.sgGoals span b{display:inline-block;min-width:24px;font-weight:900}.sgGoals small{font-size:13px;color:var(--soft)}.sgGoals .next small{color:var(--pink);font-weight:800}.sgGoals p{margin:5px 0 0;font-size:13px;color:var(--soft)}
+/* skipping an opening or ending without words */
+#sing .sgSkip{position:absolute;right:calc(var(--u)*21);bottom:calc(100% + 10px);z-index:2;display:flex;align-items:center;gap:7px;height:44px;padding:0 16px 0 18px;border-radius:22px;background:var(--bg);color:var(--pink);box-shadow:inset 0 0 0 1.500px var(--line),0 3px 12px #0002;font:800 15px/1 var(--lat)}#sing .sgSkip[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.sgFill{transition:none}.sgMark.sgPopIn>*,.sgMark.sgPopIn::after,.sgGoals{animation:none}.sgMark.sgPopIn::after{display:none}}

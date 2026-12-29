@@ -4,7 +4,7 @@ Shells · Learn Mandarin through karaoke, synced lyrics and spaced repetition.
 Listen → sing → understand the lyrics → remember the words → use them in real conversations.
 
 ## Tabs
-- **Home**: streak, shells, the next song, a daily quest and the song path (Shore, Shallows, Deep water, and the numbered More music list)
+- **Home**: streak, shells, the next song, a daily quest and the song path (Shore, Shallows, Deep water, Sunset Bay, Moonlight Lagoon, Pearl Paradise and Midnight Ocean)
 - **Learn**: the last song you opened, with synced lyrics, counted line repeats, replay, speed, saved lines and line study. **Options** sets pinyin, English, highlighting, repeats, pauses, singer fading, shadowing and more, and is remembered
 - **Music**: **Songs** in their shell numbers, with instant search (Chinese, pinyin or artist) and sorting; **Favorites**, filled by the hearts; and **Playlists** with your own names, covers and order. Tapping a song plays it in the bar above the tabs; its three dots hold Sing, Learn, playlists and editing. `music.js` and `music.css` are this tab
 - **Practice**: today's cards, your words, and extra practice with mistakes, recall, tricky words and speaking
@@ -17,13 +17,14 @@ Shells turns dark at 6 PM and light again at 6 AM, by the clock on your device. 
 
 - **Modes**: Karaoke is the scored one: stars at 40, 60 and 80, a Perfect Pearl bonus from 95, and more shells for more stars. Sing along and Duet are just for fun, though finishing a duet earns 5 shells. Each has its own remembered settings. **Record my voice** works in all three and starts off for every song. After a song, **Practice mistakes** repeats the hard lines slower
 - **Notes to sing** are read from the song's own recording, on your device, the first time you sing it. They are never made up. A few can be wrong where the music is busy, and if the melody isn't clear there is no score.
-- **Score**: pitch 50, timing 30, long notes 10, completion 10. `STRICT` in `singcore.js` sets the difficulty, now 0.75 of the original. It needs the microphone. On speaker, turn the original singer down, or the mic hears them too. Headphones work best.
+- **Score**: pitch 50, timing 30, long notes 10, completion 10. `STRICT` in `singcore.js` sets the difficulty, now 0.5 of the original. It needs the microphone. On speaker, turn the original singer down, or the mic hears them too. Headphones work best.
 - **Original singer**: lowered by removing the middle of the stereo sound, so some of the voice can stay. For a clean backing, add separate backing and vocal files in **Volume and mix**. Shells can't split a song itself.
 - **Recordings** stay on your device, under **Me → My recordings**. They are never uploaded.
-- **Skipping**: a Karaoke run is sung straight through. The song bar and tapping lyric lines only jump in the other modes.
+- **Score line**: in Karaoke a thin bar under the notes fills up as you sing, with stars at 40, 60 and 80 and a pearl at 95. It ends on the final score. Tap it for the goals. `singbar.js`
+- **Skipping**: a Karaoke run is sung straight through, except that **Skip intro** and **Skip outro** show up when there are no words for a while before the first line or after the last. The song bar and tapping lyric lines only jump in the other modes.
 - **Microphone delay**: use **Microphone → Measure it for me**, once for headphones and once for speaker.
 
-- **The ending** is a moonlit beach. The first one takes 10 seconds, later ones 3.6, and a tap skips it. He sits down beside her and she rests her head on his shoulder, whatever the score. The score adds shooting stars from 40, sparkling water from 60, glowing shells from 80, a golden pearl from 95, and at 100 they hold hands. Sing along, Duet and Learn have their own results under the same scene. It is drawn and animated in `ending.js` and `ending.css`.
+- **The ending** is a moonlit beach. The first one takes 10 seconds, later ones 3.6, and a tap skips it. He sits down beside her and she rests her head on his shoulder, whatever the score. The score adds shooting stars from 40, sparkling water from 60, glowing shells from 80, a golden pearl from 95, and at 100 they hold hands. Sing along, Duet and Learn have their own results under the same scene. It is drawn and animated in `ending.js` and `ending.css`. Soft beach sounds play under it: light waves and far gulls by day, slow waves and crickets by night. `sea.js` makes them without any audio files, and Settings can turn them off.
 
 - **History**: every finished song is kept with its date in `S.game.runs`, with score, pitch and timing for Karaoke. It is part of backups and Drive sync. Scores from before the list started only have their best.
 
@@ -102,7 +103,7 @@ Shells translates every lyric line ahead of time with [MyMemory](https://mymemor
 Music shows recordings people made themselves and shared earlier, and plays them without a login. Shells no longer adds songs to this list and never makes a Drive file public. The list lives in a Google Sheet run by [`apps-script/Code.gs`](apps-script/Code.gs), whose web app address is `SHELLS_SHARED_URL` in `config.js`. Its owner can hide or remove songs under **Me → Tide Pool admin**. Playing the recordings needs `SHELLS_GOOGLE_API_KEY`, restricted to the Google Drive API and this site's address.
 
 ## Loading screens and offline use
-The first loading screen is written directly in `index.html`, so it shows before anything else arrives. `load.js` holds the other scenes and fetches the dictionary after the app has opened. `sw.js` keeps a copy of the app for opening without internet; it always asks the network first, so updates show right away.
+The first loading screen is written directly in `index.html`, so it shows before anything else arrives. It stays for about 4 seconds even when everything is ready (`SHOW_MS` in `load.js`), and a tap on it skips the wait. `load.js` holds the other scenes and fetches the dictionary after the app has opened. `sw.js` keeps a copy of the app for opening without internet; it always asks the network first, so updates show right away.
 
 When you change files, also change the `?v=` tags in `index.html`, so phones don't mix old and new files.
 
