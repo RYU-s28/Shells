@@ -20,6 +20,7 @@ Shells turns dark at 6 PM and light again at 6 AM, by the clock on your device. 
 - **Score**: pitch 50, timing 30, long notes 10, completion 10. `STRICT` in `singcore.js` sets the difficulty, now 0.75 of the original. It needs the microphone. On speaker, turn the original singer down, or the mic hears them too. Headphones work best.
 - **Original singer**: lowered by removing the middle of the stereo sound, so some of the voice can stay. For a clean backing, add separate backing and vocal files in **Volume and mix**. Shells can't split a song itself.
 - **Recordings** stay on your device, under **Me → My recordings**. They are never uploaded.
+- **Skipping**: a Karaoke run is sung straight through. The song bar and tapping lyric lines only jump in the other modes.
 - **Microphone delay**: use **Microphone → Measure it for me**, once for headphones and once for speaker.
 
 - **The ending** is a moonlit beach. The first one takes 10 seconds, later ones 3.6, and a tap skips it. He sits down beside her and she rests her head on his shoulder, whatever the score. The score adds shooting stars from 40, sparkling water from 60, glowing shells from 80, a golden pearl from 95, and at 100 they hold hands. Sing along, Duet and Learn have their own results under the same scene. It is drawn and animated in `ending.js` and `ending.css`.
