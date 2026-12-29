@@ -40,7 +40,7 @@ function merge(r){S.del??={};S.knownAt??={};S.dev??={};
  S.cards=S.cards.filter(c=>by.get(c.zh)===c);
  for(const[w,t]of Object.entries(r.knownAt||{}))if(Math.abs(t)>Math.abs(S.knownAt[w]||0))S.knownAt[w]=t;
  S.known=Object.keys(S.knownAt).filter(w=>S.knownAt[w]>0);
- if((r.setMod||0)>(S.setMod||0)){Object.assign(S.set,r.set);S.setMod=r.setMod}
+ if((r.setMod||0)>(S.setMod||0)){const look=S.set.look;Object.assign(S.set,r.set);if(!r.set?.lookV)S.set.look=look;S.setMod=r.setMod}
  for(const[d,n]of Object.entries(r.newDone||{}))S.newDone[d]=Math.max(S.newDone[d]||0,n);
  for(const[dev,days]of Object.entries(r.dev||{})){const m=S.dev[dev]??={};for(const d in days)if(!m[d]||days[d].rev>m[d].rev||['flash','sing','recall'].some(k=>days[d][k][1]>m[d][k][1]))m[d]=days[d]}
  const total={};for(const days of Object.values(S.dev))for(const d in days)addLog(total[d]??=blank(),days[d]);for(const d in S.log)delete S.log[d];Object.assign(S.log,total)}
@@ -113,7 +113,6 @@ act.sync=async()=>{try{if(!live())await signIn();toast('Syncing with Google Driv
 act.unlink=()=>{const t=tok?.t;tok=null;ls('shells-drive',null);try{sessionStorage.removeItem('shells-tok')}catch{}if(t)window.google?.accounts?.oauth2?.revoke(t);render(true);toast('Drive disconnected. Your songs stay here and in Drive.')};
 syncBox=()=>{if(window.claude?.use)return'';if(!cid)return'<h2>Google Drive sync</h2><p>Not set up yet. The README explains how to add a Google client ID.</p>';const at=+ls('shells-synced');
  return`<h2>Google Drive sync</h2><p id="syncState" role="status">${esc(status||(linked()?(at?'Last synced '+new Date(at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'Connected'):'Songs you put in your Shells library folder show up by themselves, and your progress is the same on every device.'))}</p><button class="${linked()?'':'primary '}wide" data-a="sync">${linked()?'Sync now':'Connect Google Drive'}</button>${linked()?'<button class="plain wide" data-a="unlink">Disconnect</button>':''}<p><small>Files go in a Shells library folder in your Drive. You can move that folder anywhere, and put songs in it yourself. Google’s permission covers all of your Drive because there is none for a single folder, but Shells only looks inside that one.</small></p><h2>Set up another phone</h2><p>For someone who shouldn’t have to log in. Open Shells on their phone, tap this and sign in once. Shells copies the songs, then signs itself out.</p><button class="wide" data-a="copyPhone">Copy songs to this phone</button>`};
-syncHint=()=>syncable&&linked()&&!live()?'<button class="wide" data-a="sync">Sync with Google Drive</button>':'';
 fetchAudio=async s=>{if(!s.driveId||!live())return false;return downloadSong(s)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&linked()&&live()&&calm()&&Date.now()-(+ls('shells-synced')||0)>6e4)sync()});
 afterStart=()=>{if(linked()&&live())sync()};

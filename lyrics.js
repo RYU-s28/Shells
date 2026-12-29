@@ -34,7 +34,7 @@ function readFile(text){const val=v=>{v=v.trim();if(/^'.*'$/s.test(v)&&v.length>
  lines.forEach((l,i)=>{const p=lines[i-1];if(p&&l.t===p.t&&!HAN.test(l.zh)&&HAN.test(p.zh)){p.en=l.zh;l.zh=''}});return lines.filter(l=>l.zh)}
 const readHit=(x,s)=>trimCredits(x.syncedLyrics&&x.lyricsfile&&readFile(x.lyricsfile)||parseLyrics(x.syncedLyrics||x.plainLyrics).lines,s.title);
 act.seeLyrics=d=>{const s=song(d.id),x=hits[+d.i],l=readHit(x,s);openSheet(`<h2>Is this the song?</h2><p>${about(x,lengthOf(s))}</p><div class="box">${l.slice(0,3).map(v=>`<p style="color:var(--fg)">${esc(show(v.zh))}</p>`).join('')}<small>${l.length} lines</small></div>${s.lines.length?'<p>This replaces the lyrics you have now. English for matching lines is kept.</p>':''}<div class="grid"><button data-a="backToHits" data-id="${s.id}">Back</button><button class="primary" data-a="useLyrics" data-id="${s.id}" data-i="${d.i}">Use these lyrics</button></div>`)};
-async function applyHit(s,x){const old=s.lines,ready=s.times;delete s.mtTried;s.lines=readHit(x,s).map(l=>{const o=old.find(k=>k.zh===l.zh);return{...l,en:l.en||o?.en||'',mt:l.en?undefined:o?.mt,py:o?.py,c:l.c||o?.c}});s.est=false;
+async function applyHit(s,x){const old=s.lines,ready=s.times;delete s.mtTried;delete s.shift;s.lines=readHit(x,s).map(l=>{const o=old.find(k=>k.zh===l.zh);return{...l,en:l.en||o?.en||'',mt:l.en?undefined:o?.mt,py:o?.py,c:l.c||o?.c}});s.est=false;
  const exact=!s.audio&&ready?.length===s.lines.length;if(exact)s.lines.forEach((l,i)=>{[l.t,l.e]=ready[i];if(ready[i][2])l.c=ready[i][2]});s.lrc=!exact&&!!x.syncedLyrics;delete s.matched;await save();return exact||!!x.syncedLyrics&&(x.gap<=2)}
 act.useLyrics=async d=>{const s=song(d.id),x=hits[+d.i];tried.add(s.id);const ok=await applyHit(s,x);close();loop=false;looped=null;go('karaoke',{id:s.id,fix:!ok&&!!x.syncedLyrics});
  toast(ok?'Lyrics added':!x.syncedLyrics?'Lyrics added. Use Tap along to time them.':'Lyrics added. If they are early or late, use First line starts now.')};
@@ -58,7 +58,7 @@ const wants=s=>!s.shared&&!s.own&&(!anyTime(s)||!s.phrased&&!s.lines.some(l=>l.c
 autoLyrics=s=>{if(lyricsFor===s.id)return true;if(tried.has(s.id)||!wants(s))return false;tried.add(s.id);lookUp(s,false);return true};
 async function lookUp(s,asked){const here=()=>R.v==='karaoke'&&R.id===s.id&&!$('#dlg').open,had=anyTime(s),quiet=had&&!asked;lyricsFor=s.id;if(!s.lines.length&&here())render(true);else if(!quiet&&here())toast('Looking for synced lyrics…');let how=null,failed=null;
  try{for(let i=0;i<32&&s.audio&&!lengthOf(s);i++)await pause(250);const name=t2s(s.title.replace(/[(（\[].*$/,'').trim()),n=s.times?.length,known=lengthOf(s)>0,
-   pin=await pinnedHit(s),found=pin?[pin]:(await searchLyrics(s)).filter(x=>x.syncedLyrics&&t2s(x.trackName||'').includes(name)&&sameArtist(s,x)),x=n&&found.find(x=>x.gap<=20&&readHit(x,s).length===n)||found.find(x=>known&&x.gap<=15);
+   pin=await pinnedHit(s),found=pin?[pin]:(await searchLyrics(s)).filter(x=>x.syncedLyrics&&t2s(x.trackName||'').includes(name)&&sameArtist(s,x)),x=pin||n&&found.find(x=>x.gap<=20&&readHit(x,s).length===n)||found.find(x=>known&&x.gap<=15);
   if(x&&S.songs.includes(s)){const few=!anyTime(s)&&s.lines.length<3&&readHit(x,s).length>s.lines.length;
    if(!s.lines.length||few)how=await applyHit(s,x)?'exact':'near';else{how=mergeTimes(s,x,asked);if(how==='timed'&&x.gap>2)how='near'}}
   if(had)s.phrased=true}catch(e){failed=e}

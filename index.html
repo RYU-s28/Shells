@@ -13,7 +13,7 @@
 <style>
 @font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
 :root{--sky:#fefafb;--ink:#2f0f1e;--soft-ink:#6f5560;--sunA:#fce0ab;--sunB:#fdbf98;--hillA:#f6cfd9;--hillB:#eeb8c8;--seaA:#87d0d1;--seaB:#9bdadb;--seaC:#b4e4e5;--foam:#fff;--wet:#fddcb4;--sand:#fdeacf;--bird:#d18ba3;--rose:#ce1965;--rail:#fbdde6;--pill:#fcecf0;--stars:0}
-:root[data-night]{--sky:#1f1230;--ink:#fff4f8;--soft-ink:#d9c3d2;--sunA:#fffbea;--sunB:#f1e4c6;--hillA:#47295a;--hillB:#37204d;--seaA:#1c4a68;--seaB:#235a78;--seaC:#2f6d89;--foam:#cfe6f2;--wet:#6d5268;--sand:#59425c;--bird:#8d6f9b;--rose:#f0559a;--rail:#4a2f58;--pill:#3a2349;--stars:1}
+:root[data-night]{--sky:#1b0b1e;--ink:#fff4f8;--soft-ink:#d9c3d2;--sunA:#fffbea;--sunB:#f1e4c6;--hillA:#47295a;--hillB:#37204d;--seaA:#1c4a68;--seaB:#235a78;--seaC:#2f6d89;--foam:#cfe6f2;--wet:#6d5268;--sand:#59425c;--bird:#8d6f9b;--rose:#f0559a;--rail:#4a2f58;--pill:#3a2349;--stars:1}
 html{background:var(--sky)}
 body{margin:0}
 #load{position:fixed;inset:0;z-index:50;background:var(--sky);color:var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center;font:600 17px/1.4 Nunito,-apple-system,"PingFang TC",sans-serif;padding:max(10.500dvh,calc(env(safe-area-inset-top) + 14px)) 0 calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden;opacity:1;transition:opacity .28s}
@@ -44,7 +44,7 @@ body{margin:0}
 </style>
 <script>
 /* night colors before the first paint */
-try{var k=localStorage.getItem('shells-look');if(k==='dark'||k==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.night=''}catch(e){}
+try{var k=localStorage.getItem('shells-look');var h=new Date().getHours();if(k==='dark'||(!k||k==='time')&&(h>=18||h<6)||k==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.night=''}catch(e){}
 </script>
 </head>
 <body>
@@ -90,34 +90,43 @@ document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'||e.
 var again=function(){location.reload()};
 function stuck(bad){if(B.open)return;B.fail(bad?'The tide went out':'This is taking a while',navigator.onLine===false?'You seem to be offline. Your songs are safe.':'Some files didn’t arrive. Your songs are safe.',['Keep waiting',function(){B.ok('Getting ready…');B.word();B.cycle(B.caps);B.slow=setTimeout(stuck,15000)}],again)}
 B.slow=setTimeout(stuck,15000);
-var l=document.createElement('link');l.rel='stylesheet';l.href="style.css?v=20261229e";B.css=new Promise(function(r){l.onload=r;l.onerror=r});document.head.appendChild(l);var g=document.createElement('link');g.rel='stylesheet';g.href="sing.css?v=20261229e";document.head.appendChild(g)})();
+var l=document.createElement('link');l.rel='stylesheet';l.href="style.css?v=20261229o";B.css=new Promise(function(r){l.onload=r;l.onerror=r});document.head.appendChild(l);var g=document.createElement('link');g.rel='stylesheet';g.href="sing.css?v=20261229o";document.head.appendChild(g);var c=document.createElement('link');c.rel='stylesheet';c.href="cards.css?v=20261229o";document.head.appendChild(c);var n=document.createElement('link');n.rel='stylesheet';n.href="ending.css?v=20261229o";document.head.appendChild(n);var e=document.createElement('link');e.rel='stylesheet';e.href="me.css?v=20261229o";document.head.appendChild(e)})();
 </script>
 <noscript><link rel="stylesheet" href="style.css"><p>Shells needs JavaScript.</p></noscript>
 <main id="main"></main>
 <nav id="nav" aria-label="Main"></nav>
 <dialog id="dlg"></dialog>
 <aside id="toast" role="status"></aside>
-<script defer src="vendor/opencc.js?v=20261229e"></script>
-<script defer src="config.js?v=20261229e"></script>
-<script defer src="covers.js?v=20261229e"></script>
-<script defer src="app.js?v=20261229e"></script>
-<script defer src="load.js?v=20261229e"></script>
-<script defer src="sync.js?v=20261229e"></script>
-<script defer src="shared.js?v=20261229e"></script>
-<script defer src="lyrics.js?v=20261229e"></script>
-<script defer src="own.js?v=20261229e"></script>
-<script defer src="admin.js?v=20261229e"></script>
-<script defer src="fit.js?v=20261229e"></script>
-<script defer src="match.js?v=20261229e"></script>
-<script defer src="hear.js?v=20261229e"></script>
-<script defer src="tone.js?v=20261229e"></script>
-<script defer src="word.js?v=20261229e"></script>
-<script defer src="translate.js?v=20261229e"></script>
-<script defer src="game.js?v=20261229e"></script>
-<script defer src="songs.js?v=20261229e"></script>
-<script defer src="import.js?v=20261229e"></script>
-<script defer src="singcore.js?v=20261229e"></script>
-<script defer src="singaudio.js?v=20261229e"></script>
-<script defer src="sing.js?v=20261229e"></script>
+<script defer src="vendor/opencc.js?v=20261229o"></script>
+<script defer src="config.js?v=20261229o"></script>
+<script defer src="covers.js?v=20261229o"></script>
+<script defer src="app.js?v=20261229o"></script>
+<script defer src="load.js?v=20261229o"></script>
+<script defer src="sync.js?v=20261229o"></script>
+<script defer src="shared.js?v=20261229o"></script>
+<script defer src="lyrics.js?v=20261229o"></script>
+<script defer src="own.js?v=20261229o"></script>
+<script defer src="admin.js?v=20261229o"></script>
+<script defer src="fit.js?v=20261229o"></script>
+<script defer src="match.js?v=20261229o"></script>
+<script defer src="hear.js?v=20261229o"></script>
+<script defer src="tone.js?v=20261229o"></script>
+<script defer src="word.js?v=20261229o"></script>
+<script defer src="translate.js?v=20261229o"></script>
+<script defer src="game.js?v=20261229o"></script>
+<script defer src="songs.js?v=20261229o"></script>
+<script defer src="import.js?v=20261229o"></script>
+<script defer src="timing.js?v=20261229o"></script>
+<script defer src="checked.js?v=20261229o"></script>
+<script defer src="singcore.js?v=20261229o"></script>
+<script defer src="singaudio.js?v=20261229o"></script>
+<script defer src="srs.js?v=20261229o"></script>
+<script defer src="gulls.js?v=20261229o"></script>
+<script defer src="sing.js?v=20261229o"></script>
+<script defer src="singsetup.js?v=20261229o"></script>
+<script defer src="learn.js?v=20261229o"></script>
+<script defer src="cards.js?v=20261229o"></script>
+<script defer src="ending.js?v=20261229o"></script>
+<script defer src="me.js?v=20261229o"></script>
 </body>
 </html>

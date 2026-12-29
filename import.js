@@ -59,5 +59,5 @@ async function runImport(){const run=imp,list=run.items.filter(x=>x.pick!=='skip
   try{await setAudio(s,x.f);if(add)S.songs.push(s);if(len)s.dur=len;/* times found in the old file may not fit the new one */if(had)delete s.matched;x.id=s.id;await save();x.state='lyrics'}catch(e){full=/quota|space|full/i.test(e.name+e.message)||e.name==='UnknownError';x.state='full';if(!add&&!s.lines.length&&!s.audio&&s.id.startsWith('p-'))S.songs=S.songs.filter(o=>o!==s)}impDraw()}
  try{await getDict()}catch{}
  for(const x of list){if(x.state!=='lyrics')continue;const s=song(x.id);if(!s){x.state='bad';continue}impDraw();const r=await prepSong(s,t=>{x.state=t;impDraw()});x.state=r.state;x.note=r.note;impDraw()}
- run.stage='done';impDraw();translateAll();if(R.v!=='import')toast('Your import is finished. See it in Music.');else if(list.length===1&&imp===run&&list[0].state==='ok'){imp=null;songSheet(song(list[0].id),placeOf(song(list[0].id)))}}
+ run.stage='done';impDraw();translateAll();if(R.v!=='import')toast('Your import is finished. See it in Music.');else if(list.length===1&&imp===run&&list[0].state==='ok'){imp=null;R={v:'music'};showPicked(song(list[0].id));toast('Your song is ready')}}
 pickFile.songs=f=>startImport(f);

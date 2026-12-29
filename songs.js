@@ -33,7 +33,7 @@ const homeRecordings=[
  {
   "id": "1g2kO8ASVS0qDkCDdBRL4RCO8E5mGO95i",
   "name": "02 甜蜜蜜.mp3",
-  "dur": 204.38,
+  "dur": 193.04,
   "lrc": 32300036
  },
  {
@@ -75,7 +75,7 @@ const homeRecordings=[
  {
   "id": "1L6-YmOqC9Bw23nZCqhXi7avRUDh1A2CQ",
   "name": "09 你要的愛.mp3",
-  "dur": 242.44,
+  "dur": 208.39,
   "lrc": 11105239
  },
  {
@@ -122,38 +122,52 @@ ${prop==='mic'?`<g class="cProp"><path stroke="#3d0f1c" stroke-width="13" stroke
 function nextUp(){const can=PATH.filter(c=>hasAudio(savedOf(c))),lyr=c=>savedOf(c).lines.some(l=>l.t!=null)?0:1,c=can.sort((a,b)=>lyr(a)-lyr(b)||(bestOf(a.key).stars||0)-(bestOf(b.key).stars||0)||a.n-b.n)[0];if(c)return{c,s:savedOf(c)};
  const own=S.songs.filter(hasAudio).sort((a,b)=>b.lines.length-a.lines.length)[0];if(own)return{s:own};const far=PATH.find(c=>inDrive(savedOf(c)));return far?{c:far,s:savedOf(far)}:{c:PATH[2]}}
 const tail=c=>starRow(bestOf(c.key).stars);
+/* what a selected song offers, right under or beside it: no pop-up in between */
+const songActs=(s,c)=>hasAudio(s)?`<button class="aSing" data-a="singNow" data-id="${s.id}">${ic('mic',24)}Sing</button><button class="aLearn" data-a="open" data-id="${s.id}">${ic('book',24)}Learn</button>`:`<button class="aSing" data-a="needSong" data-id="${s?.id||''}" data-k="${c?.key||''}">${ic('cloud',24)}Get song</button>${s?.lines.length?`<button class="aLearn" data-a="open" data-id="${s.id}">${ic('book',24)}Learn</button>`:''}`;
+/* the open song on the path; only one at a time */
+let picked=null;P.book='<path d="M12 6.500C10 4.800 7.200 4 3 4v14.500c4.200 0 7 .8 9 2.500 2-1.700 4.800-2.500 9-2.500V4c-4.200 0-7 .8-9 2.500ZM12 6.500V21"/>';
+act.pickSong=(d,b)=>{picked=picked===d.k?null:d.k;for(const m of document.querySelectorAll('[data-a=pickSong]')){const on=m.dataset.k===picked,r=m.closest('.stop,.pickRow');r.classList.toggle('on',on);m.setAttribute('aria-expanded',on);r.querySelector('.stopActs').inert=!on}
+ if(picked)setTimeout(()=>{if(b.isConnected&&picked===d.k)b.closest('.stop,.pickRow').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},230)};
+/* a plain row, in Music or More music, that opens the same way */
+const pickRow=(k,cls,row,s,c)=>{const on=picked===k;return`<div class="pickRow ${cls} ${on?'on':''}">${row(`data-a="pickSong" data-k="${k}" aria-expanded="${on}"`)}<div class="stopActs" ${on?'':'inert'}><div>${songActs(s,c)}</div></div></div>`};
+/* The dotted trail is drawn through wherever the shells are, so it follows along while a row opens. */
+function drawTrail(z){const svg=z.querySelector('.zPath'),h=z.clientHeight,mid=88,rows=[...z.querySelectorAll('.stop')];if(!svg||!h||!rows.length)return;
+ const at=rows.map(r=>{const s=r.querySelector('.shellNo').parentNode;return[parseFloat(getComputedStyle(s).paddingLeft)+38,r.offsetTop+s.offsetTop+s.offsetHeight/2]}),first=z.matches('.z-shore'),last=z.matches('.z-deep');
+ let d=first?`M${at[0]}`:`M${mid} 0C${mid} ${at[0][1]*.45} ${at[0][0]} ${at[0][1]*.6} ${at[0]}`;at.forEach(([x,y],i)=>{if(!i)return;const[a,b]=at[i-1],m=(y-b)/2;d+=`C${a} ${b+m} ${x} ${y-m} ${x} ${y}`});if(!last){const[x,y]=at.at(-1),m=(h-y)*.5;d+=`C${x} ${y+m} ${mid} ${h-m} ${mid} ${h}`}
+ svg.setAttribute('height',h);svg.firstChild.setAttribute('d',d);
+ /* when the buttons sit under the song, the trail stops at the card instead of running behind them */
+ const on=z.querySelector('.stop.on'),hide=on&&innerWidth<600;svg.style.clipPath=hide?`path(evenodd,"M0 0H200V${h}H0ZM0 ${on.offsetTop+5}H200V${on.offsetTop+on.offsetHeight-5}H0Z")`:''}
+let trail;function watchPath(){trail?.disconnect();trail=new ResizeObserver(l=>l.forEach(e=>drawTrail(e.target.closest('.zone'))));for(const z of document.querySelectorAll('.z-shore,.z-shallows,.z-deep')){drawTrail(z);trail.observe(z);z.querySelectorAll('.stop').forEach(r=>trail.observe(r))}}
 function homeView(){const up=nextUp(),s=up.s,c=up.c,title=c?.title||s.title,sub=c?`${c.py}, ${c.en}`:s.artist||'Your own song',n=[...title].length,q=quest();
- const zone=(id,name,level,h0)=>{const l=PATH.filter(c=>c.zone===id),h=h0+100*l.length,x=c=>c.n%2?62:104,y=i=>126+100*i;let d=id==='shore'?`M${x(l[0])} 126`:`M83 0C83 50 ${x(l[0])} 76 ${x(l[0])} 126`;l.forEach((c,i)=>{if(i)d+=`C${x(l[i-1])} ${y(i-1)+50} ${x(c)} ${y(i)-50} ${x(c)} ${y(i)}`});if(id!=='deep')d+=`C${x(l.at(-1))} ${h-44} 83 ${h-36} 83 ${h}`;
-  return`<section class="zone z-${id}" style="height:${h}px">${id==='shore'?'':'<svg class="zWave" viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q50 2 110 20T230 18T330 16T390 12V41H0Z"/></svg>'}<svg class="zPath" width="200" height="${h}" aria-hidden="true"><path d="${d}"/></svg><div class="zName"><h2>${name}</h2><span>${level}</span></div>
-${l.map(c=>{const s=savedOf(c),b=bestOf(c.key);return`<button class="stop ${c.n%2?'':'rt'}" data-a="pathSong" data-k="${c.key}"><svg class="shellNo ${b.stars?'got':''}" width="76" height="76" viewBox="-2 -1 52 48" aria-hidden="true"><path stroke-width="2.400" d="${SHAPE}"/><text x="24" y="31" text-anchor="middle">${c.n}</text></svg><span class="stopText"><b lang="zh-Hant">${esc(show(c.title))}</b><span>${c.py}</span><span class="stopEnd">${tail(c,s)}<i>${esc(c.en)}</i></span></span></button>`}).join('')}</section>`};
+ const zone=(id,name,level)=>`<section class="zone z-${id}">${id==='shore'?'':'<svg class="zWave" viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q50 2 110 20T230 18T330 16T390 12V41H0Z"/></svg>'}<svg class="zPath" width="200" height="1" aria-hidden="true"><path/></svg><div class="zName"><h2>${name}</h2><span>${level}</span></div>
+${PATH.filter(c=>c.zone===id).map(c=>{const s=savedOf(c),b=bestOf(c.key),on=c.key===picked;return`<div class="stop ${c.n%2?'':'rt'} ${on?'on':''}"><button class="stopMain" data-a="pickSong" data-k="${c.key}" aria-expanded="${on}" aria-controls="acts-${c.key}"><svg class="shellNo" width="76" height="76" viewBox="-2 -1 52 48" aria-hidden="true"><path stroke-width="2.400" d="${SHAPE}"/><text x="24" y="31" text-anchor="middle">${c.n}</text></svg><span class="stopText"><b lang="zh-Hant">${esc(show(c.title))}</b><span>${c.py}</span><span class="stopEnd">${starRow(b.stars)}${b.score?`<em>Best ${b.score}</em>`:''}<i>${esc(c.en)}</i></span></span></button>
+<div class="stopActs" id="acts-${c.key}" ${on?'':'inert'}><div>${songActs(s,c)}</div></div></div>`}).join('')}</section>`;
+ queueMicrotask(watchPath);
  return`<div class="hero"><svg class="hSky" viewBox="0 0 390 384" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#pStars"/></svg><div class="hSun" aria-hidden="true"></div><svg class="hLand" viewBox="0 0 390 384" preserveAspectRatio="none" aria-hidden="true"><path class="h1" d="M0 232Q70 200 150 226T300 212T390 206V384H0Z"/><path class="h2" d="M0 262Q90 232 190 258T390 240V384H0Z"/><path class="h3" d="M0 338Q60 318 130 336T270 334T390 328V384H0Z"/><path class="h4" d="M0 348Q60 328 130 346T270 344T390 338V385H0Z"/></svg>
 <div class="hTop"><h1 class="brand">${SHELL}Shells</h1><div class="hCount"><b class="cFire" role="img" aria-label="${streak()} day streak"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 2-2 0-6 2-10Z"/></svg><span>${streak()}</span></b><b class="cShells" role="img" aria-label="${shellCount()} shells">${coin(20)}<span>${shellCount()}</span></b></div></div>
 <div class="hNext"><div class="up">Next up</div><h2 lang="zh-Hant" style="--n:${n}">${esc(show(title))}</h2><div class="py2">${esc(sub)}</div></div>
 ${hasAudio(s)?`<button class="bigSing" data-a="singNow" data-id="${s.id}">${ic('mic',24)}Sing</button>`:inDrive(s)?`<button class="bigSing" data-a="getSong" data-id="${s.id}">${ic('cloud',24)}Get song</button>`:`<button class="bigSing" data-a="connect">${ic('cloud',24)}Get songs</button>`}
 <div class="hCrab">${crab('mic')}</div></div>
-<section class="zone z-quest">${q?`<div class="quest"><b class="qWord" lang="zh-Hant">${q.ch}</b><div><strong>${q.done?'Quest done!':`Sing ${QUEST_LINES} lines with ${q.py}`}</strong><div class="qBar"><span><i style="width:${Math.min(100,100*questCount(q)/QUEST_LINES)}%"></i></span>${Math.min(QUEST_LINES,questCount(q))} of ${QUEST_LINES}</div></div><b class="qPay" aria-label="${QUEST_SHELLS} shells">+${QUEST_SHELLS}${coin(17)}</b></div>`:`<div class="quest"><b class="qWord" lang="zh-Hant">歌</b><div><strong>Your first quest is waiting</strong><p>Start a song to practice your first lines.</p></div></div>`}${syncHint()}</section>
-${zone('shore','Shore','Easy',116)}${zone('shallows','Shallows','Medium',116)}${zone('deep','Deep water','Hard',146)}
+<section class="zone z-quest">${q?`<div class="quest"><b class="qWord" lang="zh-Hant">${q.ch}</b><div><strong>${q.done?'Quest done!':`Sing ${QUEST_LINES} lines with ${q.py}`}</strong><div class="qBar"><span><i style="width:${Math.min(100,100*questCount(q)/QUEST_LINES)}%"></i></span>${Math.min(QUEST_LINES,questCount(q))} of ${QUEST_LINES}</div></div><b class="qPay" aria-label="${QUEST_SHELLS} shells">+${QUEST_SHELLS}${coin(17)}</b></div>`:`<div class="quest"><b class="qWord" lang="zh-Hant">歌</b><div><strong>Your first quest is waiting</strong><p>Start a song to practice your first lines.</p></div></div>`}</section>
+${zone('shore','Shore','Easy')}${zone('shallows','Shallows','Medium')}${zone('deep','Deep water','Hard')}
 <section class="zone z-more"><svg class="zReef" viewBox="0 0 390 84" preserveAspectRatio="none" aria-hidden="true"><path class="coral" d="M318 72C308 56 328 46 318 28M338 72C346 58 332 48 342 38"/><path class="floor" d="M0 66Q50 44 110 62T230 60T330 58T390 54V85H0Z"/></svg><h2>More music</h2>
-${PATH.filter(c=>c.zone==='more').map(c=>{const s=savedOf(c),b=bestOf(c.key);return`<button class="extra" data-a="pathSong" data-k="${c.key}"><svg class="shellNo ${b.stars?'got':''}" width="44" height="44" viewBox="-2 -1 52 48" aria-hidden="true"><path stroke-width="2.400" d="${SHAPE}"/><path class="ribs" d="M24 35V13M20 35 13 17M28 35 35 17"/></svg><span class="stopText"><b lang="zh-Hant">${esc(show(c.title))}</b><span>${c.py}, ${esc(c.en)}</span></span><span class="extraEnd">${tail(c,s)}<i>${c.level}</i></span></button>`}).join('')}
+${PATH.filter(c=>c.zone==='more').map(c=>{const s=savedOf(c),b=bestOf(c.key);return pickRow(c.key,'more',x=>`<button class="extra" ${x}><svg class="shellNo ${b.stars?'got':''}" width="44" height="44" viewBox="-2 -1 52 48" aria-hidden="true"><path stroke-width="2.400" d="${SHAPE}"/><path class="ribs" d="M24 35V13M20 35 13 17M28 35 35 17"/></svg><span class="stopText"><b lang="zh-Hant">${esc(show(c.title))}</b><span>${c.py}, ${esc(c.en)}</span></span><span class="extraEnd">${tail(c,s)}<i>${c.level}</i></span></button>`,s,c)}).join('')}
 <button class="seeAll" data-a="go" data-v="music">See all songs</button></section>`}
 
-/* ---------- the sheet for one song ---------- */
-act.pathSong=d=>songSheet(null,PATH.find(c=>c.key===d.k));
-act.songSheet=d=>{const s=song(d.id);songSheet(s,placeOf(s))};
-function songSheet(s,c){s??=savedOf(c);const b=bestOf(c?.key||s.id),title=c?.title||s.title,here=hasAudio(s),far=inDrive(s),n=[...title].length;
- openSheet(`<div class="center songCard"><div class="sCover">${/^data:image\//.test(s?.cover||'')?`<img alt="" src="${esc(s.cover)}">`:`<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#pMark"/></svg>`}</div><h2 lang="zh-Hant" style="--n:${n}">${esc(show(title))}</h2><p class="sPy">${esc(c?.py||'')}</p><p>${esc(c?(c.artist===c.en?c.artist:`${show(c.artist)} · ${c.en}`):s.artist||'')}</p>
-<div class="sFacts">${c?`<span class="lvl l-${c.level[0]}">${c.level}</span>`:''}${starRow(b.stars,30)}<span>${b.score?`Best ${b.score}`:'No score yet'}</span></div>
-${here?`<button class="primary wide sSing" data-a="singNow" data-id="${s.id}">${ic('mic',26)}Sing</button><button class="wide" data-a="open" data-id="${s.id}">${ic('music')}Learn</button>`
- :`<div id="dlBox">${far?dlBox(s):noSong(s)}</div>${s?.lines.length?`<button class="wide" data-a="open" data-id="${s.id}">${ic('music')}Read the lyrics</button>`:''}`}</div>`,'wordSheet songSheet');if(far&&live()&&!dl.has(s.id))act.getSong({id:s.id})}
+/* ---------- getting a song that isn't here yet ---------- */
+act.needSong=d=>{const c=PATH.find(c=>c.key===d.k),s=song(d.id)||(c?savedOf(c):null);getSheet(s,c||(s?placeOf(s):null))};
+function getSheet(s,c){const title=c?.title||s.title,far=inDrive(s);openSheet(`<div class="center songCard" data-id="${s?.id||''}"><h2 lang="zh-Hant" style="--n:${[...title].length}">${esc(show(title))}</h2><div id="dlBox">${far?dlBox(s):noSong(s)}</div></div>`,'wordSheet songSheet');if(far&&live()&&!dl.has(s.id))act.getSong({id:s.id})}
+/* show a song selected in its list, with Sing and Learn ready */
+function showPicked(s){const k=R.v==='home'?placeOf(s)?.key||s.id:s.id;picked=k;close();render(true);$(`[data-a=pickSong][data-k="${k}"]`)?.scrollIntoView({block:'center'})}
 /* what to do about a song that has no sound anywhere yet */
-const noSong=s=>!syncable?'<p>This song isn’t on this phone yet.</p><button class="primary wide" data-a="go" data-v="music">Go to Music</button>':linked()||live()?`<p>${s?.audio?'This song is only on your other device. Sync there first.':'This song isn’t in your Shells library folder yet. Put it there and it shows up here.'}</p><button class="primary wide" data-a="connectMine">Check my Drive again</button>`:'<button class="primary wide" data-a="connect">'+ic('cloud',22)+'Get songs</button>';
+const noSong=s=>!syncable?'<p>This song isn’t on this phone yet.</p><button class="primary wide" data-a="go" data-v="import">Import songs</button>':linked()||live()?`<p>${s?.audio?'This song is only on your other device. Sync there first.':'This song isn’t in your Shells library folder yet. Put it there and it shows up here.'}</p><button class="primary wide" data-a="connectMine">Check my Drive again</button>`:'<button class="primary wide" data-a="connect">'+ic('cloud',22)+'Get songs</button>';
 
 /* ---------- bringing a song from Drive ---------- */
 const dl=new Map();
 const dlBox=s=>{const x=dl.get(s.id);return x?`<p role="status">Downloading your song…</p><div class="dlBar ${x.p==null?'free':''}" role="progressbar" aria-label="Download"><i style="transform:translateX(${x.p==null?0:x.p*100-100}%)"></i></div>`:`${live()?'':'<p>This song is in your Google Drive.</p>'}<button class="primary wide" data-a="getSong" data-id="${s.id}">${ic('cloud',22)}Download song</button>`};
 async function downloadSong(s){if(dl.has(s.id))return dl.get(s.id).job;const x={p:null};dl.set(s.id,x);const draw=()=>{const b=$('#dlBox');if(b)b.innerHTML=dlBox(s)};draw();let at=0;
  return x.job=(async()=>{try{await getAudio(s,p=>{x.p=p;if(performance.now()-at>120){at=performance.now();const i=$('#dlBox .dlBar i');if(i&&p!=null){i.parentNode.classList.remove('free');i.style.transform=`translateX(${p*100-100}%)`}}});return true}catch(e){toast(e.name==='QuotaExceededError'?'There is not enough space for this song on your device.':e.message==='Failed to fetch'||e instanceof TypeError?'You seem to be offline. Try again when you have internet.':e.message||'The song did not download. Try again.');return false}finally{dl.delete(s.id);draw()}})()}
-act.getSong=async d=>{const s=song(d.id);try{if(!live())await signIn()}catch(e){return toast(e.message)}if(!$('#dlg').open&&R.v==='home')songSheet(s,placeOf(s));if(await downloadSong(s)){prepAll();if($('#dlg').open&&$('#dlBox'))songSheet(s,placeOf(s));else if(R.v==='karaoke'&&R.id===s.id){R.gone=false;render()}}};
+act.getSong=async d=>{const s=song(d.id);try{if(!live())await signIn()}catch(e){return toast(e.message)}if(!$('#dlg').open&&R.v==='home')getSheet(s,placeOf(s));if(await downloadSong(s)){prepAll();if($('#dlg').open&&$('#dlBox'))showPicked(s);else if(R.v==='karaoke'&&R.id===s.id){R.gone=false;render()}}};
 
 /* A #folder=… link selects a Drive library on this device. No OAuth or sync document needed.
    Keep local imports and existing study data. Only request media through the player on tap. */
@@ -187,7 +201,7 @@ function attachFolderSongs(files,home=false){
    s=c?ensureSong(c):{id,title,artist:title==='愛愛愛'?'方大同 · Khalil Fong':'',link:'',lines:[]};
    if(!c)S.songs.push(s);
   }
-  if(s.remote===file.id&&file.dur&&!s.dur)s.dur=file.dur;
+  if(s.remote===file.id&&file.dur&&(home||!s.dur))s.dur=file.dur;
   if(hereAudio.has(s.id)||s.remote||(!home&&s.audio&&s.driveId!==file.id))continue;
   s.remote=file.id;
   s.audio=s.audio||file.name;

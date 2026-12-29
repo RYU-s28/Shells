@@ -8,7 +8,11 @@ const game=()=>{const g=S.game??={};g.best??={};g.dev??={};g.quest??={};return g
 const mineG=()=>{const d=game().dev[DEV]??={};d.shells??=0;d.spent??=0;d.xp??=0;return d};
 const shellCount=()=>{const g=game();let n=0;for(const d of Object.values(g.dev))n+=(d.shells||0)-(d.spent||0);for(const q of Object.values(g.quest))if(q.done)n+=QUEST_SHELLS;return Math.max(0,n)};
 /* best results are kept by song: stars 0 to 3 and score 0 to 100 */
-const bestOf=key=>game().best[key]||{stars:0,score:0};
+const starsFor=v=>v>=80?3:v>=60?2:v>=40?1:0;
+const bestOf=key=>{const b=game().best[key];return b?{...b,stars:Math.max(b.stars||0,starsFor(b.score||0))}:{stars:0,score:0}};
+/* only Karaoke is scored. A finished run earns shells, more with stars, and a Perfect Pearl from 95 up. A duet earns a few for finishing. */
+const PEARL_AT=95,PEARL_SHELLS=20,DUET_SHELLS=5,runShells=v=>v<1?0:5+5*starsFor(v)+(v>=PEARL_AT?PEARL_SHELLS:0);
+const praise=v=>['Keep practicing!','Nice start!','Great singing!','Amazing!'][starsFor(v)];
 const questCount=q=>Object.values(q.by||{}).reduce((a,b)=>a+b,0);
 const linesWith=ch=>S.songs.reduce((n,s)=>n+(hasAudio(s)?s.lines.filter(l=>l.t!=null&&l.zh.includes(ch)).length:0),0);
 function quest(){const g=game(),day=today(),q=g.quest[day];if(q&&(q.done||linesWith(q.ch)))return q;

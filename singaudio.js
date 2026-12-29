@@ -1,9 +1,13 @@
 'use strict';
 /* Sound for Sing: the mix, key changes, the microphone, effects, recording and saved performances.
    The song itself still plays through A and graph() in app.js; A is the clock for everything. */
-const SING_DEF={mode:'karaoke',phones:null,music:1,voice:{along:1,karaoke:0,practice:.6,record:0,duet:0},mic:1,monitor:false,reverb:.25,echo:0,noise:false,speed:1,key:0,offset:0,lat:{},octave:true,english:false,pinyin:true,theme:'morning',keepVoice:false,every:1,part:0};
-const SP=(()=>{let x={};try{x=JSON.parse(ls('shells-sing')||'{}')}catch{}return{...SING_DEF,...x,voice:{...SING_DEF.voice,...x.voice},lat:{...x.lat}}})();
-const keepSP=()=>ls('shells-sing',JSON.stringify(SP));
+const SING_DEF={mode:'karaoke',phones:null,voice:{along:.75,karaoke:0,practice:.6,duet:0},mic:1,monitor:false,reverb:.25,echo:0,noise:false,speed:1,offset:0,lat:{},octave:true,theme:'auto',themeV:1,keepVoice:false,every:1,part:0,per:{}};
+/* these are remembered separately for each mode */
+const PER_DEF={music:1,key:0,pinyin:true,english:false,guide:true},perDef=m=>({...PER_DEF,...(m==='karaoke'?{music:.8}:{})});
+const SP=(()=>{let x={};try{x=JSON.parse(ls('shells-sing')||'{}')}catch{}/* settings saved before each mode had its own */if(!x.per)delete x.voice;/* the morning beach was the default before it followed the clock */if(!x.themeV&&x.theme==='morning')x.theme='auto';x.themeV=1;const m=['along','karaoke','duet'].includes(x.mode)?x.mode:'karaoke';return{...SING_DEF,...x,mode:m,/* recording is always a fresh choice */keepVoice:false,voice:{...SING_DEF.voice,...x.voice},lat:{...x.lat},per:{...x.per},...perDef(m),...x.per?.[m]}})();
+const beachNow=()=>SP.theme==='auto'?nightNow()?'moon':'morning':SP.theme;
+const keepSP=()=>{SP.per[SP.mode]=Object.fromEntries(Object.keys(PER_DEF).map(k=>[k,SP[k]]));ls('shells-sing',JSON.stringify(SP))};
+const useMode=m=>{keepSP();SP.mode=m;Object.assign(SP,perDef(m),SP.per[m]);keepSP()};
 const songBlob=async id=>remoteAudio.get(id)||await get('audio:'+id);
 
 /* ---------- worklets ---------- */

@@ -26,4 +26,4 @@ act.poolSwap=()=>{const t=$('#poolT'),a=$('#poolA');[t.value,a.value]=[a.value,t
 form.poolName=f=>{const t=$('#poolT').value.trim(),id=f.dataset.id;if(t)return poolDo({act:'rename',id,title:t,artist:$('#poolA').value.trim()},'Name saved.')};
 act.poolAsk=d=>{const x=pool.find(s=>s.id===d.id);openSheet(`<h2>Remove ${esc(show(x.title))}?</h2><p>It disappears for everyone and its row is deleted from your Sheet. This can’t be undone here.</p><div class="grid"><button data-a="close">Cancel</button><button class="danger" data-a="poolGone" data-id="${x.id}">Remove</button></div>`)};
 act.poolGone=(d,b)=>{b.disabled=true;return poolDo({act:'remove',id:d.id},'Song removed.')};
-addEventListener('DOMContentLoaded',()=>{if(SHARED_URL&&wasAdmin()&&live())askPool({act:'list'}).then(()=>{if(['music','progress'].includes(R.v)&&calm())render(true)}).catch(()=>{})});
+addEventListener('DOMContentLoaded',()=>{if(SHARED_URL&&wasAdmin()&&live())askPool({act:'list'}).then(()=>{if(['music','settings'].includes(R.v)&&calm())render(true)}).catch(()=>{})});

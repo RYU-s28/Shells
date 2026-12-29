@@ -44,9 +44,14 @@ function waitDict(){if(waiting4)return;waiting4=true;const home=()=>{waiting4=fa
  getDict().then(()=>{if(!waiting4)return;waiting4=false;load.hide();render()},()=>{if(!waiting4)return;clearTimeout(load.timer);load.on='dict';if($('#lScene').dataset.s!=='dict'){$('#lScene').innerHTML=SCENES.dict.art();$('#lScene').dataset.s='dict'}$('#load').hidden=false;$('#load').classList.remove('off');load.fail(again,load.out,'The dictionary didn’t arrive. Check your connection.')})}
 
 /* ---------- opening ---------- */
-const nightNow=()=>S.set.look==='dark'||S.set.look==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches;
-function keepLook(){const n=nightNow(),e=document.documentElement;n?e.dataset.night='':delete e.dataset.night;try{localStorage.setItem('shells-look',S.set.look)}catch{}const m=$('meta[name=theme-color]');if(m)m.content=n?R.v==='home'?'#2a1440':'#29151d':R.v==='home'?'#fbdce7':'#ffffff'}
-matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>keepLook());
+/* night runs from 6 PM to 6 AM on this device's own clock */
+const nightHour=(h=new Date().getHours())=>h>=18||h<6;
+const nightNow=()=>{const l=S.set.look;return l==='dark'||l==='time'&&nightHour()||l==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches};
+function keepLook(){const n=nightNow(),e=document.documentElement;n?e.dataset.night='':delete e.dataset.night;document.body.classList.toggle('dark',n);try{localStorage.setItem('shells-look',S.set.look)}catch{}const m=$('meta[name=theme-color]');if(m)m.content=n?'#1b0b1e':R.v==='home'?'#fbdce7':'#ffffff';const g=$('#sing');if(g)g.dataset.t=beachNow()}
+/* only colors change, so this is safe in the middle of a song or a review */
+const lookAgain=()=>{if(nightNow()!==('night'in document.documentElement.dataset))keepLook()};
+matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',lookAgain);setInterval(lookAgain,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lookAgain()});addEventListener('pageshow',lookAgain);
 function openApp(){BOOT.css.then(()=>{BOOT.open=true;clearTimeout(BOOT.slow);if(!load.want)load.hide();getDict().catch(()=>{});
  /* lets the app and downloaded songs open without internet */
  if('serviceWorker'in navigator&&!window.claude&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})})}

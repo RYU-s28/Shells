@@ -59,8 +59,6 @@ studyDialog=(s,i)=>{const l=s.lines[i];if(!l)return;stopLine();stopMic();M.pause
 ${gr.length?`<h3>Grammar</h3>${gr.map(g=>`<p><b style="color:var(--fg);letter-spacing:0">${g[1]}</b><br>${g[2]}</p>`).join('')}`:''}
 <details class="sEdit"><summary>Edit translation or pinyin</summary><form data-f="line" data-i="${i}"><label>English<textarea id="l-en" rows="2">${esc(l.en)}</textarea></label><label>Pinyin<input id="l-py" value="${esc(l.py||linePy(l.zh))}"></label><button class="primary wide">Save</button></form></details>
 <div class="flex"><button data-a="studyAt" data-i="${i-1}" ${i?'':'disabled'}>Previous</button><button data-a="studyAt" data-i="${i+1}" ${i<s.lines.length-1?'':'disabled'}>Next line</button></div>`,'wordSheet')};
-/* normal, slow, slower */
-act.slow=()=>{slow=slow===1?.75:slow===.75?.5:1;setRate(rateNow());for(const b of document.querySelectorAll('[data-a=slow]')){b.setAttribute('aria-pressed',slow<1);(b.querySelector('span')||b).textContent=slowText()}};
 
 /* ---------- speaking, with tones ---------- */
 const TIPS={1:'Keep it high and level.',2:'Let it rise, like asking “huh?”',3:'Go low and stay low before it lifts.',4:'Drop fast, like a firm “no!”'},HOW={1:'high and level',2:'rising',3:'low',4:'falling'};

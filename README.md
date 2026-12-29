@@ -5,25 +5,40 @@ Listen → sing → understand the lyrics → remember the words → use them in
 
 ## Tabs
 - **Home**: streak, shells, the next song, a daily quest and the song path (Shore, Shallows, Deep water, More music)
-- **Karaoke**: the last song in Learn, with synced lyrics, fading pinyin, line looping, vocal reduction and line study
-- **Music**: importing, your library, playlists and shared recordings
-- **Practice**: flashcards, recall and speaking practice
-- **Me**: progress, stats, Google Drive and settings
+- **Learn**: the last song you opened, with synced lyrics, counted line repeats, replay, speed, saved lines and line study. **Options** sets pinyin, English, highlighting, repeats, pauses, singer fading, shadowing and more, and is remembered
+- **Music**: your library, playlists and shared recordings
+- **Practice**: today's cards, your words, and extra practice with mistakes, recall, tricky words and speaking
+- **Me**: your name, day or night, this week, Karaoke scores, recordings, saved words, shells and daily goal. **Progress** has week, month and all-time numbers, vocabulary, song mastery and the 14-week calendar. The gear opens Settings, with Google Drive. `me.js` and `me.css` are these screens
+
+Shells turns dark at 6 PM and light again at 6 AM, by the clock on your device. **Day**, **Night** and **Auto** at the top of Me change that, and Settings chooses whether Auto follows the clock or the device.
 
 ## Sing
-**Sing** on a song opens a full-screen stage. **Learn** still opens the Karaoke tab.
+**Sing** on a song opens a full-screen stage. **Learn** opens the song in the Learn tab.
 
-- **Modes**: Sing along, Karaoke, Practice (repeat lines, slower), Record and Duet
+- **Modes**: Karaoke is the scored one: stars at 40, 60 and 80, a Perfect Pearl bonus from 95, and more shells for more stars. Sing along and Duet are just for fun, though finishing a duet earns 5 shells. Each has its own remembered settings. **Record my voice** works in all three and starts off for every song. After a song, **Practice mistakes** repeats the hard lines slower
 - **Notes to sing** are read from the song's own recording, on your device, the first time you sing it. They are never made up. A few can be wrong where the music is busy, and if the melody isn't clear there is no score.
 - **Score**: pitch 50, timing 30, long notes 10, completion 10. It needs the microphone. On speaker, turn the original singer down, or the mic hears them too. Headphones work best.
 - **Original singer**: lowered by removing the middle of the stereo sound, so some of the voice can stay. For a clean backing, add separate backing and vocal files in **Volume and mix**. Shells can't split a song itself.
 - **Recordings** stay on your device, under **Me → My recordings**. They are never uploaded.
 - **Microphone delay**: use **Microphone → Measure it for me**, once for headphones and once for speaker.
 
-`singcore.js` finds pitch and melody and scores, `singaudio.js` handles the microphone, mix and recordings, and `sing.js` is the screen. Test the first with `node tests/singcore.test.js`. `tests/sing-demo.js` adds a made-up song and a pretend singer for trying the screen in a browser. The rounded Chinese font loads from Google Fonts when you open the stage.
+- **The ending** is a moonlit beach. The first one takes 10 seconds, later ones 3.6, and a tap skips it. He sits down beside her and she rests her head on his shoulder, whatever the score. The score adds shooting stars from 40, sparkling water from 60, glowing shells from 80, a golden pearl from 95, and at 100 they hold hands. Sing along, Duet and Learn have their own results under the same scene. It is drawn and animated in `ending.js` and `ending.css`.
+
+- **History**: every finished song is kept with its date in `S.game.runs`, with score, pitch and timing for Karaoke. It is part of backups and Drive sync. Scores from before the list started only have their best.
+
+`singcore.js` finds pitch and melody and scores, `singaudio.js` handles the microphone, mix and recordings, `sing.js` is the screen, `singsetup.js` is the mode choice and settings, and `gulls.js` draws the beach and seagulls. `learn.js` is the Learn tab. Test the first with `node tests/singcore.test.js`. `tests/sing-demo.js` adds a made-up song and a pretend singer for trying the screen in a browser. The rounded Chinese font loads from Google Fonts when you open the stage.
+
+## Flashcards
+**Start review** opens a full-screen session. Tap the card to turn it, then swipe left for Again, down for Hard, right for Good or up for Easy. The four buttons do the same and show when the word would come back. On a keyboard, use Space, the arrow keys or 1 to 4, and Z to undo.
+
+- New words go through short steps (1, 6 or 10 minutes) before their first day. After that the wait grows with each good answer.
+- Finishing a review earns 1 shell a word, 5 more for a pearl (five Good or Easy answers in a row), and a scallop for the collection. Extra practice never changes when a card comes back and earns nothing.
+- Examples are lines from your own songs. New cards a day, hints, pinyin and swiping are in the settings button on the Practice tab.
+
+`srs.js` decides when cards come back, `cards.js` and `cards.css` are the screens. Test the timing with `node tests/srs.test.js`.
 
 ## Songs
-Every song plays from your own audio file (MP3, M4A or WAV). **Import songs** takes many files at once, matches them to the song path by file name and tags, and lets you fix wrong matches. It then finds the lyrics, fits the words, and lists the songs that still need timing by hand.
+Every song plays from your own audio file (MP3, M4A or WAV). **Import songs**, in Me → Settings, takes many files at once, matches them to the song path by file name and tags, and lets you fix wrong matches. It then finds the lyrics, fits the words, and lists the songs that still need timing by hand.
 
 Files stay in the browser, and go to your private Google Drive if it is connected. On another device with the same Drive, a song downloads when you tap it and then works offline. Songs saved earlier with a YouTube link keep their lyrics, timing and progress, and play again once their song file is in Drive.
 
@@ -45,7 +60,7 @@ Shells keeps songs, lyrics, cards and progress the same on every device, using a
 
 It asks for two permissions: `drive.file` to save its own files, and `drive.readonly` to notice songs you added by hand. Google has no permission for a single folder, so the second one covers all of Drive, but the code only looks inside the Shells folder. Without it, everything else still works. Google treats it as a restricted permission and shows a warning until an app is verified. For personal use, keep the app in **Testing** and add yourself as a test user.
 
-**Me → Copy songs to this phone** is for someone who shouldn't have to log in: sign in once on their phone, and Shells copies the songs, lyrics and timing, then signs out. Cards, streaks and settings are not copied.
+**Me → Settings → Copy songs to this phone** is for someone who shouldn't have to log in: sign in once on their phone, and Shells copies the songs, lyrics and timing, then signs out. Cards, streaks and settings are not copied.
 
 To set it up for your own copy:
 1. In [Google Cloud](https://console.cloud.google.com/), create a project and enable the **Google Drive API**.
@@ -53,15 +68,17 @@ To set it up for your own copy:
 3. In **Clients**, create a **Web application** client. Under **Authorized JavaScript origins**, add the site's address, such as `https://ryu-s28.github.io`.
 4. In **Data Access**, add the scopes `drive.file` and `drive.readonly`.
 5. Put the client ID in `config.js`. It is public by design. Never add a client secret.
-6. In Shells, open **Me → Connect Google Drive** on each device.
+6. In Shells, open **Me → Settings → Connect Google Drive** on each device.
 
 ## Lyrics
 **Find lyrics** looks up a match on [LRCLIB](https://lrclib.net/) and keeps it on your device. Songs on Home already know their match, so their lyrics are added by themselves. With Google Drive connected, each song's lyrics are also saved as an `.lrc` file beside it in `Shells library`.
 
 When you open a song without line times, Shells looks it up on LRCLIB by title, artist and length, and adds the lyrics or times by itself. If you pasted your own lyrics, only the times are added. If nothing matches and the song has an audio file, line times are estimated from the file.
 
-How the word highlight is timed, best first:
-1. **Tapped by you**: choose **Tap each word myself** in Karaoke. These times are never changed by automatic timing.
+The Home recordings have checked times for every line and character in `timing.js`, measured from those exact files (`tests/time-songs.js` shows how) and applied by `checked.js`. They replace times made for another copy of the song, except lines you tapped yourself.
+
+How the word highlight is timed in other songs, best first:
+1. **Tapped by you**: choose **Tap each word myself** under **••• → Lyric timing** in Learn. These times are never changed by automatic timing.
 2. **Timed by listening**: a small speech model on your device listens for the lyrics you already have, and characters that sound the same. What it can't make out is filled in from the rhythm. The song file is read directly.
 3. **LRCLIB phrases**: some songs there have phrase times, usually one or two per Chinese line. Characters are estimated between them.
 4. **Estimated** from the line's start and end.
