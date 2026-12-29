@@ -47,7 +47,7 @@ html:has(#sing){overflow:hidden}
 @keyframes sgBit{from{transform:translate(0,0) scale(1)}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 .still .sgScene *{animation-play-state:paused!important}
 .sgCtl{flex:none;padding:0 calc(var(--u)*21)}
-.sgWave{position:relative;height:calc(var(--u)*30)}.sgWave canvas{position:absolute;inset:0;width:100%;height:100%}.sgWave input{position:absolute;inset:-6px 0;width:100%;height:calc(100% + 12px);min-height:0;margin:0;padding:0;opacity:0;cursor:pointer;touch-action:none}.sgWave:has(:focus-visible){outline:3px solid #217bd7;outline-offset:3px;border-radius:8px}
+.sgWave{position:relative;height:calc(var(--u)*30)}.sgWave canvas{position:absolute;inset:0;width:100%;height:100%}.sgWave input{position:absolute;inset:-9px 0;width:100%;height:calc(100% + 20px);min-height:0;margin:0;padding:0;opacity:0;cursor:pointer;touch-action:none}.sgWave:has(:focus-visible){outline:3px solid #217bd7;outline-offset:3px;border-radius:8px}
 .sgTime{display:flex;justify-content:space-between;font:700 calc(var(--u)*14.500)/1 var(--lat);font-variant-numeric:tabular-nums;margin:calc(var(--u)*5) 0 calc(var(--u)*13)}
 .sgBtns{display:grid;grid-template-columns:1fr 1fr calc(var(--u)*78) 1fr 1fr;align-items:center;justify-items:center;margin:0 calc(var(--u)*-7);color:var(--pink)}
 #sing .sgBtns button{width:calc(var(--u)*56);height:calc(var(--u)*56);display:grid;place-items:center;position:relative}.sgBtns svg{width:calc(var(--u)*33);height:calc(var(--u)*33)}.sgBtns text{font:800 8.200px Nunito,sans-serif;fill:currentColor;stroke:none}

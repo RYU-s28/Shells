@@ -17,7 +17,7 @@ Shells turns dark at 6 PM and light again at 6 AM, by the clock on your device. 
 
 - **Modes**: Karaoke is the scored one: stars at 40, 60 and 80, a Perfect Pearl bonus from 95, and more shells for more stars. Sing along and Duet are just for fun, though finishing a duet earns 5 shells. Each has its own remembered settings. **Record my voice** works in all three and starts off for every song. After a song, **Practice mistakes** repeats the hard lines slower
 - **Notes to sing** are read from the song's own recording, on your device, the first time you sing it. They are never made up. A few can be wrong where the music is busy, and if the melody isn't clear there is no score.
-- **Score**: pitch 50, timing 30, long notes 10, completion 10. It needs the microphone. On speaker, turn the original singer down, or the mic hears them too. Headphones work best.
+- **Score**: pitch 50, timing 30, long notes 10, completion 10. `STRICT` in `singcore.js` sets the difficulty, now 0.75 of the original. It needs the microphone. On speaker, turn the original singer down, or the mic hears them too. Headphones work best.
 - **Original singer**: lowered by removing the middle of the stereo sound, so some of the voice can stay. For a clean backing, add separate backing and vocal files in **Volume and mix**. Shells can't split a song itself.
 - **Recordings** stay on your device, under **Me → My recordings**. They are never uploaded.
 - **Microphone delay**: use **Microphone → Measure it for me**, once for headphones and once for speaker.

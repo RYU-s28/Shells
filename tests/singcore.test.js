@@ -20,4 +20,6 @@ const N=Array.from({length:12},(_,i)=>({t:i,e:i+.8,midi:60+i%5})),sing=(f)=>N.ma
 const perfect=S((t,n)=>t>=n.t?n.midi:0),octave=S((t,n)=>t>=n.t?n.midi-12:0),silent=S(()=>0),mono=S(()=>55),late=S((t,n)=>t>=n.t+.3?n.midi:0),flat=S((t,n)=>t>=n.t?n.midi-1.5:0),half=S((t,n)=>t>=n.t&&t<n.t+.35?n.midi:0);
 console.log('scores',Object.fromEntries(Object.entries({perfect,octave,silent,mono,late,flat,half}).map(([k,v])=>[k,v.total])));
 assert(perfect.total>=97&&octave.total===perfect.total&&silent.total===0&&mono.total<30&&late.total<perfect.total-10&&flat.total<late.total&&half.total<perfect.total);assert.equal(sing(()=>0)[0].mark,'miss');assert.equal(sing((t,n)=>t>=n.t?n.midi:0)[0].mark,'perfect');
+/* 4. more room for a real singer, but noise and talking still score low */
+const near=S((t,n)=>t>=n.t+.12?n.midi+1.3*Math.sin(n.t*2.7+t*3):0),wander=S(t=>60+6*Math.sin(t*2.3)+3*Math.sin(t*7.1));console.log('near',near.total,'wandering',wander.total);assert(near.total>=80&&wander.total<60);
 console.log('all good');

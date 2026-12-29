@@ -61,12 +61,14 @@ const melodyFit=(notes,lines)=>{const want=lines.reduce((a,l)=>a+l.e-l.t,0),got=
 const WEIGHT={pitch:.5,time:.3,hold:.1,done:.1};
 /* how far the singer is from a note, in semitones; with octaves on, any octave of it is right */
 const offBy=(p,target,octave)=>{let d=p-target;if(octave)d-=12*Math.round(d/12);return d};
-/* close enough: full marks within 0.7 semitone, none past 2 */
-const hitOf=d=>{const a=Math.abs(d);return a<=.7?1:a>=2?0:(2-a)/1.3};
+/* how strict scoring is: 1 is the original, and lower gives every limit below more room */
+const STRICT=.75,NEAR=.7/STRICT,FAR=2/STRICT;
+/* close enough: at .75, full marks within 0.93 semitone, none past 2.67 */
+const hitOf=d=>{const a=Math.abs(d);return a<=NEAR?1:a>=FAR?0:(FAR-a)/(FAR-NEAR)};
 /* frames: [{t,midi}] in song time, sorted, covering the note. now: when the singer's sound was last read */
 function judgeNote(n,frames,octave=true){const len=n.e-n.t;let voiced=0,good=0,all=0,start=null;for(const f of frames){if(f.t<n.t-.2)continue;if(f.t>n.e)break;const h=f.midi?hitOf(offBy(f.midi,n.midi,octave)):0;if(start==null&&h>.3)start=f.t;if(f.t<n.t)continue;all++;if(f.midi){voiced++;good+=h}}
- if(!all)return null;const late=start==null?null:Math.max(0,start-n.t),early=start!=null&&start<n.t-.12?.5*(n.t-.12-start):0,off=start==null?1:Math.max(0,late-.06)+early;
- const pitch=voiced?good/voiced:0,done=Math.min(1,voiced/all/.8),time=start==null?0:Math.max(0,1-off/.35),hold=len>=.6?Math.min(1,good/all/.85):null,sum=pitch*.6+time*.2+done*.2;
+ if(!all)return null;const late=start==null?null:Math.max(0,start-n.t),slack=.12/STRICT,early=start!=null&&start<n.t-slack?.5*(n.t-slack-start):0,off=start==null?1:Math.max(0,late-.06/STRICT)+early;
+ const pitch=voiced?good/voiced:0,done=Math.min(1,voiced/all/(.8*STRICT)),time=start==null?0:Math.max(0,1-off/(.35/STRICT)),hold=len>=.6?Math.min(1,good/all/(.85*STRICT)):null,sum=pitch*.6+time*.2+done*.2;
  return{pitch:voiced>=2?pitch:0,time,hold,done,len,mark:voiced<2||pitch<.3?'miss':sum>=.88?'perfect':sum>=.7?'great':sum>=.45?'good':'miss'}}
 /* list: judged notes. Longer notes weigh a little more. */
 function songScore(list){if(!list.length)return null;let W=0,p=0,t=0,d=0,h=0,hw=0;for(const n of list){const w=Math.sqrt(Math.min(2,Math.max(.1,n.len)));W+=w;p+=w*n.pitch;t+=w*n.time;d+=w*n.done;if(n.hold!=null){h+=w*n.hold;hw+=w}}
