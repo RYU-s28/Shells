@@ -56,7 +56,7 @@ Tap any word for its sheet. The example is the word's own line in the song, and 
 - **New** adds the word to your cards, **Familiar** brings it back in 5 days, and **By heart** counts it as known.
 
 ## English translations
-Shells translates every lyric line ahead of time with [MyMemory](https://mymemory.translated.net/), which is free and needs no key. Only the lyric text is sent. If its daily limit runs out, the rest is translated another day. Edit any line under **Study line**; your own translations are never replaced.
+Shells translates every lyric line ahead of time with [MyMemory](https://mymemory.translated.net/), which is free and needs no key. Only the lyric text is sent. It has a daily limit per internet connection. If that runs out, Shells tries again every hour or so. Edit any line under **Study line**; your own translations are never replaced.
 
 ## Search YouTube in the app
 The search box in **Music** looks through your songs, the Tide Pool and YouTube, and labels each group. To turn on the YouTube part:
