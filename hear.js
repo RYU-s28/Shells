@@ -1,7 +1,7 @@
 'use strict';
-/* Uses hearworker.js to time lyrics by listening. Songs with an audio file are read directly. YouTube's sound can't
-   be read by a page, so those are heard through the microphone while the video plays. Nothing is saved or sent. */
-const HEAR_MB=36;let hearing=null,ear=null;
+/* Uses hearworker.js to time lyrics by listening. The song file is read directly on this device. Nothing
+   is sent. */
+const HEAR_MB=36;let hearing=null;
 const hearSaved=async()=>{try{return!!await(await caches.open('shells-hear-1')).match(new URL('vendor/hear/model.int8.onnx',location.href).href)}catch{return false}};
 /* syllables without tones, and a looser form for sounds singers blur */
 const toneless=p=>p.toLowerCase().replace(/u:|v/g,'ü').replace(/[1-5]$/,''),loose=p=>p.replace(/^([zcs])h/,'$1').replace(/^n(?=[aeiouü])/,'l').replace(/([aei]n)g$/,'$1');
@@ -54,19 +54,4 @@ const hearFail=e=>e.message==='download'?'The listener didn’t download. Check 
 /* a microphone feed in small blocks */
 async function earNode(ac,stream){const url=URL.createObjectURL(new Blob(["registerProcessor('ear',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process([i]){const c=i[0];if(c){this.b.set(c,this.n);this.n+=c.length;if(this.n>=2048){this.port.postMessage(this.b.slice());this.n=0}}return true}})"],{type:'text/javascript'}));try{await ac.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
  const src=ac.createMediaStreamSource(stream),node=new AudioWorkletNode(ac,'ear',{numberOfInputs:1,channelCount:1,channelCountMode:'explicit'}),sink=ac.createGain();sink.gain.value=0;src.connect(node).connect(sink).connect(ac.destination);return node}
-/* ---------- YouTube, through the microphone ---------- */
-act.ear=async()=>{const s=song(R.id);if(ear||hearing)return;M.pause();const got=await hearSaved();openSheet(`<h2>Listen while it plays</h2><p>YouTube’s sound can’t be read directly, so Shells listens through your microphone while the video plays.</p><ol class="steps"><li>Use the speaker, not headphones, and turn the volume up.</li><li>Stay quiet and keep this page open.</li><li>Let the song play to the end, or stop early to time only the part you played.</li></ol><p><small>The sound is only used on this device and is never saved or sent. ${got?'':`The first time downloads the listener (${HEAR_MB} MB).`}</small></p><button class="primary wide" data-a="earGo" id="earGo">${ic('mic')}Start listening</button>`)};
-act.earGo=async()=>{const s=song(R.id);close();if(!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode)return toast('This browser can’t listen through the microphone.');let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){return toast(e.name==='NotAllowedError'?'Allow the microphone to use this.':'No microphone was found.')}
- if(R.v!=='karaoke'||R.id!==s.id){stream.getTracks().forEach(t=>t.stop());return}
- const ac=new AudioContext();await ac.resume();const node=await earNode(ac,stream);
- const rate=ac.sampleRate,mine=ear={s,ac,stream,rate,parts:[],at:null};
- /* put every block where it belongs in the song, so pauses, skips and stalls do no harm */
- node.port.onmessage=({data})=>{if(ear!==mine)return;if(M.paused||ytState!==1){mine.at=null;return}const now=M.t-data.length/rate;if(mine.at==null||Math.abs(mine.at-now)>.25)mine.at=Math.max(0,now);mine.parts.push([mine.at,data]);mine.at+=data.length/rate;hearTell(s,`Listening… ${clock(M.t)} of ${clock(M.dur)}`);if(M.dur&&M.t>M.dur-1.5)act.earStop()};
- slow=1;loop=false;looped=null;M.t=0;M.play();render(true);hearTell(s,'Listening… If the video hasn’t started, tap play.')};
-const earOff=()=>{const e=ear;ear=null;if(e){e.stream.getTracks().forEach(t=>t.stop());e.ac.close().catch(()=>{})}return e};
-act.earStop=async()=>{const e=earOff();if(!e)return;const s=e.s;M.pause();if(R.v==='karaoke'&&R.id===s.id)render(true);const got=e.parts.reduce((a,p)=>a+p[1].length,0)/e.rate;if(got<8)return toast('Not enough was played to time the words.');
- try{const end=Math.max(...e.parts.map(([t,d])=>t+d.length/e.rate)),raw=new Float32Array(Math.ceil(end*e.rate)+1);for(const[t,d]of e.parts){const o=Math.round(t*e.rate);raw.set(d.subarray(0,Math.max(0,raw.length-o)),o)}
-  const off=new OfflineAudioContext(1,Math.ceil(raw.length/e.rate*HR),HR),b=off.createBuffer(1,raw.length,e.rate);b.copyToChannel(raw,0);const q=off.createBufferSource();q.buffer=b;q.connect(off.destination);q.start();const L=(await off.startRendering()).getChannelData(0).slice(),v=await voiceChanges(null,L),played=t=>e.parts.some(([a,d])=>t>=a-.3&&t<=a+d.length/e.rate+.3),lines=s.lines.map((l,i)=>l.t!=null&&played(l.t)?i:-1).filter(i=>i>=0);
-  const n=await hearLyrics(s,{L,R:null,v,dur:M.dur||end,lines});if(R.v==='karaoke'&&R.id===s.id)render(true);toast(n?`Timed ${n} ${n===1?'line':'lines'} by listening`:'No clear words were heard')}catch(x){toast(hearFail(x))}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&ear)act.earStop()});
-hearBox=(s,vid)=>`<p id="hearNow" role="status" ${ear?.s===s||hearing===s.id?'':'hidden'}>${ear?.s===s?'Listening…':hearing===s.id?'Listening to the singing…':''}</p>${vid?ear?.s===s?'<button class="primary wide" data-a="earStop">Stop and time the words</button>':`<button class="wide" data-a="ear">${ic('mic')}Listen while it plays</button>`:''}`;
+hearBox=s=>`<p id="hearNow" role="status" ${hearing===s.id?'':'hidden'}>${hearing===s.id?'Listening to the singing…':''}</p>`;

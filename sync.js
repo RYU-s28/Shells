@@ -21,7 +21,7 @@ track=()=>{if(!snap)return;const now=Date.now();S.del??={};S.knownAt??={};S.dev?
  const mine=S.dev[DEV]??={};for(const d in S.log){const was=snap.log[d];if(JSON.stringify(was)!==JSON.stringify(S.log[d])){const own=mine[d]??=blank();addLog(own,S.log[d]);if(was)addLog(own,was,-1)}}
  takeSnap()};
 primeSync=async()=>{const base=fresh(),known=S.dev;S.del??={};S.knownAt??={};S.dev??={};
- for(const l of LISTS)for(const o of S[l])if(o.mod===undefined){const f=base[l].find(x=>x.id===o.id);const same=f&&print({...f,added:0})===print({...o,added:0});o.mod=same?0:Date.now()}
+ for(const l of LISTS)for(const o of S[l])if(o.mod===undefined){const f=base[l].find(x=>x.id===o.id);const same=f&&print({...f,added:0,link:0})===print({...o,added:0,link:0});o.mod=same?0:Date.now()}
  for(const w of S.known)S.knownAt[w]??=Date.now();
  if(!known)S.dev[DEV]=JSON.parse(JSON.stringify(S.log));
  for(const s of S.songs)if(s.audio&&!s.audV&&!s.remote){s.audV=uid();s.mod=Date.now();await put('audv:'+s.id,s.audV)}
@@ -65,18 +65,22 @@ const say=t=>{status=t;const e=$('#syncState');if(e)e.textContent=t};
 const store=()=>{takeSnap();return put('state',JSON.parse(JSON.stringify(S)))};
 const libraryJSON=()=>{const{last,...x}=S;return JSON.stringify(x)};
 async function pull(){const libs=await list(prop('shells','library'));for(const l of libs){const r=await(await api(`${DRIVE}/files/${l.id}?alt=media`)).json();if(!Array.isArray(r.songs)||!Array.isArray(r.cards))throw Error('The library file in Drive could not be read.');track();merge(r);await store()}return libs}
-async function getAudio(s){const b=await(await api(`${DRIVE}/files/${clean(s.driveId)}?alt=media`)).blob();await put('audio:'+s.id,b);await put('audv:'+s.id,s.driveV);if(loaded===s.id&&A.paused)loaded=null}
+/* reads the file piece by piece so the person can see how far it is */
+async function getAudio(s,tell){const r=await api(`${DRIVE}/files/${clean(s.driveId)}?alt=media`),all=+r.headers.get('Content-Length')||0;let b;
+ if(tell&&r.body?.getReader){const rd=r.body.getReader(),bits=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;tell(all?Math.min(1,n/all):null,n)}b=new Blob(bits,{type:r.headers.get('Content-Type')||'audio/mpeg'})}else b=await r.blob();
+ await put('audio:'+s.id,b);await put('audv:'+s.id,s.driveV);hereAudio.add(s.id);if(loaded===s.id&&A.paused)loaded=null}
 async function run(){say('Syncing…');const dir=await folder();let libs=await pull();
  const files=await list(prop('shells','audio')),byId=new Map(files.map(f=>[f.id,f]));let n=0;const failed=[];
  for(const s of[...S.songs]){if(!s.audio||s.remote)continue;const have=await get('audv:'+s.id);
   try{if(have===s.audV&&(s.driveV!==s.audV||!byId.has(s.driveId))){say(`Uploading ${s.title}…`);const b=await get('audio:'+s.id);if(!b)continue;const v=s.audV,ext=(s.audio.match(/\.\w+$/)||['.mp3'])[0],id=byId.has(s.driveId)?s.driveId:null;const f=await upload({name:s.title+ext,appProperties:{shells:'audio',song:s.id},...(id?{}:{parents:[dir]})},b,id);s.driveId=f.id;s.driveV=v;byId.set(f.id,f);save.quiet();n++}
-  else if(have!==s.audV&&s.driveV===s.audV&&byId.has(s.driveId)){say(`Downloading ${s.title}…`);await getAudio(s);n++}}catch(e){if(!tok||/full/.test(e.message))throw e;failed.push(s.title)}}
+  /* a song that isn't here yet is downloaded when it is tapped; one that was replaced elsewhere is refreshed now */
+  else if(have&&have!==s.audV&&s.driveV===s.audV&&byId.has(s.driveId)){say(`Downloading ${s.title}…`);await getAudio(s);n++}}catch(e){if(!tok||/full/.test(e.message))throw e;failed.push(s.title)}}
  /* write the library last, merging again if another device wrote meanwhile */
  for(let i=0;i<4;i++){const now=await list(prop('shells','library'));if(now.map(f=>f.id+f.version).join()!==libs.map(f=>f.id+f.version).join()){libs=await pull();continue}break}
  track();await upload({name:'shells-library.json',appProperties:{shells:'library'},...(libs[0]?{}:{parents:[dir]})},new Blob([libraryJSON()],{type:'application/json'}),libs[0]?.id);
  for(const f of libs.slice(1))await trash(f.id);
  for(const f of files){const id=f.appProperties?.song;if(id&&S.del[id]&&!song(id))await trash(f.id)}
- for(const id in S.del)if(!song(id)&&await get('audv:'+id)){await del('audio:'+id);await del('audv:'+id)}
+ for(const id in S.del)if(!song(id)&&await get('audv:'+id)){await del('audio:'+id);await del('audv:'+id);hereAudio.delete(id)}
  await store();const at=new Date();ls('shells-synced',String(+at));say(failed.length?`Could not sync the audio for ${failed.join(', ')}. It will try again next time.`:'Synced at '+at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));return n}
 const trash=id=>api(`${DRIVE}/files/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{"trashed":true}'});
 const calm=()=>!['edit','tap','session','recall','talk'].includes(R.v)&&!$('#dlg').open&&M.paused&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
@@ -89,6 +93,6 @@ act.unlink=()=>{const t=tok?.t;tok=null;ls('shells-drive',null);try{sessionStora
 syncBox=()=>{if(window.claude?.use)return'';if(!cid)return'<h2>Google Drive sync</h2><p>Not set up yet. The README explains how to add a Google client ID.</p>';const at=+ls('shells-synced');
  return`<h2>Google Drive sync</h2><p id="syncState" role="status">${esc(status||(linked()?(at?'Last synced '+new Date(at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'Connected'):'Keep songs, lyrics, cards and progress the same on every device.'))}</p><button class="${linked()?'':'primary '}wide" data-a="sync">${linked()?'Sync now':'Connect Google Drive'}</button>${linked()?'<button class="plain wide" data-a="unlink">Disconnect</button>':''}<p><small>Files go in a Shells library folder in your Drive. You can move that folder anywhere. Shells can only see files it made.</small></p>`};
 syncHint=()=>syncable&&linked()&&!live()?'<button class="wide" data-a="sync">Sync with Google Drive</button>':'';
-fetchAudio=async s=>{if(!s.driveId||!live())return false;toast('Downloading this song…');try{await getAudio(s);return true}catch{return false}};
+fetchAudio=async s=>{if(!s.driveId||!live())return false;return downloadSong(s)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&linked()&&live()&&calm()&&Date.now()-(+ls('shells-synced')||0)>6e4)sync()});
 afterStart=()=>{if(linked()&&live())sync()};

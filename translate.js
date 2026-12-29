@@ -1,6 +1,7 @@
 'use strict';
 /* English for every lyric line, fetched ahead of time from MyMemory (free, no key). Only the lyric text is sent.
    A translation the person wrote is never replaced; automatic ones are marked l.mt. */
+const plainText=h=>new DOMParser().parseFromString(String(h||''),'text/html').documentElement.textContent;
 const MM='https://api.mymemory.translated.net/get',MM_MAX=460;let translating=null,mmFail=0;
 /* the free allowance is counted per connection, so after running out, try again in an hour */
 const mmRest=()=>{try{return Date.now()-(+localStorage.getItem('shells-mm')||0)<36e5}catch{return false}},utf8=new TextEncoder(),bytes=z=>utf8.encode(z).length;

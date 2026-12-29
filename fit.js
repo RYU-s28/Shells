@@ -2,7 +2,7 @@
 /* Word-by-word timing. A line keeps l.c: when each character starts, in seconds after the line starts, so
    moving a line moves its characters too. The highlight uses it when present and estimates when it isn't. */
 const lineChars=l=>seg(l.zh).filter(x=>x.han).flatMap(x=>[...x.w].map((ch,i)=>({ch,py:look(x.w).syls[i]||''})));
-const setRate=r=>{A.defaultPlaybackRate=A.playbackRate=r;if(ytReady)yt.setPlaybackRate?.(r)};
+const setRate=r=>{A.defaultPlaybackRate=A.playbackRate=r};
 const fitStart=(s,i)=>{const l=s.lines[i];if(l.t!=null)return l.t;for(let k=i-1;k>=0;k--)if(s.lines[k].t!=null)return endOf(s,k);return 0};
 const fitCue=s=>{R.k=0;R.tmp=[];M.t=Math.max(0,fitStart(s,R.i)-2.5)};
 const nextLine=(s,i)=>{while(i<s.lines.length&&!lineChars(s.lines[i]).length)i++;return i};

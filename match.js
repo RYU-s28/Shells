@@ -44,7 +44,7 @@ let matching=null;
 async function autoMatch(s,loud){if(matching||!s?.audio)return;matching=s.id;try{let n=0;/* the real listener needs one download, so it starts when asked for and runs by itself after that */
  if(loud||await hearSaved())try{n=await hearLyrics(s)}catch(e){if(loud&&e.message!=='faint')toast(hearFail(e));if(e.message==='download'&&!loud)return void(matching=null)}
  if(!n&&s.lines.some(l=>l.t==null)){if(!loud){matching=null;return}await autoTime(s.id)}
- if(!n)n=await matchWords(s);s.matched=matchKey(s);await save();if(R.v==='karaoke'&&R.id===s.id){s.lines.forEach((_,i)=>label(s,i));cur=-1;if($('#unmatch'))$('#unmatch').hidden=!n;if($('#timeNote'))$('#timeNote').innerHTML=timeNote(s,false)}if(loud||n)toast(n?'Word timing matched to the singing':'No clear word starts found. Try tapping them instead.')}catch(e){if(loud)toast(e.name==='EncodingError'?'This file could not be read.':e.message)}matching=null}
+ if(!n)n=await matchWords(s);s.matched=matchKey(s);await save();if(R.v==='karaoke'&&R.id===s.id){s.lines.forEach((_,i)=>label(s,i));cur=-1;if($('#unmatch'))$('#unmatch').hidden=!n;if($('#timeNote'))$('#timeNote').innerHTML=timeNote(s,false)}if(loud||n&&R.v==='karaoke'&&R.id===s.id)toast(n?'Word timing matched to the singing':'No clear word starts found. Try tapping them instead.')}catch(e){if(loud)toast(e.name==='EncodingError'?'This file could not be read.':e.message)}matching=null}
 act.match=()=>autoMatch(song(R.id),true);
 act.unmatch=async()=>{const s=song(R.id);for(const l of s.lines)if(l.cc){delete l.c;delete l.cc;delete l.h}s.matched=matchKey(s);await save();render(true);toast('Automatic word timing removed')};
 /* runs once by itself when a song with audio and timed lines is opened */

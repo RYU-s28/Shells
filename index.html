@@ -3,34 +3,118 @@
 <head>
 <meta charset="utf-8">
 <title>Shells</title>
-<meta name="claude:search" content="Shells is a Mandarin learning app built around songs. Import an MP3 and lyrics, sing along with synced karaoke and fading pinyin, study each line, then review words as spaced-repetition flashcards. Mobile-first, pink and white with a small shell logo.">
+<meta name="claude:search" content="Shells is a singing game that teaches Mandarin. Import your own songs, follow the song path from Shore to Deep water, sing along with synced lyrics and fading pinyin, and practice the words. Mobile-first, pink beach look with a small shell logo.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fefafb">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<!-- The first loading screen is written right here so it shows before any other file arrives. load.js reuses it. -->
+<style>
+@font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--sky:#fefafb;--ink:#2f0f1e;--soft-ink:#6f5560;--sunA:#fce0ab;--sunB:#fdbf98;--hillA:#f6cfd9;--hillB:#eeb8c8;--seaA:#87d0d1;--seaB:#9bdadb;--seaC:#b4e4e5;--foam:#fff;--wet:#fddcb4;--sand:#fdeacf;--bird:#d18ba3;--rose:#ce1965;--rail:#fbdde6;--pill:#fcecf0;--stars:0}
+:root[data-night]{--sky:#1f1230;--ink:#fff4f8;--soft-ink:#d9c3d2;--sunA:#fffbea;--sunB:#f1e4c6;--hillA:#47295a;--hillB:#37204d;--seaA:#1c4a68;--seaB:#235a78;--seaC:#2f6d89;--foam:#cfe6f2;--wet:#6d5268;--sand:#59425c;--bird:#8d6f9b;--rose:#f0559a;--rail:#4a2f58;--pill:#3a2349;--stars:1}
+html{background:var(--sky)}
+body{margin:0}
+#load{position:fixed;inset:0;z-index:50;background:var(--sky);color:var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center;font:600 17px/1.4 Nunito,-apple-system,"PingFang TC",sans-serif;padding:max(10.500dvh,calc(env(safe-area-inset-top) + 14px)) 0 calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden;opacity:1;transition:opacity .28s}
+#load.off{opacity:0;pointer-events:none}#load[hidden]{display:none}
+#load .lBrand{display:flex;align-items:center;gap:11px;font-size:38px;font-weight:900;letter-spacing:-.045em;line-height:1}#load .lBrand svg{width:44px;height:44px;transform:rotate(-12deg)}
+.lScene{position:relative;width:100%;flex:0 1 auto;height:min(82vw,44dvh,430px);margin:3dvh 0 2.500dvh;overflow:hidden;transition:opacity .3s;contain:strict}
+.lScene.fade{opacity:0}.lScene[data-s=dict]{height:min(92vw,46dvh,460px);margin:1dvh 0 2dvh}
+.ly{overflow:visible;position:absolute;inset:0;width:100%;height:100%;will-change:transform;pointer-events:none}
+#load .lTitle{color:var(--ink);margin:0 24px;font-size:clamp(28px,9vw,37px);font-weight:900;letter-spacing:-.035em;line-height:1.12;max-width:330px;text-wrap:balance}
+.lBar{width:min(74vw,300px);height:10px;border-radius:9px;background:var(--rail);margin:22px 0 16px;overflow:hidden;position:relative}
+.lBar i{position:absolute;inset:0;border-radius:9px;background:var(--rose);transform:translateX(-100%);transition:transform .25s}
+.lBar.free i{width:38%;animation:lSlide 1.5s ease-in-out infinite alternate}
+#load .lCap{color:var(--soft-ink);margin:0 24px;min-height:24px;transition:opacity .2s}
+#load .lWord{box-shadow:none;display:inline-flex;align-items:center;gap:13px;border:0;border-radius:24px;background:var(--pill);color:var(--ink);font:900 20px Nunito,-apple-system,sans-serif;padding:12px 26px;min-height:58px;margin:0 0 12px;cursor:pointer}
+.lWord b{font:700 29px "PingFang TC","Noto Sans TC",sans-serif}.lWord em{font-style:normal;color:var(--rose);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.lWord span{color:var(--soft-ink);font-weight:800}.lWord svg{color:var(--rose)}
+.lFail{display:flex;flex-direction:column;gap:6px;width:min(80vw,300px);margin-top:8px}.lFail button{border:0;border-radius:18px;min-height:52px;font:900 18px Nunito,sans-serif;background:#ce1965;color:#fff;box-shadow:inset 0 -4px #a31450}.lFail button+button{background:none;box-shadow:none;color:var(--rose)}
+[hidden]{display:none!important}
+.aBoat{transform-origin:23% 50%;animation:lBoat 3.6s ease-in-out infinite alternate}
+.aWave{transform-origin:88% 60%;animation:lWave 3s ease-in-out infinite alternate}
+.aFoam{animation:lFoam 3.2s ease-in-out infinite alternate}
+.aBirds{animation:lBirds 4s ease-in-out infinite alternate}
+@keyframes lSlide{from{transform:translateX(-20%)}to{transform:translateX(185%)}}
+@keyframes lBoat{from{transform:translate(-7px,2px) rotate(-3deg)}to{transform:translate(9px,-3px) rotate(3deg)}}
+@keyframes lWave{from{transform:translate(8px,5px) rotate(2deg)}to{transform:translate(-7px,-2px) rotate(-3deg)}}
+@keyframes lFoam{from{transform:translateY(-7px)}to{transform:translateY(8px)}}
+@keyframes lBirds{from{transform:translate(-9px,4px)}to{transform:translate(10px,-5px)}}
+@media (prefers-reduced-motion:reduce){#load *,.lScene,.ly{animation:none!important;transition:none!important}.lBar.free i{width:100%;transform:none;opacity:.45}}
+</style>
+<script>
+/* night colors before the first paint */
+try{var k=localStorage.getItem('shells-look');if(k==='dark'||k==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.night=''}catch(e){}
+</script>
 </head>
 <body>
-<div id="ytBox" hidden><div id="ytFrame"><div id="ytHost"></div></div><p id="ytNote" role="status"></p></div>
-<main id="main"><h1>Shells</h1></main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sunA)"/><stop offset="1" style="stop-color:var(--sunB)"/></linearGradient>
+<linearGradient id="gSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sand)"/><stop offset=".45" style="stop-color:var(--sand)"/><stop offset="1" style="stop-color:var(--sand);stop-opacity:0"/></linearGradient>
+<symbol id="pMark" viewBox="0 0 48 48"><path fill="#e21c6f" d="M17 40 3 25Q-1 16 7 14Q8 7 15 8Q20 1 24 6Q29 1 33 8Q40 7 41 14Q49 16 45 25L31 40Q24 45 17 40Z"/><path stroke="#fef5f9" fill="none" stroke-width="2.4" stroke-linecap="round" d="M24 35V11M21 35 14 14M27 35 34 14M18 35 7 21M30 35 41 21"/></symbol>
+<g id="pSun"><circle r="69" fill="url(#gSun)"/><g style="opacity:var(--stars)" fill="#e6d6b4"><circle cx="-22" cy="-20" r="11"/><circle cx="20" cy="10" r="15"/><circle cx="-14" cy="26" r="7"/></g></g>
+<g id="pStars" fill="#fff6d8" style="opacity:var(--stars)"><circle cx="30" cy="26" r="1.8"/><circle cx="66" cy="58" r="1.300"/><circle cx="248" cy="14" r="1.500"/><circle cx="330" cy="52" r="1.900"/><circle cx="362" cy="20" r="1.300"/><circle cx="110" cy="14" r="1.400"/><circle cx="210" cy="40" r="1.200"/></g>
+<g id="pBirds" fill="none" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--bird)"><path d="M36 5Q43 1 47 7Q53 1 59 5M0 22Q7 18 11 24Q17 18 20 22M27 40Q34 36 38 42Q44 36 47 40"/></g>
+<g id="pHills"><path style="fill:var(--hillA)" d="M0 88C62 70 100 98 150 109C214 121 268 73 340 73C366 73 390 82 390 82V190H0Z"/><path style="fill:var(--hillB)" d="M0 118C52 103 112 111 160 125C222 141 272 105 340 102C370 101 390 107 390 107V200H0Z"/></g>
+<g id="pBoat"><path fill="#f7dcc6" d="M88 128V162H70Q80 146 88 128Z"/><path fill="#fdf0e2" d="M91 127V162H110Q101 145 91 127Z"/><path stroke="#f3b98f" stroke-width="2.200" d="M89.500 126V164"/><path fill="#e08aa6" d="M58 160Q90 166 122 160L112 174Q90 177 67 174Z"/><path fill="#d2708f" d="M62 166 90 169 118 166 112 174Q90 177 67 174Z"/></g>
+</defs></svg>
+<div id="load"><div class="lBrand"><svg aria-hidden="true"><use href="#pMark"/></svg>Shells</div>
+<div class="lScene" id="lScene" aria-hidden="true">
+<svg class="ly" viewBox="0 0 390 320" preserveAspectRatio="xMidYMid slice"><use href="#pStars"/><use href="#pSun" x="153" y="87"/><use href="#pHills"/><path style="fill:var(--seaA)" d="M-60 146C40 137 70 149 112 146C160 137 200 150 250 149C300 141 350 147 450 146V250H-60Z"/><path style="fill:var(--sand)" d="M-60 196H450V260H-60Z"/><path fill="url(#gSand)" d="M-60 200H450V320H-60Z"/><g style="fill:var(--wet)" opacity=".7"><ellipse cx="279" cy="232" rx="24" ry="8"/><ellipse cx="321" cy="242" rx="10" ry="3.500"/></g></svg>
+<svg class="ly aBirds" viewBox="0 0 390 320" preserveAspectRatio="xMidYMid slice"><use href="#pBirds" x="245" y="8"/></svg>
+<svg class="ly aWave" viewBox="0 0 390 320" preserveAspectRatio="xMidYMid slice"><path style="fill:var(--foam)" d="M274 160C266 141 288 123 318 124C348 124 368 143 450 156V178C400 172 360 158 334 138C318 134 300 138 292 150C296 156 290 164 282 165C278 165 275 163 274 160Z"/><path style="fill:var(--seaA)" d="M330 138C352 144 372 164 450 178V206H262C300 200 330 176 316 156C310 148 302 146 296 148C304 136 318 133 330 138Z"/><path style="fill:var(--seaB)" d="M298 147C308 142 318 148 316 160C312 176 272 178 236 180C200 182 182 184 160 184C210 172 262 176 290 168C302 164 300 154 298 147Z"/></svg>
+<svg class="ly aBoat" viewBox="0 0 390 320" preserveAspectRatio="xMidYMid slice"><use href="#pBoat"/><path fill="none" style="stroke:var(--seaC)" stroke-width="2.600" stroke-linecap="round" d="M50 180Q88 188 126 178"/></svg>
+<svg class="ly aFoam" viewBox="0 0 390 320" preserveAspectRatio="xMidYMid slice"><path style="fill:var(--wet)" d="M-60 200H450V210C400 206 372 208 344 218C300 214 268 206 240 219C214 222 196 216 178 232C164 236 156 226 140 229C122 240 100 226 84 236C62 238 52 220 34 226C10 232 -20 224 -60 230Z"/><path style="fill:var(--foam)" d="M-60 196H450V203C400 198 372 200 344 210C300 206 268 198 240 211C214 214 196 208 178 223C164 227 156 217 140 220C122 231 100 217 84 227C62 229 52 211 34 217C10 223 -20 215 -60 221Z"/><path style="fill:var(--seaC)" d="M-60 170H450V188C400 184 372 188 344 196C300 193 268 184 240 197C214 201 196 194 178 209C164 213 156 203 140 206C122 217 100 203 84 212C62 214 52 197 34 202C10 208 -20 200 -60 206Z"/><path style="fill:var(--seaB)" d="M-60 166C20 160 60 178 110 174C180 170 240 180 300 172C340 168 380 172 450 170V180C400 176 340 186 300 180C250 176 210 190 172 192C130 190 90 194 60 188C20 184 -20 190 -60 188Z"/></svg>
+</div>
+<p class="lTitle" id="lTitle" role="status">Getting ready…</p>
+<div class="lBar" id="lBar"><i></i></div>
+<button class="lWord" id="lWord" type="button" hidden></button>
+<p class="lCap" id="lCap" aria-hidden="true"></p>
+<div class="lFail" id="lFail" hidden><button type="button" id="lAgain">Try again</button><button type="button" id="lOut">Keep waiting</button></div>
+</div>
+<script>
+/* Getting ready: one beach word, captions, and how much of the app has arrived. Plain and tiny on purpose. */
+(function(){var $=function(i){return document.getElementById(i)},B=window.BOOT={words:[['海','hǎi','sea'],['沙','shā','sand'],['浪','làng','wave'],['貝殼','bèiké','shell'],['船','chuán','boat'],['魚','yú','fish'],['螃蟹','pángxiè','crab'],['太陽','tàiyáng','sun'],['海鷗','hǎi’ōu','seagull'],['島','dǎo','island'],['風','fēng','wind'],['沙灘','shātān','beach']],
+caps:['Waking up the waves…','Combing the beach…','Teaching the boat to float…','Asking the sun to move over…','Shaking sand out of the lyrics…','Tuning the seagulls…'],
+word:function(){var n=0;try{n=(+localStorage.getItem('shells-word')||0)+1+Math.floor(Math.random()*4);localStorage.setItem('shells-word',n)}catch(e){n=Math.floor(Math.random()*12)}var w=B.words[n%B.words.length],b=$('lWord');b.innerHTML='<svg aria-hidden="true" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4zM15.500 8.500a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><b lang="zh-Hant">'+w[0]+'</b><em>'+w[1]+'</em><span>· '+w[2]+'</span>';b.setAttribute('aria-label','Hear '+w[0]+', '+w[2]);b.hidden=false;
+b.onclick=function(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(w[0]);u.lang='zh-TW';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}},
+cycle:function(list){clearInterval(B.t);var i=Math.floor(Math.random()*list.length),c=$('lCap');c.textContent=list[i];B.t=setInterval(function(){c.style.opacity=0;setTimeout(function(){i=(i+1)%list.length;c.textContent=list[i];c.style.opacity=1},200)},3000)},
+bar:function(p){var b=$('lBar');b.className=p==null?'lBar free':'lBar';b.firstChild.style.transform=p==null?'':'translateX('+(Math.min(1,p)*100-100)+'%)'},
+fail:function(title,text,out,again){clearInterval(B.t);$('lTitle').textContent=title;$('lCap').textContent=text;$('lCap').style.opacity=1;$('lCap').removeAttribute('aria-hidden');$('lWord').hidden=true;$('lBar').hidden=true;$('lOut').textContent=out[0];$('lOut').onclick=out[1];$('lAgain').onclick=again;$('lFail').hidden=false},
+ok:function(title){$('lFail').hidden=true;$('lBar').hidden=false;$('lCap').setAttribute('aria-hidden','true');$('lTitle').textContent=title}};
+B.word();B.cycle(B.caps);
+/* rough sizes in KB, so the bar follows real downloads */
+var got=0,seen={},all=1520,size={'opencc.js':1200,'app.js':75,'word.js':25,'style.css':28};
+document.addEventListener('load',function(e){var u=e.target.src||e.target.href||'',f=String(u).split('/').pop().split('?')[0];if(!f||seen[f]||!/\.(js|css)$/.test(f)||f==='dict.js')return;seen[f]=1;got+=size[f]||12;if(!B.open)B.bar(Math.min(.98,got/all))},true);
+document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'||e.target.rel==='stylesheet')stuck(true)},true);
+var again=function(){location.reload()};
+function stuck(bad){if(B.open)return;B.fail(bad?'The tide went out':'This is taking a while',navigator.onLine===false?'You seem to be offline. Your songs are safe.':'Some files didn’t arrive. Your songs are safe.',['Keep waiting',function(){B.ok('Getting ready…');B.word();B.cycle(B.caps);B.slow=setTimeout(stuck,15000)}],again)}
+B.slow=setTimeout(stuck,15000);
+var l=document.createElement('link');l.rel='stylesheet';l.href='style.css';B.css=new Promise(function(r){l.onload=r;l.onerror=r});document.head.appendChild(l)})();
+</script>
+<noscript><link rel="stylesheet" href="style.css"><p>Shells needs JavaScript.</p></noscript>
+<main id="main"></main>
 <nav id="nav" aria-label="Main"></nav>
 <dialog id="dlg"></dialog>
 <aside id="toast" role="status"></aside>
-<script src="vendor/opencc.js"></script>
-<script src="dict.js"></script>
-<script src="config.js"></script>
-<script src="covers.js"></script>
-<script src="app.js"></script>
-<script src="sync.js"></script>
-<script src="shared.js"></script>
-<script src="lyrics.js"></script>
-<script src="own.js"></script>
-<script src="admin.js"></script>
-<script src="fit.js"></script>
-<script src="match.js"></script>
-<script src="hear.js"></script>
-<script src="tone.js"></script>
-<script src="word.js"></script>
-<script src="youtube.js"></script>
-<script src="translate.js"></script>
+<script defer src="vendor/opencc.js"></script>
+<script defer src="config.js"></script>
+<script defer src="covers.js"></script>
+<script defer src="app.js"></script>
+<script defer src="load.js"></script>
+<script defer src="sync.js"></script>
+<script defer src="shared.js"></script>
+<script defer src="lyrics.js"></script>
+<script defer src="own.js"></script>
+<script defer src="admin.js"></script>
+<script defer src="fit.js"></script>
+<script defer src="match.js"></script>
+<script defer src="hear.js"></script>
+<script defer src="tone.js"></script>
+<script defer src="word.js"></script>
+<script defer src="translate.js"></script>
+<script defer src="game.js"></script>
+<script defer src="songs.js"></script>
+<script defer src="import.js"></script>
 </body>
 </html>

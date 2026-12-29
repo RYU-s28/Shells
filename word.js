@@ -14,15 +14,14 @@ function findLine(w,i){const c=cardFor(w),here=['karaoke','find'].includes(R.v)?
 const markWord=(z,w)=>{let used=false;const out=seg(z).map(x=>{if(!used&&x.w===w){used=true;return`<mark>${esc(show(x.w))}</mark>`}return esc(show(x.w))}).join('');return used?out:esc(show(z)).replace(esc(show(w)),m=>`<mark>${m}</mark>`)};
 let clip=null;
 function stopLine(){if(!clip)return;clearInterval(clip.timer);M.pause();loop=clip.loop;looped=clip.looped;clip=null;const b=$('#linePlay');if(b){(b.querySelector('i')||b).innerHTML=ic('play',22);b.ariaLabel='Play this line from the song'}}
-/* what can play this line now: the song's own sound, or its video when that is on screen */
-const canClip=x=>{const l=x&&x.s.lines[x.i];return!!l&&l.t!=null&&(x.s.audio||ytOn&&ytSong===x.s.id||!!ytOf(x.s.link))};
+/* a line can play when the song has its audio and the line has a time */
+const canClip=x=>{const l=x&&x.s.lines[x.i];return!!l&&l.t!=null&&!!x.s.audio};
 act.linePlay=async()=>{if(clip)return stopLine();const x=W?.line;if(!x)return;const{s,i}=x,l=s.lines[i];speechSynthesis?.cancel();stopMic();
- const video=ytOn&&ytSong===s.id;if(!video){let got=false;if(s.audio){hideIfVideo();got=await loadAudio(s.id)||await fetchAudio(s)&&await loadAudio(s.id)}if(!W)return;
-  if(!got){if(ytOf(s.link)&&l.t!=null){close();go('karaoke',{id:s.id,i});setTimeout(()=>{if(R.id===s.id){M.t=Math.max(0,l.t-.1);M.play()}},300);return}speak(l.zh);return toast('A voice is reading this, because the song’s audio isn’t here.')}}
+ {let got=false;if(s.audio){got=await loadAudio(s.id)||await fetchAudio(s)&&await loadAudio(s.id)}if(!W)return;
+  if(!got){speak(l.zh);return toast('A voice is reading this, because the song’s audio isn’t here.')}}
  if(l.t==null){speak(l.zh);return toast('This line has no time yet, so a voice is reading it.')}
  const end=endOf(s,i)+.15,start=Math.max(0,l.t-.08);clip={loop,looped};loop=false;looped=null;M.t=start;M.play();const b=$('#linePlay');if(b){(b.querySelector('i')||b).innerHTML=ic('pause',22);b.ariaLabel='Stop'}let ran=false;const t0=performance.now();
  clip.timer=setInterval(()=>{if(!clip)return;const t=M.t;if(!M.paused&&t>=start-.3)ran=true;if(!$('#dlg').open||ran&&(t>=end||t<start-1||M.paused&&performance.now()-t0>1500))stopLine()},30)};
-const hideIfVideo=()=>{if(ytOn&&R.v!=='karaoke')hideVideo()};
 
 /* ---------- the sheet ---------- */
 const levelOf=w=>{const c=cardFor(w);return S.known.includes(w)||c&&stage(c)>=3?'heart':c?stage(c)?'half':'new':''};
