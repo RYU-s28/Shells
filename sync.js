@@ -10,7 +10,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?lo
 let DEV=ls('shells-dev');if(!DEV){DEV=uid();ls('shells-dev',DEV)}
 
 /* ---------- change tracking: every save compares with the last one ---------- */
-const LISTS=['songs','cards','playlists'], LOCAL=new Set(['mod','played','dur']);
+const LISTS=['songs','cards','playlists'], LOCAL=new Set(['mod','played','dur','plays']);
 const print=o=>JSON.stringify(Object.keys(o).sort().filter(k=>!LOCAL.has(k)).map(k=>[k,o[k]]));
 let snap=null;
 const takeSnap=()=>{snap={known:new Set(S.known),set:JSON.stringify(S.set),log:JSON.parse(JSON.stringify(S.log))};for(const l of LISTS)snap[l]=new Map(S[l].map(o=>[o.id,print(o)]))};
@@ -33,7 +33,7 @@ primeSync=async()=>{const base=fresh(),known=S.dev;S.del??={};S.knownAt??={};S.d
 function merge(r){S.del??={};S.knownAt??={};S.dev??={};
  for(const[id,t]of Object.entries(r.del||{}))S.del[clean(id)]=Math.max(S.del[clean(id)]||0,+t||0);
  for(const l of LISTS){for(const x of r[l]||[]){x.id=clean(x.id);if(l==='playlists')x.songs=(x.songs||[]).map(clean);const mine=S[l].find(o=>o.id===x.id);
-   if(!mine)S[l].push(x);else{const played=Math.max(mine.played||0,x.played||0);if((x.mod||0)>(mine.mod||0)){for(const k in mine)delete mine[k];Object.assign(mine,x)}if(played)mine.played=played}}
+   if(!mine)S[l].push(x);else{const played=Math.max(mine.played||0,x.played||0),plays={...mine.plays};for(const[d,n]of Object.entries(x.plays||{}))plays[clean(d)]=Math.max(plays[clean(d)]||0,+n||0);if((x.mod||0)>(mine.mod||0)){for(const k in mine)delete mine[k];Object.assign(mine,x)}if(played)mine.played=played;if(Object.keys(plays).length)mine.plays=plays}}
   S[l]=S[l].filter(o=>!(S.del[o.id]&&S.del[o.id]>=(o.mod||0)))}
  /* the same word added on two devices becomes one card: the one studied more */
  const by=new Map();for(const c of S.cards){const o=by.get(c.zh);if(!o){by.set(c.zh,c);continue}const keep=c.reps>o.reps||(c.reps===o.reps&&c.id<o.id)?c:o,drop=keep===c?o:c;S.del[drop.id]=Date.now();by.set(c.zh,keep)}
@@ -79,7 +79,7 @@ async function findSongs(dir){if(!tok?.all)return[];const all=(await list(`'${di
  for(const s of S.songs)if(s.ext&&!ids.has(s.driveId)&&!hasAudio(s)){s.audio=null;delete s.ext;delete s.driveId;delete s.driveV;delete s.audV;n++}
  const free=hand.filter(f=>!S.songs.some(s=>s.driveId===f.id)),pairs=[];for(const f of free)for(const c of PATH){const r=fits(c,f.name.replace(/\.[^.]+$/,''),{title:'',artist:''});if(r.p)pairs.push({f,c,p:r.p})}pairs.sort((a,b)=>b.p-a.p);const used=new Set(),link=(s,f)=>{used.add(f);s.audio=f.name;s.driveId=f.id;s.audV=s.driveV='h'+(f.md5Checksum||f.id);s.ext=1;n++};
  for(const{f,c}of pairs){if(used.has(f))continue;const s=savedOf(c);if(s?.audio){used.add(f);continue}link(ensureSong(c),f)}
- for(const f of free){if(used.has(f))continue;const id='d-'+clean(f.id);if(S.del?.[id]||song(id))continue;const p=parseLyrics('',f.name.replace(/^\d+[ ._-]+/,'')),s={id,title:p.title,artist:p.artist,link:'',lines:[]};S.songs.push(s);link(s,f)}
+ for(const f of free){if(used.has(f))continue;const id='d-'+clean(f.id);if(S.del?.[id]||song(id))continue;const p=parseLyrics('',f.name.replace(/^\d+[ ._-]+/,'')),s={id,title:p.title,artist:p.artist,link:'',lines:[],added:Date.now()};S.songs.push(s);link(s,f)}
  if(n)await save.quiet();return hand}
 async function run(){say('Syncing…');const dir=await folder();let libs=await pull();
  const files=await list(prop('shells','audio')),byId=new Map([...files,...await findSongs(dir)].map(f=>[f.id,f]));let n=0;const failed=[];
@@ -123,7 +123,7 @@ act.connectMine=async(d,b)=>{if(b)b.disabled=true;try{if(!live()||!tok.all)await
 let copying=false;
 act.copyPhone=async()=>{if(copying||!syncable)return;copying=true;const was=linked(),draw=(t,p)=>{if(!$('#copyBox')&&$('#dlg').open===false)return;if(!$('#copyBox'))openSheet('<div class="center songCard" id="copyBox"></div>','wordSheet songSheet');$('#copyBox').innerHTML=`<div class="crabBox">${crab('mic')}</div><h2 style="--n:9">${t}</h2>${p==null?'':`<div class="dlBar"><i style="transform:translateX(${p*100-100}%)"></i></div><p><small>Keep this page open.</small></p>`}`};
  try{await signIn();openSheet('<div class="center songCard" id="copyBox"></div>','wordSheet songSheet');draw('Finding songs…',0);const dir=await folder();
-  for(const l of await list(prop('shells','library'))){const r=await(await api(`${DRIVE}/files/${l.id}?alt=media`)).json();merge({songs:(r.songs||[]).map(({played,...s})=>s)})}await findSongs(dir);await store();
+  for(const l of await list(prop('shells','library'))){const r=await(await api(`${DRIVE}/files/${l.id}?alt=media`)).json();merge({songs:(r.songs||[]).map(({played,plays,fav,...s})=>s)})}await findSongs(dir);await store();
   const want=S.songs.filter(s=>s.driveId&&!s.remote&&!hasAudio(s));let n=0;const bad=[];for(const s of want){draw(`${n+1} of ${want.length}`,n/want.length);try{await getAudio(s,p=>{const i=$('#copyBox .dlBar i');if(i&&p!=null)i.style.transform=`translateX(${(n+p)/want.length*100-100}%)`})}catch(e){if(e.name==='QuotaExceededError')throw Error('This phone is out of space. The songs copied so far are ready.');bad.push(s.title)}n++}
   await save.quiet();try{navigator.storage?.persist?.()}catch{}const got=S.songs.filter(hasAudio).length;if($('#dlg').open){draw(bad.length?`${got} songs ready`:'All set!');$('#copyBox').insertAdjacentHTML('beforeend',`<p>${got} ${got===1?'song is':'songs are'} on this phone. No login needed from now on.${bad.length?` These didn’t copy: ${bad.map(esc).join(', ')}.`:''}</p><button class="primary wide" data-a="copyDone">Start singing</button>`)}}
  catch(e){toast(e.message==='Failed to fetch'?'You seem to be offline.':e.message);if($('#copyBox'))close()}

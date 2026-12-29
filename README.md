@@ -6,7 +6,7 @@ Listen → sing → understand the lyrics → remember the words → use them in
 ## Tabs
 - **Home**: streak, shells, the next song, a daily quest and the song path (Shore, Shallows, Deep water, and the numbered More music list)
 - **Learn**: the last song you opened, with synced lyrics, counted line repeats, replay, speed, saved lines and line study. **Options** sets pinyin, English, highlighting, repeats, pauses, singer fading, shadowing and more, and is remembered
-- **Music**: your library, playlists and shared recordings
+- **Music**: **Songs** in their shell numbers, with instant search (Chinese, pinyin or artist) and sorting; **Favorites**, filled by the hearts; and **Playlists** with your own names, covers and order. Tapping a song plays it in the bar above the tabs; its three dots hold Sing, Learn, playlists and editing. `music.js` and `music.css` are this tab
 - **Practice**: today's cards, your words, and extra practice with mistakes, recall, tricky words and speaking
 - **Me**: your name, day or night, this week, Karaoke scores, recordings, saved words, shells and daily goal. **Progress** has week, month and all-time numbers, vocabulary, song mastery and the 14-week calendar. The gear opens Settings, with Google Drive. `me.js` and `me.css` are these screens
 

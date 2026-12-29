@@ -171,7 +171,6 @@ main[data-v=home]{background:var(--z4);color:var(--hink)}main[data-v=home] :is(b
 .stopActs>div{display:flex;gap:11px;min-height:0;overflow:hidden;padding:0 22px 0 107px}.stopActs button{flex:1 1 0;height:48px;min-height:48px;margin:0 0 19px;padding:0 6px;gap:9px;border-radius:24px;box-shadow:none;font-size:18px;font-weight:900;white-space:nowrap}.aSing{background:#ce1965;color:#fff}.aLearn{background:#fbdeea;color:#b8145a}
 .pickRow{scroll-margin:12px 0 110px;transition:background .2s ease}.pickRow .stopActs>div{padding:0 2px}.pickRow .stopActs button{margin:2px 0 14px}
 .pickRow.more{border-bottom:1px solid #ffffff2b;border-radius:20px}.pickRow.more .extra{border:0}.pickRow.more.on{background:#ffffff1c;margin:0 -12px;padding:0 12px}.on .shellNo.got path:first-child,.pickRow.on .shellNo path:first-child{fill:#ce1965;stroke:#fff}.pickRow.on .shellNo text{fill:#fff}
-.pickRow.inList{border-bottom:1px solid var(--edge)}.inList .savedSong{border:0}.inList.on{background:var(--soft);border-radius:20px;margin:0 -10px;padding:0 10px}
 @media (min-width:600px){.z-shore{padding-top:92px}.stop{--l:35px}.stop.rt{--l:72px}.stop::before{inset:5px 17px 5px 25px}.stopMain{height:100px;padding-right:30px;gap:15px}.stop.on .stopMain{padding-right:276px}.stop .stopText b{font-size:22px}.stop .stopText>span{font-size:15px}
 .stop .stopActs{display:block;position:absolute;right:25px;top:28px;transform:translateX(12px);transition:opacity .2s ease,transform .2s ease,visibility .2s}.stop.on .stopActs{transform:none}.stop .stopActs>div{gap:8px;padding:0;overflow:visible}.stop .stopActs button{flex:0 0 auto;min-width:108px;height:44px;min-height:44px;margin:0;padding:0 16px}}
 .shellNo path:first-child{fill:#fff;stroke:#ce1965}.shellNo text{font-size:18px;font-weight:900;fill:#ce1965}.shellNo.got path:first-child{fill:#ce1965;stroke:#fff}.shellNo.got text{fill:#fff}
@@ -198,7 +197,7 @@ main[data-v=home]~nav{background:var(--card);border-color:transparent;backdrop-f
 body.dark nav:not([hidden]),main[data-v=home]~nav{border:1px solid transparent}body.dark nav:not([hidden]){background:#1f0d23;border-color:#4b2c55;border-bottom:0}
 .dark nav button{border-radius:18px}.dark nav .active{background:#4a1537;color:#ff5ca6!important}
 .dark :is(.no,.s-full small,.s-bad small){color:#ff9c86}.dark :is(.s-hand,.s-nolyrics,.s-later) small{color:#ffc766}.dark .deleteOption{color:#ff9aa8!important}
-.dark .pickRow.inList.on{background:#331a3a}.dark dialog::backdrop{background:#0b030dbf}
+.dark dialog::backdrop{background:#0b030dbf}
 /* the moon takes the sun's place behind the crab */
 .dark .hSun{background:radial-gradient(circle at 31% 36%,#a86c3c 0 9%,transparent 9.8%),radial-gradient(circle at 66% 22%,#b17543 0 5.500%,transparent 6.300%),radial-gradient(circle at 62% 56%,#a86c3c 0 13%,transparent 13.800%),radial-gradient(circle at 27% 68%,#b17543 0 6%,transparent 6.800%),linear-gradient(140deg,#d39a5e,#b57b45);box-shadow:0 0 0 20px #d99a5c26,0 0 60px 16px #d99a5c26}
 .dark .hNext h2{text-shadow:0 0 3px #1b0b1e,0 2px 10px #1b0b1ecc}.dark .hNext .py2{color:#f3dcff;text-shadow:0 0 2px #1b0b1e,0 0 5px #1b0b1e,0 1px 8px #1b0b1e}
