@@ -4,7 +4,7 @@ Shells · Learn Mandarin through karaoke, synced lyrics and spaced repetition.
 Listen → sing → understand the lyrics → remember the words → use them in real conversations.
 
 ## Tabs
-- **Home**: streak, shells, the next song, a daily quest and the song path (Shore, Shallows, Deep water, More music)
+- **Home**: streak, shells, the next song, a daily quest and the song path (Shore, Shallows, Deep water, and the numbered More music list)
 - **Learn**: the last song you opened, with synced lyrics, counted line repeats, replay, speed, saved lines and line study. **Options** sets pinyin, English, highlighting, repeats, pauses, singer fading, shadowing and more, and is remembered
 - **Music**: your library, playlists and shared recordings
 - **Practice**: today's cards, your words, and extra practice with mistakes, recall, tricky words and speaking

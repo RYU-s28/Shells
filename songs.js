@@ -11,17 +11,30 @@ const PATH=[
  ['gaobaiqiqiu','告白氣球','Gàobái qìqiú','周杰倫','Jay Chou','deep','Love Confession'],
  ['niyaodeai','你要的愛','Nǐ yào de ài','戴佩妮','Penny Tai','deep','The Love You Want'],
  ['qingfeideyi','情非得已','Qíng fēi dé yǐ','庾澄慶','Harlem Yu','deep','Qing Fei De Yi'],
- ['daoxiang','稻香','Dào xiāng','周杰倫','Jay Chou','more','Hard'],
- ['qifengle','起風了','Qǐfēng le','買辣椒也用券','','more','Hard'],
- ['ningxia','寧夏','Níngxià','梁靜茹','Fish Leong','more','Easy'],
- ['pengyou','朋友','Péngyou','周華健','Wakin Chau','more','Easy','Emil Chau'],
- ['xiaoxingyun','小幸運','Xiǎo xìngyùn','田馥甄','Hebe Tien','more','Medium'],
- ['haojiubujian','好久不見','Hǎojiǔ bújiàn','陳奕迅','Eason Chan','more','Medium'],
- ['jiangnan','江南','Jiāngnán','林俊傑','JJ Lin','more','Hard'],
- ['qingtian','晴天','Qíngtiān','周杰倫','Jay Chou','more','Hard']
-].map(([key,title,py,artist,en,zone,x,also],i)=>({key,title,py,artist,en:en||artist,zone,n:i+1,level:zone==='more'?x:{shore:'Easy',shallows:'Medium',deep:'Hard'}[zone],alt:zone==='more'?'':x,names:[artist,en,also].filter(Boolean)}));
+ ['ruguokeyi','如果可以','Rúguǒ kěyǐ','韋禮安','WeiBird','more','Medium','William Wei'],
+ ['balidezhou','巴黎德州','Bālí Dézhōu','椅子樂團','The Chairs','more','Medium'],
+ ['nihaobuhao','你，好不好？','Nǐ, hǎo bu hǎo?','周興哲','Eric Chou','more','Medium'],
+ ['turanhaoxiangni','突然好想你','Tūrán hǎo xiǎng nǐ','五月天','Mayday','more','Medium'],
+ ['putongpengyou','普通朋友','Pǔtōng péngyou','陶喆','David Tao','more','Hard'],
+ ['yongqi','勇氣','Yǒngqì','梁靜茹','Fish Leong','more','Easy'],
+ ['jiandanai','簡單愛','Jiǎndān ài','周杰倫','Jay Chou','more','Easy'],
+ ['aihenjiandan','愛很簡單','Ài hěn jiǎndān','陶喆','David Tao','more','Easy'],
+ ['kexi','可惜沒如果','Kěxī méi rúguǒ','林俊傑','JJ Lin','more','Medium'],
+ ['naxienian','那些年','Nàxiē nián','胡夏','Hu Xia','more','Medium'],
+ ['youdiantian','有點甜','Yǒudiǎn tián','汪蘇瀧、BY2','Silence Wang, BY2','more','Medium'],
+ ['xiaojiuwo','小酒窩','Xiǎo jiǔwō','林俊傑、蔡卓妍','JJ Lin, Charlene Choi','more','Medium'],
+ ['aiaiai','愛愛愛','Ài ài ài','方大同','Khalil Fong','more','Medium'],
+ ['qilixiang','七里香','Qīlǐxiāng','周杰倫','Jay Chou','more','Hard'],
+ ['xiangjianni','想見你想見你想見你','Xiǎng jiàn nǐ xiǎng jiàn nǐ xiǎng jiàn nǐ','八三夭','831','more','Hard'],
+ ['duimian','對面的女孩看過來','Duìmiàn de nǚhái kàn guòlái','任賢齊','Richie Jen','more','Easy'],
+ ['hongdou','紅豆','Hóngdòu','王菲','Faye Wong','more','Medium'],
+ ['xiaobaima','陽光彩虹小白馬','Yángguāng cǎihóng xiǎo báimǎ','大張偉','Wowkie Zhang','more','Hard'],
+ ['reai105','熱愛105°C的你','Rè’ài 105°C de nǐ','阿肆','A Si','more','Medium'],
+ ['yijianmei','一剪梅','Yì jiǎn méi','費玉清','Fei Yu-Ching','more','Medium'],
+ ['bafanglaicai','八方來財','Bāfāng lái cái','攬佬','SKAI ISYOURGOD','more','Hard']
+].map(([key,title,py,artist,en,zone,x,also],i)=>({key,title,py,artist,en:en||artist,zone,n:i+1,level:zone==='more'?x:{shore:'Easy',shallows:'Medium',deep:'Hard'}[zone],alt:zone==='more'?'':x,names:[artist,en,also].filter(Boolean).flatMap(x=>x.split(/[、,]\s*/))}));
 const AUDIO_TYPES='audio/*,.mp3,.m4a,.wav';
-// Only the ten selected Drive recordings are linked here. Never list the sync folder by default.
+// Only the selected Drive recordings are linked here. Never list the sync folder by default.
 // dur is the recording's real length in seconds; lrc is the LRCLIB entry timed for that same recording.
 const homeRecordings=[
  {
@@ -83,6 +96,132 @@ const homeRecordings=[
   "name": "10 情非得已.mp3",
   "dur": 274.0,
   "lrc": 3735869
+ },
+ {
+  "id": "1TanVm_UlDZRol-Qd44r8Xn4DqiauWeW1",
+  "name": "11 如果可以.mp3",
+  "dur": 274.81,
+  "lrc": 13545749
+ },
+ {
+  "id": "1CHEsN9xlpGdqgWsSXdjc6PVLxDqYpv6n",
+  "name": "12 巴黎德州.mp3",
+  "dur": 273.39,
+  "lrc": 13749531
+ },
+ {
+  "id": "1jOGHt9tmjfplIMrlQlOyZwhkQVdwVXIP",
+  "name": "13 你，好不好？.mp3",
+  "dur": 288.67,
+  "lrc": 35455731
+ },
+ {
+  "id": "1qauazckfWQpaua9_Hy99FpBrtizCsGjN",
+  "name": "14 突然好想你.mp3",
+  "dur": 260.36,
+  "lrc": 30622682
+ },
+ {
+  "id": "1sZAcF054-UpDmQ34Ap1Hy9fEwsfd8lrN",
+  "name": "15 普通朋友.mp3",
+  "dur": 252.45,
+  "lrc": 41207000
+ },
+ {
+  "id": "1lQhkIkIItnA0h8tlBgZ6iEpNvqVqdy9G",
+  "name": "16 勇氣.mp3",
+  "dur": 358.19,
+  "lrc": 30042205
+ },
+ {
+  "id": "1r66iYydYZD2YIDry6JVCvkCI78I97xyh",
+  "name": "17 簡單愛.mp3",
+  "dur": 269.14,
+  "lrc": 16161154
+ },
+ {
+  "id": "1degPSnuOT7b1CyQJeSg32joSORQcWLTd",
+  "name": "18 愛很簡單.mp3",
+  "dur": 260.83,
+  "lrc": 7976438
+ },
+ {
+  "id": "1SFY4u44-mMbVrlDMGHqDngwFRDFO-KiR",
+  "name": "19 可惜沒如果.mp3",
+  "dur": 301.01,
+  "lrc": 33739803
+ },
+ {
+  "id": "1y68mXXaKNi2KIIu5IMUzl1dhw1yVLWFR",
+  "name": "20 那些年.mp3",
+  "dur": 368.8,
+  "lrc": 14439063
+ },
+ {
+  "id": "1DFr_e707RRFOcXi6bTgmPaJlWHmcgdjb",
+  "name": "21 有點甜.mp3",
+  "dur": 228.9,
+  "lrc": 34987061
+ },
+ {
+  "id": "1w7GLf_RQU5EJuYria8VoW8IXPNqWSkMj",
+  "name": "22 小酒窩.mp3",
+  "dur": 238.89,
+  "lrc": 30597254
+ },
+ {
+  "id": "1n-eGX3v2Oum0AjxXltZ5YBr9P8srk2iV",
+  "name": "23 愛愛愛.mp3",
+  "dur": 222.17,
+  "lrc": 33360347
+ },
+ {
+  "id": "1AcmJ6Xz4O3Kuda1xx1MkUenkKGSkKPc4",
+  "name": "24 七里香.mp3",
+  "dur": 303.88,
+  "lrc": 16363
+ },
+ {
+  "id": "1hUcMImzXpXe3Zo0d36ZlVxqp1dk-xe1P",
+  "name": "25 想見你想見你想見你.mp3",
+  "dur": 256.03,
+  "lrc": 37812934
+ },
+ {
+  "id": "1TVvJaSrjh0whs9NCHCPg3uKER1jJP5nN",
+  "name": "26 對面的女孩看過來.mp3",
+  "dur": 195.06,
+  "lrc": 16286878
+ },
+ {
+  "id": "1plzlDbS_-0DJ7s0tB-D3mmwPZiSd9FWq",
+  "name": "27 紅豆.mp3",
+  "dur": 259.58,
+  "lrc": 31460804
+ },
+ {
+  "id": "1V7pWUog659Y8SZDir31NIfSSBPhZ1RXv",
+  "name": "28 陽光彩虹小白馬.mp3",
+  "dur": 258.88,
+  "lrc": 33738456
+ },
+ {
+  "id": "1cE9E2cBtFMV5vPUOr1rZT9DD_A-MdZGy",
+  "name": "29 熱愛105°C的你.mp3",
+  "dur": 195,
+  "lrc": 37324163
+ },
+ {
+  "id": "1gOB4x_i3P9O_HFesnWkuAiWAjX07mM0T",
+  "name": "30 一剪梅.mp3",
+  "dur": 221.01,
+  "lrc": 36228377
+ },
+ {
+  "id": "1jl6oNPlrMCZEtV80fr-f-J5-zT1SbpyH",
+  "name": "31 八方來財.mp3",
+  "dur": 173.13,
+  "lrc": 22113386
  }
 ];
 /* which songs have their sound on this device */
@@ -98,7 +237,8 @@ const byArtist=(c,a)=>{const k=flat(a);return!!k&&c.names.some(n=>k.includes(fla
 function savedOf(c){const t=flat(c.title),l=S.songs.filter(s=>s.id==='p-'+c.key||flat(String(s.title).replace(/[(（\[].*$/,''))===t&&(!s.artist||byArtist(c,s.artist)));return l.sort((a,b)=>hasAudio(b)-hasAudio(a)||!!b.audio-!!a.audio||b.lines.length-a.lines.length)[0]||null}
 const placeOf=s=>PATH.find(c=>savedOf(c)===s)||null;
 function ensureSong(c){let s=savedOf(c);if(!s){s={id:'p-'+c.key,title:c.title,artist:c.artist===c.en?c.artist:`${c.artist} · ${c.en}`,link:'',lines:[]};S.songs.push(s)}return s}
-const keyOf=s=>placeOf(s)?.key||s.id;
+/* a song that left the list keeps the scores saved under its old place */
+const keyOf=s=>placeOf(s)?.key||(/^p-/.test(s.id)?s.id.slice(2):s.id);
 
 /* ---------- drawings ---------- */
 const SHAPE='M17 40 3 25Q-1 16 7 14Q8 7 15 8Q20 1 24 6Q29 1 33 8Q40 7 41 14Q49 16 45 25L31 40Q24 45 17 40Z';
@@ -151,7 +291,7 @@ ${hasAudio(s)?`<button class="bigSing" data-a="singNow" data-id="${s.id}">${ic('
 <section class="zone z-quest">${q?`<div class="quest"><b class="qWord" lang="zh-Hant">${q.ch}</b><div><strong>${q.done?'Quest done!':`Sing ${QUEST_LINES} lines with ${q.py}`}</strong><div class="qBar"><span><i style="width:${Math.min(100,100*questCount(q)/QUEST_LINES)}%"></i></span>${Math.min(QUEST_LINES,questCount(q))} of ${QUEST_LINES}</div></div><b class="qPay" aria-label="${QUEST_SHELLS} shells">+${QUEST_SHELLS}${coin(17)}</b></div>`:`<div class="quest"><b class="qWord" lang="zh-Hant">歌</b><div><strong>Your first quest is waiting</strong><p>Start a song to practice your first lines.</p></div></div>`}</section>
 ${zone('shore','Shore','Easy')}${zone('shallows','Shallows','Medium')}${zone('deep','Deep water','Hard')}
 <section class="zone z-more"><svg class="zReef" viewBox="0 0 390 84" preserveAspectRatio="none" aria-hidden="true"><path class="coral" d="M318 72C308 56 328 46 318 28M338 72C346 58 332 48 342 38"/><path class="floor" d="M0 66Q50 44 110 62T230 60T330 58T390 54V85H0Z"/></svg><h2>More music</h2>
-${PATH.filter(c=>c.zone==='more').map(c=>{const s=savedOf(c),b=bestOf(c.key);return pickRow(c.key,'more',x=>`<button class="extra" ${x}><svg class="shellNo ${b.stars?'got':''}" width="44" height="44" viewBox="-2 -1 52 48" aria-hidden="true"><path stroke-width="2.400" d="${SHAPE}"/><path class="ribs" d="M24 35V13M20 35 13 17M28 35 35 17"/></svg><span class="stopText"><b lang="zh-Hant">${esc(show(c.title))}</b><span>${c.py}, ${esc(c.en)}</span></span><span class="extraEnd">${tail(c,s)}<i>${c.level}</i></span></button>`,s,c)}).join('')}
+${PATH.filter(c=>c.zone==='more').map(c=>{const s=savedOf(c),b=bestOf(c.key);return pickRow(c.key,'more',x=>`<button class="extra" ${x}><svg class="shellNo ${b.stars?'got':''}" width="44" height="44" viewBox="-2 -1 52 48" aria-hidden="true"><path stroke-width="2.400" d="${SHAPE}"/><text x="24" y="31" text-anchor="middle">${c.n}</text></svg><span class="stopText"><b lang="zh-Hant">${esc(show(c.title))}</b><span>${c.py}, ${esc(c.en)}</span></span><span class="extraEnd">${tail(c,s)}<i>${c.level}</i></span></button>`,s,c)}).join('')}
 <button class="seeAll" data-a="go" data-v="music">See all songs</button></section>`}
 
 /* ---------- getting a song that isn't here yet ---------- */

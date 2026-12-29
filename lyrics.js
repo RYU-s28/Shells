@@ -11,7 +11,11 @@ const lengthOf=s=>(loaded===s.id&&A.duration)||s.dur||0;
 function trimCredits(lines,title){let n=0;while(n<lines.length-1&&n<25&&(/^[^:：]{1,24}\s*[:：]\s*\S/.test(lines[n].zh)||/ - /.test(lines[n].zh)&&lines[n].zh.includes(title.slice(0,2))))n++;return n<lines.length-1?lines.slice(n):lines}
 /* the Home recordings know their exact LRCLIB entry, so they need no search */
 const pinnedLyrics=s=>homeRecordings.find(r=>r.lrc&&r.id===s.remote)?.lrc;
-async function pinnedHit(s){const id=pinnedLyrics(s);if(!id)return null;try{const r=await fetch('https://lrclib.net/api/get/'+id);if(!r.ok)return null;const x=await r.json(),len=lengthOf(s);return x.syncedLyrics?{...x,gap:len?Math.abs(x.duration-len):0}:null}catch{return null}}
+async function pinnedHit(s){const id=pinnedLyrics(s);if(!id)return null;
+ /* a busy or unreachable LRCLIB is tried again; only an entry that is really gone falls back to a search, which could pick a cut-off copy */
+ for(let k=0;;k++){let r=null;try{r=await fetch('https://lrclib.net/api/get/'+id)}catch{}
+  if(r?.ok){const x=await r.json(),len=lengthOf(s);return x.syncedLyrics?{...x,gap:len?Math.abs(x.duration-len):0}:null}
+  if(r?.status===404)return null;if(k>2){tried.delete(s.id);throw Error('LRCLIB is busy. Try again in a moment.')}await pause(1500*(k+1))}}
 async function searchLyrics(s){const title=s.title.replace(/[(（\[].*$/,'').trim()||s.title,artist=hanName((s.artist||'').split(/[·|/,&]/)[0].trim()),found=new Map(),tries=[];
  for(const f of[x=>x,t2s])tries.push({track_name:f(title),...(artist?{artist_name:f(artist)}:{})});tries.push({q:(t2s(title)+' '+t2s(artist)).trim()});
  const seen=new Set();for(const[i,q]of tries.entries()){const k=JSON.stringify(q);if(seen.has(k)||i===2&&found.size)continue;if(seen.size)await pause(300);seen.add(k);
