@@ -22,46 +22,67 @@ const PATH=[
 ].map(([key,title,py,artist,en,zone,x,also],i)=>({key,title,py,artist,en:en||artist,zone,n:i+1,level:zone==='more'?x:{shore:'Easy',shallows:'Medium',deep:'Hard'}[zone],alt:zone==='more'?'':x,names:[artist,en,also].filter(Boolean)}));
 const AUDIO_TYPES='audio/*,.mp3,.m4a,.wav';
 // Only the ten selected Drive recordings are linked here. Never list the sync folder by default.
+// dur is the recording's real length in seconds; lrc is the LRCLIB entry timed for that same recording.
 const homeRecordings=[
  {
   "id": "1yJuKLuWra8DCxvDoSKIelg1gpHEM0BK_",
-  "name": "01 月亮代表我的心.mp3"
+  "name": "01 月亮代表我的心.mp3",
+  "dur": 205.73,
+  "lrc": 29360264
  },
  {
   "id": "1g2kO8ASVS0qDkCDdBRL4RCO8E5mGO95i",
-  "name": "02 甜蜜蜜.mp3"
+  "name": "02 甜蜜蜜.mp3",
+  "dur": 204.38,
+  "lrc": 32300036
  },
  {
   "id": "181sDWOJYTAicGADsW8HHQG63XV9vk7fq",
-  "name": "03 童話.mp3"
+  "name": "03 童話.mp3",
+  "dur": 246.04,
+  "lrc": 13255112
  },
  {
   "id": "1A5NyR1nPKjJOoZ9xU0CIC5yeI9X3kYDq",
-  "name": "04 後來.mp3"
+  "name": "04 後來.mp3",
+  "dur": 338.2,
+  "lrc": 33304707
  },
  {
   "id": "1bZd36JtfjuBLoxonc_o8jXB2UVNVyqC8",
-  "name": "05 特別的人.mp3"
+  "name": "05 特別的人.mp3",
+  "dur": 260.72,
+  "lrc": 13708999
  },
  {
   "id": "1fQsL5NHusA2zRj0CoJNbcm1fBVwINpqp",
-  "name": "06 流沙.mp3"
+  "name": "06 流沙.mp3",
+  "dur": 242.67,
+  "lrc": 14091776
  },
  {
   "id": "1pzFGHjA31PvGNw5ZB-F7j8RNipANbxmx",
-  "name": "07 水星記.mp3"
+  "name": "07 水星記.mp3",
+  "dur": 318.11,
+  "lrc": 31883519
  },
  {
   "id": "1cY4R6lMcgXPdKPElnvHxSmGv1s9-hBop",
-  "name": "08 告白氣球.mp3"
+  "name": "08 告白氣球.mp3",
+  "dur": 215.6,
+  "lrc": 26968670
  },
  {
   "id": "1L6-YmOqC9Bw23nZCqhXi7avRUDh1A2CQ",
-  "name": "09 你要的愛.mp3"
+  "name": "09 你要的愛.mp3",
+  "dur": 242.44,
+  "lrc": 11105239
  },
  {
   "id": "16hC0Y-7BLsrVRbejmMhet6NC3Q2D_mp8",
-  "name": "10 情非得已.mp3"
+  "name": "10 情非得已.mp3",
+  "dur": 274.0,
+  "lrc": 3735869
  }
 ];
 /* which songs have their sound on this device */
@@ -126,8 +147,6 @@ ${here?`<button class="primary wide sSing" data-a="singNow" data-id="${s.id}">${
  :`<div id="dlBox">${far?dlBox(s):noSong(s)}</div>${s?.lines.length?`<button class="wide" data-a="open" data-id="${s.id}">${ic('music')}Read the lyrics</button>`:''}`}</div>`,'wordSheet songSheet');if(far&&live()&&!dl.has(s.id))act.getSong({id:s.id})}
 /* what to do about a song that has no sound anywhere yet */
 const noSong=s=>!syncable?'<p>This song isn’t on this phone yet.</p><button class="primary wide" data-a="go" data-v="music">Go to Music</button>':linked()||live()?`<p>${s?.audio?'This song is only on your other device. Sync there first.':'This song isn’t in your Shells library folder yet. Put it there and it shows up here.'}</p><button class="primary wide" data-a="connectMine">Check my Drive again</button>`:'<button class="primary wide" data-a="connect">'+ic('cloud',22)+'Get songs</button>';
-/* singing with scores is the next step of the build */
-act.singNow=d=>{M.pause();openSheet(`<div class="center songCard"><div class="crabBox">${crab('mic')}</div><h2>The stage is almost ready</h2><p>Singing with a score comes next, once the iPhone mic check is done. Until then you can play the song in Learn.</p><button class="primary wide" data-a="open" data-id="${esc(d.id)}">Open Learn</button></div>`,'wordSheet songSheet')};
 
 /* ---------- bringing a song from Drive ---------- */
 const dl=new Map();
@@ -168,9 +187,11 @@ function attachFolderSongs(files,home=false){
    s=c?ensureSong(c):{id,title,artist:title==='愛愛愛'?'方大同 · Khalil Fong':'',link:'',lines:[]};
    if(!c)S.songs.push(s);
   }
+  if(s.remote===file.id&&file.dur&&!s.dur)s.dur=file.dur;
   if(hereAudio.has(s.id)||s.remote||(!home&&s.audio&&s.driveId!==file.id))continue;
   s.remote=file.id;
   s.audio=s.audio||file.name;
+  if(file.dur)s.dur=file.dur;
   changed=true;
  }
  return changed;
@@ -193,6 +214,4 @@ async function refreshSongFolder(){
 {
  const previousStart=afterStart;
  afterStart=()=>{previousStart();refreshSongFolder()};
- const previousSing=act.singNow;
- act.singNow=d=>song(d.id)?.remote&&!song(d.id).shared?act.open(d):previousSing(d);
 }

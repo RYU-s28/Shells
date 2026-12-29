@@ -5,7 +5,7 @@ const plainText=h=>new DOMParser().parseFromString(String(h||''),'text/html').do
 const MM='https://api.mymemory.translated.net/get',MM_MAX=460;let translating=null,mmFail=0;
 /* the free allowance is counted per connection, so after running out, try again in an hour */
 const mmRest=()=>{try{return Date.now()-(+localStorage.getItem('shells-mm')||0)<36e5}catch{return false}},utf8=new TextEncoder(),bytes=z=>utf8.encode(z).length;
-const untranslated=s=>s.remote?[]:s.lines.filter(l=>!l.en&&HAN.test(l.zh));
+const untranslated=s=>s.shared?[]:s.lines.filter(l=>!l.en&&HAN.test(l.zh));
 async function toEnglish(text){const r=await fetch(MM+'?'+new URLSearchParams({q:text,langpair:'zh-TW|en'}));if(r.status===429)throw Error('limit');if(!r.ok)throw Error('down');const j=await r.json(),out=plainText(String(j.responseData?.translatedText||'').replace(/\n/g,'⏎')).replace(/⏎/g,'\n');if(j.quotaFinished||+j.responseStatus===429||/^MYMEMORY WARNING/i.test(out))throw Error('limit');if(+j.responseStatus!==200)throw Error('down');return out}
 const tidyEnglish=t=>{t=t.trim().replace(/\s+/g,' ');return!t||HAN.test(t)?'':t.charAt(0).toUpperCase()+t.slice(1)};
 /* lines go together, a few at a time, so each is translated with its neighbours in view */

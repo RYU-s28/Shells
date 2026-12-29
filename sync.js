@@ -88,6 +88,7 @@ async function run(){say('Syncing…');const dir=await folder();let libs=await p
   else if(byId.has(s.driveId)&&byId.get(s.driveId).name!==driveName(s))await api(`${DRIVE}/files/${s.driveId}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:driveName(s)})});
   /* a song that isn't here yet is downloaded when it is tapped; one that was replaced elsewhere is refreshed now */
   if(have&&have!==s.audV&&s.driveV===s.audV&&byId.has(s.driveId)){say(`Downloading ${s.title}…`);await getAudio(s);n++}}catch(e){if(!tok||/full/.test(e.message))throw e;failed.push(s.title)}}
+ n+=await saveLyricFiles(dir);
  /* write the library last, merging again if another device wrote meanwhile */
  for(let i=0;i<4;i++){const now=await list(prop('shells','library'));if(now.map(f=>f.id+f.version).join()!==libs.map(f=>f.id+f.version).join()){libs=await pull();continue}break}
  track();await upload({name:'shells-library.json',appProperties:{shells:'library'},...(libs[0]?{}:{parents:[dir]})},new Blob([libraryJSON()],{type:'application/json'}),libs[0]?.id);
@@ -95,8 +96,15 @@ async function run(){say('Syncing…');const dir=await folder();let libs=await p
  for(const f of files){const id=f.appProperties?.song;if(id&&S.del[id]&&!song(id))await trash(f.id)}
  for(const id in S.del)if(!song(id)&&await get('audv:'+id)){await del('audio:'+id);await del('audv:'+id);hereAudio.delete(id)}
  await store();const at=new Date();ls('shells-synced',String(+at));say(failed.length?`Could not sync the audio for ${failed.join(', ')}. It will try again next time.`:'Synced at '+at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));return n}
+/* every song's lyrics as a plain .lrc file beside the song, so they can be used outside Shells too. The app itself
+   reads lyrics from the library file; these are written only when the text or the line times change. */
+const lrcText=s=>`[ti:${s.title}]\n[ar:${s.artist||''}]\n`+stampText(s)+'\n',textKey=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)};
+async function saveLyricFiles(dir){const files=await list(prop('shells','lyrics')),by=new Map(files.map(f=>[f.appProperties?.song,f]));let n=0;
+ for(const s of[...S.songs]){if(!s.audio||s.shared||s.lines.length<3)continue;const text=lrcText(s),key=textKey(text),f=by.get(s.id);if(f?.appProperties.key===key)continue;say(`Saving lyrics for ${s.title}…`);
+  try{await upload({name:driveName(s).replace(/\.\w+$/,'')+'.lrc',mimeType:'text/plain',appProperties:{shells:'lyrics',song:s.id,key},...(f?{}:{parents:[dir]})},new Blob([text],{type:'text/plain'}),f?.id);n++}catch(e){if(!tok||/full/.test(e.message))throw e}}
+ for(const f of files){const id=f.appProperties?.song;if(id&&S.del[id]&&!song(id))await trash(f.id)}return n}
 const trash=id=>api(`${DRIVE}/files/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{"trashed":true}'});
-const calm=()=>!['edit','tap','session','recall','talk'].includes(R.v)&&!$('#dlg').open&&M.paused&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+const calm=()=>!['edit','tap','sing','session','recall','talk'].includes(R.v)&&!$('#dlg').open&&M.paused&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
 async function sync(loud){if(!syncable||!live()||copying)return;if(R.v==='edit'||R.v==='tap'){again=true;return}if(busy){again=true;return busy}clearTimeout(timer);
  busy=(async()=>{try{await run();if(loud)toast('Your library is synced')}catch(e){say(e.message==='Failed to fetch'?'You are offline. Changes are kept here until you sync.':e.message);if(loud)toast(status)}})();await busy;busy=null;if(calm())render(true);if(again){again=false;later()}}
 const later=()=>{if(!syncable||!linked()||!live())return;clearTimeout(timer);timer=setTimeout(()=>sync(),4000)};

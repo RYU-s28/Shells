@@ -47,8 +47,11 @@ async function prepSong(s,tell=()=>{}){let how=null;try{if(wants(s)){tried.add(s
  const han=s.lines.filter(l=>HAN.test(l.zh)),fit=han.filter(l=>l.c||l.a).length,note=s.est||how==='guess'?'The line times are a guess':how==='near'?'The lyrics are for a different length':han.some(l=>l.t==null)?'Some lines have no time':fit<han.length*.5?'Most words are only estimated':'';return{state:note?'hand':'ok',note}}
 /* songs that arrived from Drive get their lyrics one after another, quietly */
 let prepping=false;
-async function prepAll(){if(prepping)return;prepping=true;try{await getDict();for(const s of[...S.songs]){if(!hasAudio(s)||s.remote||tried.has(s.id)||!wants(s)&&!(s.lines.length&&s.matched!==matchKey(s)))continue;if(!s.dur){const b=await get('audio:'+s.id);if(b){const n=await songLength(b);if(n>0)s.dur=n}}await prepSong(s);if(R.v==='home'&&!$('#dlg').open)render(true)}}catch{}prepping=false;translateAll()}
-{const begin=afterStart;afterStart=()=>{begin();setTimeout(prepAll,4000)}}
+async function prepAll(){if(prepping)return;prepping=true;try{await getDict();for(const s of[...S.songs]){if(!hasAudio(s)||s.shared||tried.has(s.id)||!wants(s)&&(s.remote||!(s.lines.length&&s.matched!==matchKey(s))))continue;
+  /* a linked recording is not on this device yet: get its lyrics now, and fit its words when it is opened */
+  if(s.remote&&!remoteAudio.has(s.id)){if(!s.dur||!navigator.onLine)continue;tried.add(s.id);while(lyricsFor)await pause(300);await lookUp(s,false);if(R.v==='home'&&!$('#dlg').open)render(true);continue}
+  if(!s.dur){const b=await get('audio:'+s.id);if(b){const n=await songLength(b);if(n>0)s.dur=n}}await prepSong(s);if(R.v==='home'&&!$('#dlg').open)render(true)}}catch{}prepping=false;translateAll()}
+{const begin=afterStart;afterStart=()=>{begin();setTimeout(prepAll,600)}}
 async function runImport(){const run=imp,list=run.items.filter(x=>x.pick!=='skip');run.stage='work';for(const x of list)x.state='wait';impDraw();let full=false;
  /* save every file first, so nothing is lost if the page is closed */
  for(const x of list){if(full){x.state='full';continue}x.state='save';impDraw();const len=await songLength(x.f);if(len<0){x.state='bad';continue}

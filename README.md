@@ -10,6 +10,18 @@ Listen → sing → understand the lyrics → remember the words → use them in
 - **Practice**: flashcards, recall and speaking practice
 - **Me**: progress, stats, Google Drive and settings
 
+## Sing
+**Sing** on a song opens a full-screen stage. **Learn** still opens the Karaoke tab.
+
+- **Modes**: Sing along, Karaoke, Practice (repeat lines, slower), Record and Duet
+- **Notes to sing** are read from the song's own recording, on your device, the first time you sing it. They are never made up. A few can be wrong where the music is busy, and if the melody isn't clear there is no score.
+- **Score**: pitch 50, timing 30, long notes 10, completion 10. It needs the microphone. On speaker, turn the original singer down, or the mic hears them too. Headphones work best.
+- **Original singer**: lowered by removing the middle of the stereo sound, so some of the voice can stay. For a clean backing, add separate backing and vocal files in **Volume and mix**. Shells can't split a song itself.
+- **Recordings** stay on your device, under **Me → My recordings**. They are never uploaded.
+- **Microphone delay**: use **Microphone → Measure it for me**, once for headphones and once for speaker.
+
+`singcore.js` finds pitch and melody and scores, `singaudio.js` handles the microphone, mix and recordings, and `sing.js` is the screen. Test the first with `node tests/singcore.test.js`. `tests/sing-demo.js` adds a made-up song and a pretend singer for trying the screen in a browser. The rounded Chinese font loads from Google Fonts when you open the stage.
+
 ## Songs
 Every song plays from your own audio file (MP3, M4A or WAV). **Import songs** takes many files at once, matches them to the song path by file name and tags, and lets you fix wrong matches. It then finds the lyrics, fits the words, and lists the songs that still need timing by hand.
 
@@ -44,7 +56,7 @@ To set it up for your own copy:
 6. In Shells, open **Me → Connect Google Drive** on each device.
 
 ## Lyrics
-**Find lyrics** looks up a match on [LRCLIB](https://lrclib.net/) and keeps it on your device.
+**Find lyrics** looks up a match on [LRCLIB](https://lrclib.net/) and keeps it on your device. Songs on Home already know their match, so their lyrics are added by themselves. With Google Drive connected, each song's lyrics are also saved as an `.lrc` file beside it in `Shells library`.
 
 When you open a song without line times, Shells looks it up on LRCLIB by title, artist and length, and adds the lyrics or times by itself. If you pasted your own lyrics, only the times are added. If nothing matches and the song has an audio file, line times are estimated from the file.
 

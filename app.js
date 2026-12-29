@@ -49,7 +49,9 @@ const partly=s=>s.lines.some(l=>l.t==null)&&s.lines.some(l=>l.t!=null);
 let timeNote=()=>'';
 let hearBox=()=>'',showEnglish=()=>{},wantEnglish=()=>{};
 /* how fast songs play in Karaoke */
-let slow=1;const slowText=()=>slow<1?`Slow ${slow}×`:'Slow',rateNow=()=>R.v==='fit'?R.rate||1:R.v==='karaoke'?slow:1;
+let slow=1;const slowText=()=>slow<1?`Slow ${slow}×`:'Slow',rateNow=()=>singRate()??(R.v==='fit'?R.rate||1:R.v==='karaoke'?slow:1);
+/* filled in by sing.js: the speed Sing wants, and whether a song keeps playing in the small bar */
+let singRate=()=>null,singKeeps=()=>false;
 let autoLyrics=()=>false,lyricsFor=null;
 let sharedBox=()=>'',adminBox=()=>'',wordMatch=()=>{},ownRows=()=>'';
 /* recordings played from someone else's Drive stay in memory only */
@@ -97,12 +99,12 @@ function streak(){let n=0,d=new Date();if(!S.log[dayOf(d)]?.rev)d=addDays(-1);wh
 const mastery=s=>{const w=songWords(s);return w.length?[w.filter(x=>S.known.includes(x)||stage(cardFor(x))>=3).length,w.length]:[0,0]};
 
 /* ---------- audio ---------- */
-const A=new Audio();A.preload='auto';let loaded=null,url=null,ctx=null,dryG,wetG,vocalsLow=false,loop=false,looped=null;
+const A=new Audio();A.preload='auto';let loaded=null,url=null,ctx=null,dryG,wetG,songOut,vocalsLow=false,loop=false,looped=null;
 async function loadAudio(id){if(loaded===id)return true;A.pause();if(url)URL.revokeObjectURL(url);url=null;loaded=null;const b=remoteAudio.get(id)||await get('audio:'+id);if(!b)return false;url=URL.createObjectURL(b);A.src=url;loaded=id;return true}
-function graph(){if(ctx)return;ctx=new (window.AudioContext||webkitAudioContext)();const src=ctx.createMediaElementSource(A);dryG=ctx.createGain();wetG=ctx.createGain();wetG.gain.value=0;src.connect(dryG).connect(ctx.destination);
+function graph(){if(ctx)return;ctx=new (window.AudioContext||webkitAudioContext)();const src=ctx.createMediaElementSource(A);dryG=ctx.createGain();wetG=ctx.createGain();songOut=ctx.createGain();songOut.connect(ctx.destination);wetG.gain.value=0;src.connect(dryG).connect(songOut);
  /* centre removal: left minus right cancels a centred voice; bass is added back */
  const sp=ctx.createChannelSplitter(2),l=ctx.createGain(),r=ctx.createGain(),sum=ctx.createGain(),lp=ctx.createBiquadFilter(),hp=ctx.createBiquadFilter();r.gain.value=-1;sum.channelCount=1;sum.channelCountMode='explicit';lp.type='lowpass';lp.frequency.value=170;hp.type='highpass';hp.frequency.value=170;lp.channelCount=1;lp.channelCountMode='explicit';
- src.connect(sp);sp.connect(l,0);sp.connect(r,1);l.connect(sum);r.connect(sum);sum.connect(hp).connect(wetG);src.connect(lp).connect(wetG);wetG.connect(ctx.destination)}
+ src.connect(sp);sp.connect(l,0);sp.connect(r,1);l.connect(sum);r.connect(sum);sum.connect(hp).connect(wetG);src.connect(lp).connect(wetG);wetG.connect(songOut)}
 function setVocals(low){vocalsLow=low;graph();ctx.resume();dryG.gain.setTargetAtTime(low?.08:1,ctx.currentTime,.05);wetG.gain.setTargetAtTime(low?1.1:0,ctx.currentTime,.05)}
 const play=()=>{ctx?.resume();return A.play().catch(()=>toast('This file could not be played. Try an MP3.'))};
 /* older saves can still hold a YouTube link; it is kept but never opened */
@@ -145,7 +147,7 @@ function parseLyrics(text,name=''){text=text.replace(/^\uFEFF/,'').replace(/\r/g
   const c=ts.length?wordTimes(raw,ts[0]):null;for(const m of ts)lines.push({zh,en:'',t:Math.max(0,+m[1]*60+parseFloat(m[2].replace(':','.'))-offs),e:null,...(c?{c:[...c]}:{})})}
   if(lines.some(l=>l.t!=null)){lines.sort((a,b)=>(a.t??0)-(b.t??0));
    for(let i=0;i<lines.length;i++){const l=lines[i],p=lines[i-1];if(!l.zh&&p&&p.e==null)p.e=l.t;else if(p&&l.t===p.t&&l.zh&&!HAN.test(l.zh)&&HAN.test(p.zh)){p.en=l.zh;l.zh=''}}}}
- const all=toTrad(lines.map(l=>l.zh).join('\n')).split('\n');lines.forEach((l,i)=>l.zh=all[i]);
+ const zh=lines.map(l=>l.zh).join('\n'),/* some Traditional lyrics still have the Simplified 于 */all=(toTrad(zh)===zh&&t2s(zh)!==zh?zh.replace(/于/g,'於'):toTrad(zh)).split('\n');lines.forEach((l,i)=>l.zh=all[i]);
  const base=name.replace(/\.[^.]+$/,''),i=base.indexOf(' - ');return{title:toTrad(meta.ti||(i>0?base.slice(i+3):base)),artist:meta.ar||(i>0?base.slice(0,i):''),lines:lines.filter(l=>l.zh)}}
 const stampText=s=>s.lines.map(l=>(l.t!=null?`[${pad(Math.floor(l.t/60))}:${(l.t%60).toFixed(2).padStart(5,'0')}]`:'')+l.zh).join('\n');
 
@@ -225,10 +227,10 @@ ${syncBox()}${adminBox()}<h2>Storage</h2><p>Saved in this browser · download a 
 };
 /* say a card's word once, as soon as its Chinese shows */
 function sayCard(){if(R.v!=='session'||R.heard||S.set.aloud!=='on'||!window.speechSynthesis)return;const c=S.cards.find(x=>x.id===R.q[0]);if(c&&(R.flip||S.set.first==='zh')){R.heard=true;speak(c.zh)}}
-function render(keep){const y=scrollY;cancelAnimationFrame(raf);setRate(rateNow());if(!['karaoke','tap','fit'].includes(R.v)||R.v==='karaoke'&&!(song(R.id)||song(S.last)))M.pause();document.body.className=S.set.look==='light'?'':S.set.look;keepLook();
+function render(keep){const y=scrollY;cancelAnimationFrame(raf);setRate(rateNow());if(!['karaoke','tap','fit','sing'].includes(R.v)&&!singKeeps()||R.v==='karaoke'&&!(song(R.id)||song(S.last)))M.pause();document.body.className=S.set.look==='light'?'':S.set.look;keepLook();
  /* every screen but these reads words, so it waits for the dictionary */
- const early=dictOn||['home','import'].includes(R.v);if(!early)waitDict();$('#main').dataset.v=R.v;$('#main').innerHTML=early?V[R.v]():'';
- const tab={list:'music',edit:'music',import:'music',tap:'karaoke',fit:'karaoke',admin:'music',words:'review',find:'review',session:'review',recall:'review',talk:'review'}[R.v]||R.v;
+ const early=dictOn||['home','import','sing'].includes(R.v);if(!early)waitDict();$('#main').dataset.v=R.v;$('#main').innerHTML=early?V[R.v]():'';
+ const tab={list:'music',edit:'music',import:'music',tap:'karaoke',fit:'karaoke',sing:'karaoke',admin:'music',words:'review',find:'review',session:'review',recall:'review',talk:'review'}[R.v]||R.v;
  $('#nav').innerHTML=[['home','Home','home'],['karaoke','Karaoke','mic'],['music','Music','music'],['review','Practice','layers'],['progress','Me','me']].map(([v,t,i])=>`<button data-a="go" data-v="${v}" ${v===tab?'class="active" aria-current="page"':''}>${ic(i,23)}${t}</button>`).join('');
  scrollTo(0,keep?y:0);if(!early)return;sayCard();if(R.v==='karaoke'&&R.id)startKaraoke()}
 const go=(v,x={})=>{R={v,...x};render()};
@@ -301,7 +303,7 @@ async auto(){toast('Listening to your song…');try{await autoTime(R.id);R.fix=t
 tap(){M.pause();go('tap',{id:R.id,i:-1})},tapNow(){const s=song(R.id);if(!R.on){R.on=true;M.t=0;R.old=s.lines.map(l=>[l.t,l.e]);M.play();return render(true)}R.i++;const t=+Math.max(0,M.t-.12).toFixed(2);s.lines[R.i].t=t;s.lines[R.i].e=null;if(R.i>=s.lines.length-1){s.est=false;save();toast('Every line is timed');M.t=0;return go('karaoke',{id:s.id})}render(true)},tapUndo(){const s=song(R.id);[s.lines[R.i].t,s.lines[R.i].e]=R.old[R.i];R.i--;M.t=Math.max(0,(s.lines[R.i]?.t??3)-3);render(true)},
 songMenu(d){const s=song(d.id);openSheet(`<h2>${esc(show(s.title))}</h2><button class="row" data-a="edit" data-id="${s.id}"><span>Edit details and lyrics</span></button><button class="row" data-a="cover" data-id="${s.id}"><span>Change cover</span></button>${ownRows(s)}${S.playlists.map(p=>`<button class="row" data-a="toList" data-pl="${p.id}" data-id="${s.id}"><span>${p.songs.includes(s.id)?'Remove from':'Add to'} ${esc(p.name)}</span></button>`).join('')}<button class="row deleteOption" data-a="askDel" data-id="${s.id}"><span>Delete song</span></button>`)},
 askDel(d){openSheet(`<h2>Delete ${esc(show(song(d.id).title))}?</h2><p>This removes its audio, lyrics and timing. Your saved words stay.</p><div class="grid"><button data-a="close">Keep it</button><button class="danger" data-a="delSong" data-id="${d.id}">Delete song</button></div>`)},
-async delSong(d){if(loaded===d.id){A.pause();loaded=null}hereAudio.delete(d.id);await del('audio:'+d.id);await del('audv:'+d.id);S.songs=S.songs.filter(s=>s.id!==d.id);S.playlists.forEach(p=>p.songs=p.songs.filter(x=>x!==d.id));if(S.last===d.id)S.last=null;save();close();toast('Song deleted')},
+async delSong(d){if(loaded===d.id){A.pause();loaded=null}hereAudio.delete(d.id);await del('audio:'+d.id);await del('audv:'+d.id);{const r=song(d.id)?.remote;for(const k of['mel:'+d.id,'stem:inst:'+d.id,'stem:voc:'+d.id,...(r?['linked:'+r]:[])])await del(k)}S.songs=S.songs.filter(s=>s.id!==d.id);S.playlists.forEach(p=>p.songs=p.songs.filter(x=>x!==d.id));if(S.last===d.id)S.last=null;save();close();toast('Song deleted')},
 newList:()=>openSheet('<h2>New playlist</h2><form data-f="playlist"><label>Name<input id="plName" required></label><button class="primary wide">Create playlist</button></form>'),toList(d){const p=S.playlists.find(x=>x.id===d.pl);p.songs=p.songs.includes(d.id)?p.songs.filter(x=>x!==d.id):[...p.songs,d.id];save();close();render(true)},delList(d){S.playlists=S.playlists.filter(p=>p.id!==d.id);save();go('music');toast('Playlist deleted')},
 cover:d=>coverDialog(song(d.id)),saveCover(d){const s=song(d.id);s.cover=crop.c.toDataURL('image/jpeg',.82);s.autoCover=false;save();close();render(true)},noCover(d){const s=song(d.id);delete s.cover;s.autoCover=false;save();close();render(true)},
 async backup(){const name=`shells-backup-${today()}.json`,data=JSON.stringify(S);const dl=window.claude?.use?await window.claude.use('downloads'):null;if(dl){try{await dl.save({filename:name,data});toast('Backup saved')}catch{toast('The backup was not saved.')}return}if(window.claude?.use)return toast('Downloads are not available here.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click()},
@@ -341,6 +343,6 @@ for(const n of['pointerup','pointercancel'])document.addEventListener(n,e=>{if(!
 
 /* ---------- start ---------- */
 async function start(d){idb=await openDB();try{const s=await get('state');if(s){const b=fresh();S={...b,...s,set:{...b.set,...s.set}}}}catch{}
- if(d?.v&&V[d.v]&&!['session','recall','talk','tap'].includes(d.v))R=d;await primeSync();await findAudio();render();afterStart();fillCovers();openApp()}
+ if(d?.v&&V[d.v]&&!['session','recall','talk','tap','sing'].includes(d.v))R=d;await primeSync();await findAudio();render();afterStart();fillCovers();openApp()}
 window.claude?.hot?.snapshot?.(()=>({v:R.v,id:R.id,q:typeof R.q==='string'?R.q:undefined,draft:R.draft}));
 addEventListener('DOMContentLoaded',()=>{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});});

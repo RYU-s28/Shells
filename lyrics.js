@@ -9,6 +9,9 @@ const hanName=a=>{const h=(a.match(/[\u3400-\u9fff]+/g)||[]).join('');return h.l
 const lengthOf=s=>(loaded===s.id&&A.duration)||s.dur||0;
 /* credits such as 作詞 / 編曲 and a "title - artist" line often come before the first sung line */
 function trimCredits(lines,title){let n=0;while(n<lines.length-1&&n<25&&(/^[^:：]{1,24}\s*[:：]\s*\S/.test(lines[n].zh)||/ - /.test(lines[n].zh)&&lines[n].zh.includes(title.slice(0,2))))n++;return n<lines.length-1?lines.slice(n):lines}
+/* the Home recordings know their exact LRCLIB entry, so they need no search */
+const pinnedLyrics=s=>homeRecordings.find(r=>r.lrc&&r.id===s.remote)?.lrc;
+async function pinnedHit(s){const id=pinnedLyrics(s);if(!id)return null;try{const r=await fetch('https://lrclib.net/api/get/'+id);if(!r.ok)return null;const x=await r.json(),len=lengthOf(s);return x.syncedLyrics?{...x,gap:len?Math.abs(x.duration-len):0}:null}catch{return null}}
 async function searchLyrics(s){const title=s.title.replace(/[(（\[].*$/,'').trim()||s.title,artist=hanName((s.artist||'').split(/[·|/,&]/)[0].trim()),found=new Map(),tries=[];
  for(const f of[x=>x,t2s])tries.push({track_name:f(title),...(artist?{artist_name:f(artist)}:{})});tries.push({q:(t2s(title)+' '+t2s(artist)).trim()});
  const seen=new Set();for(const[i,q]of tries.entries()){const k=JSON.stringify(q);if(seen.has(k)||i===2&&found.size)continue;if(seen.size)await pause(300);seen.add(k);
@@ -51,11 +54,11 @@ function mergeTimes(s,x,replace){const L=readHit(x,s),keys=L.map(l=>plainKey(l.z
  s.lines.forEach((l,i)=>{if(pair[i]||l.c&&!l.cc)return;const b=s.lines[i-1],k=s.lines.findIndex((o,q)=>q>i&&pair[q]),t0=b?b.e??b.t+2:0,t1=k<0?t0+3*(s.lines.length-i):s.lines[k].t,n=(k<0?s.lines.length:k)-i;l.t=+t0.toFixed(2);l.e=+Math.max(t0+.3,t0+(t1-t0)/n).toFixed(2);delete l.c;delete l.cc;delete l.a});
  s.est=false;s.lrc=true;delete s.matched;return'timed'}
 const tried=new Set(),anyTime=s=>s.lines.some(l=>l.t!=null);
-const wants=s=>!s.remote&&!s.own&&(!anyTime(s)||!s.phrased&&!s.lines.some(l=>l.c||l.a));
+const wants=s=>!s.shared&&!s.own&&(!anyTime(s)||!s.phrased&&!s.lines.some(l=>l.c||l.a));
 autoLyrics=s=>{if(lyricsFor===s.id)return true;if(tried.has(s.id)||!wants(s))return false;tried.add(s.id);lookUp(s,false);return true};
 async function lookUp(s,asked){const here=()=>R.v==='karaoke'&&R.id===s.id&&!$('#dlg').open,had=anyTime(s),quiet=had&&!asked;lyricsFor=s.id;if(!s.lines.length&&here())render(true);else if(!quiet&&here())toast('Looking for synced lyrics…');let how=null,failed=null;
  try{for(let i=0;i<32&&s.audio&&!lengthOf(s);i++)await pause(250);const name=t2s(s.title.replace(/[(（\[].*$/,'').trim()),n=s.times?.length,known=lengthOf(s)>0,
-   found=(await searchLyrics(s)).filter(x=>x.syncedLyrics&&t2s(x.trackName||'').includes(name)&&sameArtist(s,x)),x=n&&found.find(x=>x.gap<=20&&readHit(x,s).length===n)||found.find(x=>known&&x.gap<=15);
+   pin=await pinnedHit(s),found=pin?[pin]:(await searchLyrics(s)).filter(x=>x.syncedLyrics&&t2s(x.trackName||'').includes(name)&&sameArtist(s,x)),x=n&&found.find(x=>x.gap<=20&&readHit(x,s).length===n)||found.find(x=>known&&x.gap<=15);
   if(x&&S.songs.includes(s)){const few=!anyTime(s)&&s.lines.length<3&&readHit(x,s).length>s.lines.length;
    if(!s.lines.length||few)how=await applyHit(s,x)?'exact':'near';else{how=mergeTimes(s,x,asked);if(how==='timed'&&x.gap>2)how='near'}}
   if(had)s.phrased=true}catch(e){failed=e}

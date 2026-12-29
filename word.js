@@ -10,7 +10,7 @@ function zhuyin(y){const t=toneOf(y);let b=bare(y).toLowerCase();if(b==='r')retu
 
 /* ---------- the word's line in a song ---------- */
 const hasWord=(l,w)=>l.zh.includes(w)&&(seg(l.zh).some(x=>x.w===w)||!seg(l.zh).some(x=>x.w.includes(w)&&x.w!==w)),lineWith=(s,w,i)=>{if(!s)return-1;if(s.lines[i]?.zh.includes(w))return i;const k=s.lines.findIndex(l=>hasWord(l,w));return k>=0?k:s.lines.findIndex(l=>l.zh.includes(w))};
-function findLine(w,i){const c=cardFor(w),here=['karaoke','find'].includes(R.v)?song(R.id):null,from=c?.song?song(c.song):null;for(const[s,at]of[[here,i],[from,from?.lines.findIndex(l=>l.zh===c.ex)],...S.songs.filter(s=>s!==here&&s!==from).map(s=>[s,-1])]){const k=lineWith(s,w,at);if(k>=0)return{s,i:k}}return null}
+function findLine(w,i){const c=cardFor(w),here=['karaoke','find','sing'].includes(R.v)?song(R.id):null,from=c?.song?song(c.song):null;for(const[s,at]of[[here,i],[from,from?.lines.findIndex(l=>l.zh===c.ex)],...S.songs.filter(s=>s!==here&&s!==from).map(s=>[s,-1])]){const k=lineWith(s,w,at);if(k>=0)return{s,i:k}}return null}
 const markWord=(z,w)=>{let used=false;const out=seg(z).map(x=>{if(!used&&x.w===w){used=true;return`<mark>${esc(show(x.w))}</mark>`}return esc(show(x.w))}).join('');return used?out:esc(show(z)).replace(esc(show(w)),m=>`<mark>${m}</mark>`)};
 let clip=null;
 function stopLine(){if(!clip)return;clearInterval(clip.timer);M.pause();loop=clip.loop;looped=clip.looped;clip=null;const b=$('#linePlay');if(b){(b.querySelector('i')||b).innerHTML=ic('play',22);b.ariaLabel='Play this line from the song'}}
