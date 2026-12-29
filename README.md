@@ -74,6 +74,8 @@ Music shows recordings people made themselves and shared earlier, and plays them
 ## Loading screens and offline use
 The first loading screen is written directly in `index.html`, so it shows before anything else arrives. `load.js` holds the other scenes and fetches the dictionary after the app has opened. `sw.js` keeps a copy of the app for opening without internet; it always asks the network first, so updates show right away.
 
+When you change files, also change the `?v=` tags in `index.html`, so phones don't mix old and new files.
+
 ## Rebuild the dictionary
 `dict.js` is generated. To make it again:
 

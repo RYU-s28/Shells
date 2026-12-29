@@ -90,31 +90,31 @@ document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'||e.
 var again=function(){location.reload()};
 function stuck(bad){if(B.open)return;B.fail(bad?'The tide went out':'This is taking a while',navigator.onLine===false?'You seem to be offline. Your songs are safe.':'Some files didn’t arrive. Your songs are safe.',['Keep waiting',function(){B.ok('Getting ready…');B.word();B.cycle(B.caps);B.slow=setTimeout(stuck,15000)}],again)}
 B.slow=setTimeout(stuck,15000);
-var l=document.createElement('link');l.rel='stylesheet';l.href='style.css';B.css=new Promise(function(r){l.onload=r;l.onerror=r});document.head.appendChild(l)})();
+var l=document.createElement('link');l.rel='stylesheet';l.href="style.css?v=20261229a";B.css=new Promise(function(r){l.onload=r;l.onerror=r});document.head.appendChild(l)})();
 </script>
 <noscript><link rel="stylesheet" href="style.css"><p>Shells needs JavaScript.</p></noscript>
 <main id="main"></main>
 <nav id="nav" aria-label="Main"></nav>
 <dialog id="dlg"></dialog>
 <aside id="toast" role="status"></aside>
-<script defer src="vendor/opencc.js"></script>
-<script defer src="config.js"></script>
-<script defer src="covers.js"></script>
-<script defer src="app.js"></script>
-<script defer src="load.js"></script>
-<script defer src="sync.js"></script>
-<script defer src="shared.js"></script>
-<script defer src="lyrics.js"></script>
-<script defer src="own.js"></script>
-<script defer src="admin.js"></script>
-<script defer src="fit.js"></script>
-<script defer src="match.js"></script>
-<script defer src="hear.js"></script>
-<script defer src="tone.js"></script>
-<script defer src="word.js"></script>
-<script defer src="translate.js"></script>
-<script defer src="game.js"></script>
-<script defer src="songs.js"></script>
-<script defer src="import.js"></script>
+<script defer src="vendor/opencc.js?v=20261229a"></script>
+<script defer src="config.js?v=20261229a"></script>
+<script defer src="covers.js?v=20261229a"></script>
+<script defer src="app.js?v=20261229a"></script>
+<script defer src="load.js?v=20261229a"></script>
+<script defer src="sync.js?v=20261229a"></script>
+<script defer src="shared.js?v=20261229a"></script>
+<script defer src="lyrics.js?v=20261229a"></script>
+<script defer src="own.js?v=20261229a"></script>
+<script defer src="admin.js?v=20261229a"></script>
+<script defer src="fit.js?v=20261229a"></script>
+<script defer src="match.js?v=20261229a"></script>
+<script defer src="hear.js?v=20261229a"></script>
+<script defer src="tone.js?v=20261229a"></script>
+<script defer src="word.js?v=20261229a"></script>
+<script defer src="translate.js?v=20261229a"></script>
+<script defer src="game.js?v=20261229a"></script>
+<script defer src="songs.js?v=20261229a"></script>
+<script defer src="import.js?v=20261229a"></script>
 </body>
 </html>
