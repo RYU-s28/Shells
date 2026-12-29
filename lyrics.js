@@ -53,7 +53,7 @@ function mergeTimes(s,x,replace){const L=readHit(x,s),keys=L.map(l=>plainKey(l.z
 const tried=new Set(),anyTime=s=>s.lines.some(l=>l.t!=null);
 const wants=s=>!s.remote&&!s.own&&(!anyTime(s)||!s.phrased&&!s.lines.some(l=>l.c||l.a));
 autoLyrics=s=>{if(lyricsFor===s.id)return true;if(tried.has(s.id)||!wants(s))return false;tried.add(s.id);lookUp(s,false);return true};
-async function lookUp(s,asked){const here=()=>R.v==='karaoke'&&R.id===s.id&&!$('#dlg').open,had=anyTime(s),quiet=had&&!asked;lyricsFor=s.id;if(!s.lines.length&&here())render(true);else if(!quiet)toast('Looking for synced lyrics…');let how=null,failed=null;
+async function lookUp(s,asked){const here=()=>R.v==='karaoke'&&R.id===s.id&&!$('#dlg').open,had=anyTime(s),quiet=had&&!asked;lyricsFor=s.id;if(!s.lines.length&&here())render(true);else if(!quiet&&here())toast('Looking for synced lyrics…');let how=null,failed=null;
  try{for(let i=0;i<32&&s.audio&&!lengthOf(s);i++)await pause(250);const name=t2s(s.title.replace(/[(（\[].*$/,'').trim()),n=s.times?.length,known=lengthOf(s)>0,
    found=(await searchLyrics(s)).filter(x=>x.syncedLyrics&&t2s(x.trackName||'').includes(name)&&sameArtist(s,x)),x=n&&found.find(x=>x.gap<=20&&readHit(x,s).length===n)||found.find(x=>known&&x.gap<=15);
   if(x&&S.songs.includes(s)){const few=!anyTime(s)&&s.lines.length<3&&readHit(x,s).length>s.lines.length;

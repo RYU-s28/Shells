@@ -50,8 +50,8 @@ ${prop==='mic'?`<g class="cProp"><path stroke="#3d0f1c" stroke-width="13" stroke
 
 /* ---------- Home ---------- */
 /* what to sing next: the first song without 3 stars that can play, then songs of your own */
-function nextUp(){const can=PATH.filter(c=>hasAudio(savedOf(c))),c=can.find(c=>!bestOf(c.key).stars)||can.sort((a,b)=>bestOf(a.key).stars-bestOf(b.key).stars)[0];if(c)return{c,s:savedOf(c)};
- const own=S.songs.find(hasAudio);if(own)return{s:own};const far=PATH.find(c=>inDrive(savedOf(c)));return far?{c:far,s:savedOf(far)}:{c:PATH[2]}}
+function nextUp(){const can=PATH.filter(c=>hasAudio(savedOf(c))),lyr=c=>savedOf(c).lines.some(l=>l.t!=null)?0:1,c=can.sort((a,b)=>lyr(a)-lyr(b)||(bestOf(a.key).stars||0)-(bestOf(b.key).stars||0)||a.n-b.n)[0];if(c)return{c,s:savedOf(c)};
+ const own=S.songs.filter(hasAudio).sort((a,b)=>b.lines.length-a.lines.length)[0];if(own)return{s:own};const far=PATH.find(c=>inDrive(savedOf(c)));return far?{c:far,s:savedOf(far)}:{c:PATH[2]}}
 const pickSongs=(cls,text)=>`<label class="${cls} pick">${ic('plus',22)}${text}<input type="file" multiple accept="${AUDIO_TYPES}" data-c="songs"></label>`;
 const tail=(c,s)=>hasAudio(s)||bestOf(c.key).stars?starRow(bestOf(c.key).stars):inDrive(s)?`<span class="need">${ic('cloud',14)}In your Drive</span>`:`<span class="need">${ic('plus',13)}Add audio file</span>`;
 function homeView(){const up=nextUp(),s=up.s,c=up.c,title=c?.title||s.title,sub=c?`${c.py}, ${c.en}`:s.artist||'Your own song',n=[...title].length,q=quest();

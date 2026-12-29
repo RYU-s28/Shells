@@ -3,7 +3,7 @@
    Amounts are stored per device and only grow, so two devices can be merged without losing or doubling anything. */
 const QUEST_LINES=5,QUEST_SHELLS=20;
 /* common song words with their pinyin; the quest picks one that is really in a playable song */
-const QUEST_WORDS=[['愛','ài'],['你','nǐ'],['我','wǒ'],['心','xīn'],['天','tiān'],['想','xiǎng'],['風','fēng'],['夢','mèng'],['人','rén'],['來','lái'],['海','hǎi'],['月','yuè'],['有','yǒu'],['說','shuō'],['一','yī'],['不','bù'],['的','de']];
+const QUEST_WORDS=[['愛','ài'],['你','nǐ'],['我','wǒ'],['心','xīn'],['天','tiān'],['想','xiǎng'],['風','fēng'],['夢','mèng'],['人','rén'],['來','lái'],['海','hǎi'],['月','yuè'],['說','shuō']],QUEST_SPARE=[['有','yǒu'],['一','yī'],['不','bù'],['的','de']];
 const game=()=>{const g=S.game??={};g.best??={};g.dev??={};g.quest??={};return g};
 const mineG=()=>{const d=game().dev[DEV]??={};d.shells??=0;d.spent??=0;d.xp??=0;return d};
 const shellCount=()=>{const g=game();let n=0;for(const d of Object.values(g.dev))n+=(d.shells||0)-(d.spent||0);for(const q of Object.values(g.quest))if(q.done)n+=QUEST_SHELLS;return Math.max(0,n)};
@@ -12,7 +12,7 @@ const bestOf=key=>game().best[key]||{stars:0,score:0};
 const questCount=q=>Object.values(q.by||{}).reduce((a,b)=>a+b,0);
 const linesWith=ch=>S.songs.reduce((n,s)=>n+(hasAudio(s)?s.lines.filter(l=>l.t!=null&&l.zh.includes(ch)).length:0),0);
 function quest(){const g=game(),day=today(),q=g.quest[day];if(q&&(q.done||linesWith(q.ch)))return q;
- const can=QUEST_WORDS.filter(([ch])=>linesWith(ch)>=2);if(!can.length)return null;const pick=can[[...day].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%Math.min(can.length,9)];
+ const some=l=>l.filter(([ch])=>linesWith(ch)>=2),good=some(QUEST_WORDS),can=good.length?good:some(QUEST_SPARE);if(!can.length)return null;const pick=can[[...day].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%Math.min(can.length,9)];
  for(const d of Object.keys(g.quest))if(!g.quest[d].done&&d!==day)delete g.quest[d];return g.quest[day]={ch:pick[0],py:pick[1],by:q?.by||{}}}
 /* a line counts once it has played from near its start to near its end */
 let hl=null;
