@@ -21,9 +21,55 @@ const PATH=[
  ['qingtian','晴天','Qíngtiān','周杰倫','Jay Chou','more','Hard']
 ].map(([key,title,py,artist,en,zone,x,also],i)=>({key,title,py,artist,en:en||artist,zone,n:i+1,level:zone==='more'?x:{shore:'Easy',shallows:'Medium',deep:'Hard'}[zone],alt:zone==='more'?'':x,names:[artist,en,also].filter(Boolean)}));
 const AUDIO_TYPES='audio/*,.mp3,.m4a,.wav';
+// Only the ten selected Drive recordings are linked here. Never list the sync folder by default.
+const homeRecordings=[
+ {
+  "id": "1yJuKLuWra8DCxvDoSKIelg1gpHEM0BK_",
+  "name": "01 月亮代表我的心.mp3"
+ },
+ {
+  "id": "1g2kO8ASVS0qDkCDdBRL4RCO8E5mGO95i",
+  "name": "02 甜蜜蜜.mp3"
+ },
+ {
+  "id": "181sDWOJYTAicGADsW8HHQG63XV9vk7fq",
+  "name": "03 童話.mp3"
+ },
+ {
+  "id": "1A5NyR1nPKjJOoZ9xU0CIC5yeI9X3kYDq",
+  "name": "04 後來.mp3"
+ },
+ {
+  "id": "1bZd36JtfjuBLoxonc_o8jXB2UVNVyqC8",
+  "name": "05 特別的人.mp3"
+ },
+ {
+  "id": "1fQsL5NHusA2zRj0CoJNbcm1fBVwINpqp",
+  "name": "06 流沙.mp3"
+ },
+ {
+  "id": "1pzFGHjA31PvGNw5ZB-F7j8RNipANbxmx",
+  "name": "07 水星記.mp3"
+ },
+ {
+  "id": "1cY4R6lMcgXPdKPElnvHxSmGv1s9-hBop",
+  "name": "08 告白氣球.mp3"
+ },
+ {
+  "id": "1L6-YmOqC9Bw23nZCqhXi7avRUDh1A2CQ",
+  "name": "09 你要的愛.mp3"
+ },
+ {
+  "id": "16hC0Y-7BLsrVRbejmMhet6NC3Q2D_mp8",
+  "name": "10 情非得已.mp3"
+ }
+];
 /* which songs have their sound on this device */
 const hereAudio=new Set();
-async function findAudio(){hereAudio.clear();let ks=[];try{ks=idb?await kv('readonly',s=>s.getAllKeys()):Object.keys(mem)}catch{}for(const k of ks)if(String(k).startsWith('audio:'))hereAudio.add(String(k).slice(6))}
+async function findAudio(){hereAudio.clear();let ks=[];try{ks=idb?await kv('readonly',s=>s.getAllKeys()):Object.keys(mem)}catch{}for(const k of ks)if(String(k).startsWith('audio:'))hereAudio.add(String(k).slice(6));
+ // Resolve the Home cards before the first render, even on a new device.
+ attachFolderSongs(homeRecordings,true);
+}
 const hasAudio=s=>!!s&&!!s.audio&&(!!s.remote||hereAudio.has(s.id)),inDrive=s=>!!s&&!!s.audio&&!hasAudio(s)&&!!s.driveId;
 const flat=z=>t2s(String(z||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\u3400-\u9fff]/g,'');
 const byArtist=(c,a)=>{const k=flat(a);return!!k&&c.names.some(n=>k.includes(flat(n)))};
@@ -64,7 +110,7 @@ ${l.map(c=>{const s=savedOf(c),b=bestOf(c.key);return`<button class="stop ${c.n%
 <div class="hNext"><div class="up">Next up</div><h2 lang="zh-Hant" style="--n:${n}">${esc(show(title))}</h2><div class="py2">${esc(sub)}</div></div>
 ${hasAudio(s)?`<button class="bigSing" data-a="singNow" data-id="${s.id}">${ic('mic',24)}Sing</button>`:inDrive(s)?`<button class="bigSing" data-a="getSong" data-id="${s.id}">${ic('cloud',24)}Get song</button>`:`<button class="bigSing" data-a="connect">${ic('cloud',24)}Get songs</button>`}
 <div class="hCrab">${crab('mic')}</div></div>
-<section class="zone z-quest">${q?`<div class="quest"><b class="qWord" lang="zh-Hant">${q.ch}</b><div><strong>${q.done?'Quest done!':`Sing ${QUEST_LINES} lines with ${q.py}`}</strong><div class="qBar"><span><i style="width:${Math.min(100,100*questCount(q)/QUEST_LINES)}%"></i></span>${Math.min(QUEST_LINES,questCount(q))} of ${QUEST_LINES}</div></div><b class="qPay" aria-label="${QUEST_SHELLS} shells">+${QUEST_SHELLS}${coin(17)}</b></div>`:`<div class="quest"><b class="qWord" lang="zh-Hant">歌</b><div><strong>Your first quest is waiting</strong><p>Get your songs and it shows up here.</p></div></div>`}${syncHint()}</section>
+<section class="zone z-quest">${q?`<div class="quest"><b class="qWord" lang="zh-Hant">${q.ch}</b><div><strong>${q.done?'Quest done!':`Sing ${QUEST_LINES} lines with ${q.py}`}</strong><div class="qBar"><span><i style="width:${Math.min(100,100*questCount(q)/QUEST_LINES)}%"></i></span>${Math.min(QUEST_LINES,questCount(q))} of ${QUEST_LINES}</div></div><b class="qPay" aria-label="${QUEST_SHELLS} shells">+${QUEST_SHELLS}${coin(17)}</b></div>`:`<div class="quest"><b class="qWord" lang="zh-Hant">歌</b><div><strong>Your first quest is waiting</strong><p>Start a song to practice your first lines.</p></div></div>`}${syncHint()}</section>
 ${zone('shore','Shore','Easy',116)}${zone('shallows','Shallows','Medium',116)}${zone('deep','Deep water','Hard',146)}
 <section class="zone z-more"><svg class="zReef" viewBox="0 0 390 84" preserveAspectRatio="none" aria-hidden="true"><path class="coral" d="M318 72C308 56 328 46 318 28M338 72C346 58 332 48 342 38"/><path class="floor" d="M0 66Q50 44 110 62T230 60T330 58T390 54V85H0Z"/></svg><h2>More music</h2>
 ${PATH.filter(c=>c.zone==='more').map(c=>{const s=savedOf(c),b=bestOf(c.key);return`<button class="extra" data-a="pathSong" data-k="${c.key}"><svg class="shellNo ${b.stars?'got':''}" width="44" height="44" viewBox="-2 -1 52 48" aria-hidden="true"><path stroke-width="2.400" d="${SHAPE}"/><path class="ribs" d="M24 35V13M20 35 13 17M28 35 35 17"/></svg><span class="stopText"><b lang="zh-Hant">${esc(show(c.title))}</b><span>${c.py}, ${esc(c.en)}</span></span><span class="extraEnd">${tail(c,s)}<i>${c.level}</i></span></button>`}).join('')}
@@ -108,7 +154,7 @@ async function readSongFolder(folder){
  }while(pageToken);
  return files;
 }
-function attachFolderSongs(files){
+function attachFolderSongs(files,home=false){
  let changed=false;
  for(const file of files){
   const title=file.name.replace(/\.[^.]+$/,'').replace(/^\s*\d{1,3}[\s._-]+/,'').trim();
@@ -118,11 +164,11 @@ function attachFolderSongs(files){
   let s=S.songs.find(item=>item.remote===file.id||item.driveId===file.id)
     ||(c?savedOf(c):S.songs.find(item=>item.id===id));
   if(!s){
-   if(S.del?.[id])continue;
+   if(!home&&S.del?.[id])continue;
    s=c?ensureSong(c):{id,title,artist:title==='愛愛愛'?'方大同 · Khalil Fong':'',link:'',lines:[]};
    if(!c)S.songs.push(s);
   }
-  if(hereAudio.has(s.id)||s.remote||(s.audio&&s.driveId!==file.id))continue;
+  if(hereAudio.has(s.id)||s.remote||(!home&&s.audio&&s.driveId!==file.id))continue;
   s.remote=file.id;
   s.audio=s.audio||file.name;
   changed=true;
