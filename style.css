@@ -143,7 +143,7 @@ dialog.wordSheet{width:100%;max-width:560px;margin:auto auto 0;border:0;border-r
 .wordSheet[open]{animation:rise .24s ease-out}@keyframes rise{from{transform:translateY(40%)}}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--edge);margin:0 auto 6px;filter:brightness(.9)}
 .wordSheet .close{position:sticky;top:0;z-index:2;width:44px;height:44px;padding:0;border-radius:50%;background:var(--edge);color:var(--fg)}.wBack{float:left;width:44px;padding:0}
-.wBig{font:800 min(118px,calc(76vw/var(--n)))/1.12 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding-top:8px;margin-left:44px;margin-right:44px}
+.wBig{font:800 min(118px,calc((min(100vw,560px) - 136px)/var(--n)))/1.12 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding-top:8px;white-space:nowrap}
 .wPy{display:flex;justify-content:center;align-items:baseline;gap:22px;margin:8px 0 0;font-size:27px}.wPy b{color:var(--teal);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.wPy span{font-size:22px;color:var(--muted)}
 .wEn{color:var(--fg);font-size:27px;font-weight:800;line-height:1.2;margin:8px 0 2px;text-wrap:balance}
 .wMore{margin:0}.wMore summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--teal);font-weight:800;cursor:pointer;list-style:none}.wMore summary::-webkit-details-marker{display:none}.wMore[open] summary svg{transform:rotate(180deg)}.wMore p{margin:4px 0}.wMore b{color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -161,3 +161,5 @@ polyline{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.ai
 .wInk button{padding:9px 11px;font-size:15px}.round{white-space:nowrap}
 .wInk,.wTabs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.wTabs button{font-size:22px;min-width:48px}.wTabs [aria-pressed=true],.wInk [aria-pressed=true]{background:#ce1965;color:#fff}.wInline{display:inline;font-size:22px}
 dialog.wordSheet:focus{outline:none}
+.sLine{font:700 clamp(26px,7.6vw,36px)/1.35 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--fg);margin:0;padding:6px 50px 0;text-wrap:balance}.sEn{font-size:20px;font-weight:700;color:var(--fg);line-height:1.35;margin:8px 0 0;text-wrap:balance}.sEdit summary{color:var(--teal);font-weight:800;min-height:44px;display:flex;align-items:center}
+.wActs [aria-pressed]{background:none!important;color:var(--fg)!important}.wActs [aria-pressed=true] i{background:#ce1965;color:#fff}

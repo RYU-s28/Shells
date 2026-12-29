@@ -62,7 +62,7 @@ act.earGo=async()=>{const s=song(R.id);close();if(!navigator.mediaDevices?.getUs
  const rate=ac.sampleRate,mine=ear={s,ac,stream,rate,parts:[],at:null};
  /* put every block where it belongs in the song, so pauses, skips and stalls do no harm */
  node.port.onmessage=({data})=>{if(ear!==mine)return;if(M.paused||ytState!==1){mine.at=null;return}const now=M.t-data.length/rate;if(mine.at==null||Math.abs(mine.at-now)>.25)mine.at=Math.max(0,now);mine.parts.push([mine.at,data]);mine.at+=data.length/rate;hearTell(s,`Listening… ${clock(M.t)} of ${clock(M.dur)}`);if(M.dur&&M.t>M.dur-1.5)act.earStop()};
- loop=false;looped=null;M.t=0;M.play();render(true);hearTell(s,'Listening… If the video hasn’t started, tap play.')};
+ slow=1;loop=false;looped=null;M.t=0;M.play();render(true);hearTell(s,'Listening… If the video hasn’t started, tap play.')};
 const earOff=()=>{const e=ear;ear=null;if(e){e.stream.getTracks().forEach(t=>t.stop());e.ac.close().catch(()=>{})}return e};
 act.earStop=async()=>{const e=earOff();if(!e)return;const s=e.s;M.pause();if(R.v==='karaoke'&&R.id===s.id)render(true);const got=e.parts.reduce((a,p)=>a+p[1].length,0)/e.rate;if(got<8)return toast('Not enough was played to time the words.');
  try{const end=Math.max(...e.parts.map(([t,d])=>t+d.length/e.rate)),raw=new Float32Array(Math.ceil(end*e.rate)+1);for(const[t,d]of e.parts){const o=Math.round(t*e.rate);raw.set(d.subarray(0,Math.max(0,raw.length-o)),o)}
