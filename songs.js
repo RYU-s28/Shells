@@ -89,3 +89,64 @@ const dlBox=s=>{const x=dl.get(s.id);return x?`<p role="status">Downloading your
 async function downloadSong(s){if(dl.has(s.id))return dl.get(s.id).job;const x={p:null};dl.set(s.id,x);const draw=()=>{const b=$('#dlBox');if(b)b.innerHTML=dlBox(s)};draw();let at=0;
  return x.job=(async()=>{try{await getAudio(s,p=>{x.p=p;if(performance.now()-at>120){at=performance.now();const i=$('#dlBox .dlBar i');if(i&&p!=null){i.parentNode.classList.remove('free');i.style.transform=`translateX(${p*100-100}%)`}}});return true}catch(e){toast(e.name==='QuotaExceededError'?'There is not enough space for this song on your device.':e.message==='Failed to fetch'||e instanceof TypeError?'You seem to be offline. Try again when you have internet.':e.message||'The song did not download. Try again.');return false}finally{dl.delete(s.id);draw()}})()}
 act.getSong=async d=>{const s=song(d.id);try{if(!live())await signIn()}catch(e){return toast(e.message)}if(!$('#dlg').open&&R.v==='home')songSheet(s,placeOf(s));if(await downloadSong(s)){prepAll();if($('#dlg').open&&$('#dlBox'))songSheet(s,placeOf(s));else if(R.v==='karaoke'&&R.id===s.id){R.gone=false;render()}}};
+
+/* A #folder=… link selects a Drive library on this device. No OAuth or sync document needed.
+   Keep local imports and existing study data. Only request media through the player on tap. */
+async function readSongFolder(folder){
+ if(!API_KEY||!AUDIO_ID.test(folder))throw Error('Missing Drive configuration');
+ const files=[];
+ let pageToken;
+ do{
+  const query=new URLSearchParams({q:"'"+folder+"' in parents and trashed=false and mimeType contains 'audio/'",
+   fields:'nextPageToken,files(id,name)',orderBy:'name',pageSize:'100',key:API_KEY});
+  if(pageToken)query.set('pageToken',pageToken);
+  const response=await fetch(DRIVE+'/files?'+query,{credentials:'omit',signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error('Drive listing failed');
+  const page=await response.json();
+  files.push(...page.files.filter(f=>AUDIO_ID.test(f.id)&&/\.(mp3|m4a|wav)$/i.test(f.name)));
+  pageToken=page.nextPageToken;
+ }while(pageToken);
+ return files;
+}
+function attachFolderSongs(files){
+ let changed=false;
+ for(const file of files){
+  const title=file.name.replace(/\.[^.]+$/,'').replace(/^\s*\d{1,3}[\s._-]+/,'').trim();
+  if(!title)continue;
+  const c=PATH.find(item=>flat(item.title)===flat(title));
+  const id=c?'p-'+c.key:'folder-'+file.id;
+  let s=S.songs.find(item=>item.remote===file.id||item.driveId===file.id)
+    ||(c?savedOf(c):S.songs.find(item=>item.id===id));
+  if(!s){
+   if(S.del?.[id])continue;
+   s=c?ensureSong(c):{id,title,artist:title==='愛愛愛'?'方大同 · Khalil Fong':'',link:'',lines:[]};
+   if(!c)S.songs.push(s);
+  }
+  if(hereAudio.has(s.id)||s.remote||(s.audio&&s.driveId!==file.id))continue;
+  s.remote=file.id;
+  s.audio=s.audio||file.name;
+  changed=true;
+ }
+ return changed;
+}
+async function refreshSongFolder(){
+ const key='shells-song-folder';
+ const requested=new URLSearchParams(location.hash.slice(1)).get('folder');
+ const folder=requested||ls(key);
+ if(!folder||!AUDIO_ID.test(folder))return;
+ try{
+  const files=await readSongFolder(folder);
+  if(!files.length){toast('No accessible audio files found in the linked folder.');return}
+  ls(key,folder);
+  if(attachFolderSongs(files)){
+   await save();
+   if(['home','music'].includes(R.v)&&calm())render(true);
+  }
+ }catch{toast('Could not refresh the song folder. Check the connection and Drive link access.')}
+}
+{
+ const previousStart=afterStart;
+ afterStart=()=>{previousStart();refreshSongFolder()};
+ const previousSing=act.singNow;
+ act.singNow=d=>song(d.id)?.remote&&!song(d.id).shared?act.open(d):previousSing(d);
+}
