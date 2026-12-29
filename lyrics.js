@@ -29,7 +29,7 @@ function readFile(text){const val=v=>{v=v.trim();if(/^'.*'$/s.test(v)&&v.length>
   if(dash){if(!line||sp.length<=base){base=sp.length;o=line={words:[]};out.push(line)}else{o={};line.words.push(o)}}
   if(k==='words')continue;if(!o)return null;o[k]=/_ms$/.test(k)?+v:val(v)}}catch{return null}
  if(!out.length||out.some(l=>typeof l.text!=='string'||!Number.isFinite(l.start_ms)))return null;
- const zh=toTrad(out.map(l=>l.text.trim()).join('\n')).split('\n'),lines=out.map((l,i)=>{const t=l.start_ms/1000,at=new Map();let n=0;for(const w of l.words){const h=[...String(w.text??'')].filter(c=>HAN.test(c)).length;if(h&&w.start_ms>=l.start_ms)at.set(n,+(w.start_ms/1000-t).toFixed(2));n+=h}
+ const zh=tradLyrics(out.map(l=>l.text.trim()).join('\n')).split('\n'),lines=out.map((l,i)=>{const t=l.start_ms/1000,at=new Map();let n=0;for(const w of l.words){const h=[...String(w.text??'')].filter(c=>HAN.test(c)).length;if(h&&w.start_ms>=l.start_ms)at.set(n,+(w.start_ms/1000-t).toFixed(2));n+=h}
   const r={zh:zh[i],en:'',t,e:l.end_ms>l.start_ms?l.end_ms/1000:null},a=[...at].sort((p,q)=>p[0]-q[0]);if(a.length&&n===[...zh[i]].filter(c=>HAN.test(c)).length&&a.every((p,k)=>!k||p[1]>=a[k-1][1])){if(a.length===n&&n>1)r.c=a.map(p=>p[1]);else if(a.length>1||a[0][1]>0)r.a=a}return r}).filter(l=>l.zh);
  lines.forEach((l,i)=>{const p=lines[i-1];if(p&&l.t===p.t&&!HAN.test(l.zh)&&HAN.test(p.zh)){p.en=l.zh;l.zh=''}});return lines.filter(l=>l.zh)}
 const readHit=(x,s)=>trimCredits(x.syncedLyrics&&x.lyricsfile&&readFile(x.lyricsfile)||parseLyrics(x.syncedLyrics||x.plainLyrics).lines,s.title);

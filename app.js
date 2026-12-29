@@ -63,6 +63,8 @@ const song=id=>S.songs.find(s=>s.id===id), cardFor=zh=>S.cards.find(c=>c.zh===zh
 /* ---------- Chinese: conversion, dictionary, pinyin ---------- */
 const OC=window.OpenCC, s2t=OC.Converter({from:'cn',to:'tw'}), t2s=OC.Converter({from:'tw',to:'cn'});
 function toTrad(text){let simp=0,trad=0;for(const c of text)if(HAN.test(c)){if(s2t(c)!==c)simp++;if(t2s(c)!==c)trad++}return simp>trad?s2t(text):text}
+/* some Traditional lyrics still have the Simplified 于 */
+const tradLyrics=z=>toTrad(z)===z&&t2s(z)!==z?z.replace(/于/g,'於'):toTrad(z);
 const show=z=>S.set.chars==='s'?t2s(z):z;
 /* the dictionary is big, so load.js fetches it after the first screen is up and calls fillDict */
 const D=new Map();let dictOn=false;
@@ -147,7 +149,7 @@ function parseLyrics(text,name=''){text=text.replace(/^\uFEFF/,'').replace(/\r/g
   const c=ts.length?wordTimes(raw,ts[0]):null;for(const m of ts)lines.push({zh,en:'',t:Math.max(0,+m[1]*60+parseFloat(m[2].replace(':','.'))-offs),e:null,...(c?{c:[...c]}:{})})}
   if(lines.some(l=>l.t!=null)){lines.sort((a,b)=>(a.t??0)-(b.t??0));
    for(let i=0;i<lines.length;i++){const l=lines[i],p=lines[i-1];if(!l.zh&&p&&p.e==null)p.e=l.t;else if(p&&l.t===p.t&&l.zh&&!HAN.test(l.zh)&&HAN.test(p.zh)){p.en=l.zh;l.zh=''}}}}
- const zh=lines.map(l=>l.zh).join('\n'),/* some Traditional lyrics still have the Simplified 于 */all=(toTrad(zh)===zh&&t2s(zh)!==zh?zh.replace(/于/g,'於'):toTrad(zh)).split('\n');lines.forEach((l,i)=>l.zh=all[i]);
+ const all=tradLyrics(lines.map(l=>l.zh).join('\n')).split('\n');lines.forEach((l,i)=>l.zh=all[i]);
  const base=name.replace(/\.[^.]+$/,''),i=base.indexOf(' - ');return{title:toTrad(meta.ti||(i>0?base.slice(i+3):base)),artist:meta.ar||(i>0?base.slice(0,i):''),lines:lines.filter(l=>l.zh)}}
 const stampText=s=>s.lines.map(l=>(l.t!=null?`[${pad(Math.floor(l.t/60))}:${(l.t%60).toFixed(2).padStart(5,'0')}]`:'')+l.zh).join('\n');
 
