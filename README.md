@@ -5,15 +5,15 @@ Listen → sing → understand the lyrics → remember the words → use them in
 
 ## Tabs
 - **Home**: streak, shells, the next song, a daily quest and the song path (Shore, Shallows, Deep water, Sunset Bay, Moonlight Lagoon, Pearl Paradise and Midnight Ocean)
-- **Learn**: the last song you opened, with synced lyrics, counted line repeats, replay, speed, saved lines and line study. **Options** sets pinyin, English, highlighting, repeats, pauses, singer fading, shadowing and more, and is remembered
-- **Music**: **Songs** in their shell numbers, with instant search (Chinese, pinyin or artist) and sorting; **Favorites**, filled by the hearts; and **Playlists** with your own names, covers and order. Tapping a song plays it in the bar above the tabs; its three dots hold Sing, Learn, playlists and editing. `music.js` and `music.css` are this tab
-- **Practice**: today's cards, your words, and extra practice with mistakes, recall, tricky words and speaking
+- **Practice**: the last song you opened, with synced lyrics, counted line repeats, replay, speed, saved lines and line study. **Options** sets pinyin, English, highlighting, repeats, pauses, singer fading, shadowing and more, and is remembered
+- **Music**: **Songs** in their shell numbers, with instant search (Chinese, pinyin or artist) and sorting; **Favorites**, filled by the hearts; and **Playlists** with your own names, covers and order. Tapping a song plays it in the bar above the tabs; its three dots hold Sing, Practice, playlists and editing. `music.js` and `music.css` are this tab
+- **Learn**: today's cards in three views. **All** has every word and the extra review, **Songs** the words you saved from songs, and **Books** your textbooks with their lessons
 - **Me**: your name, day or night, this week, Karaoke scores, recordings, saved words, shells and daily goal. **Progress** has week, month and all-time numbers, vocabulary, song mastery and the 14-week calendar. The gear opens Settings, with Google Drive. `me.js` and `me.css` are these screens
 
 Shells turns dark at 6 PM and light again at 6 AM, by the clock on your device. **Day**, **Night** and **Auto** at the top of Me change that, and Settings chooses whether Auto follows the clock or the device.
 
 ## Sing
-**Sing** on a song opens a full-screen stage. **Learn** opens the song in the Learn tab.
+**Sing** on a song opens a full-screen stage. **Practice** opens the song in the Practice tab.
 
 - **Modes**: Karaoke is the scored one: stars at 40, 60 and 80, a Perfect Pearl bonus from 95, and more shells for more stars. Sing along and Duet are just for fun, though finishing a duet earns 5 shells. Each has its own remembered settings. **Record my voice** works in all three and starts off for every song. After a song, **Practice mistakes** repeats the hard lines slower
 - **Notes to sing** are read from the song's own recording, on your device, the first time you sing it. They are never made up. A few can be wrong where the music is busy, and if the melody isn't clear there is no score.
@@ -24,20 +24,35 @@ Shells turns dark at 6 PM and light again at 6 AM, by the clock on your device. 
 - **Skipping**: a Karaoke run is sung straight through, except that **Skip intro** and **Skip outro** show up when there are no words for a while before the first line or after the last. The song bar and tapping lyric lines only jump in the other modes.
 - **Microphone delay**: use **Microphone → Measure it for me**, once for headphones and once for speaker.
 
-- **The ending** is a moonlit beach. The first one takes 10 seconds, later ones 3.6, and a tap skips it. He sits down beside her and she rests her head on his shoulder, whatever the score. The score adds shooting stars from 40, sparkling water from 60, glowing shells from 80, a golden pearl from 95, and at 100 they hold hands. Sing along, Duet and Learn have their own results under the same scene. It is drawn and animated in `ending.js` and `ending.css`. Soft beach sounds play under it: light waves and far gulls by day, slow waves and crickets by night. `sea.js` makes them without any audio files, and Settings can turn them off.
+- **The ending** is a moonlit beach. The first one takes 10 seconds, later ones 3.6, and a tap skips it. He sits down beside her and she rests her head on his shoulder, whatever the score. The score adds shooting stars from 40, sparkling water from 60, glowing shells from 80, a golden pearl from 95, and at 100 they hold hands. Sing along, Duet and Practice have their own results under the same scene. It is drawn and animated in `ending.js` and `ending.css`. Soft beach sounds play under it: light waves and far gulls by day, slow waves and crickets by night. `sea.js` makes them without any audio files, and Settings can turn them off.
 
 - **History**: every finished song is kept with its date in `S.game.runs`, with score, pitch and timing for Karaoke. It is part of backups and Drive sync. Scores from before the list started only have their best.
 
-`singcore.js` finds pitch and melody and scores, `singaudio.js` handles the microphone, mix and recordings, `sing.js` is the screen, `singsetup.js` is the mode choice and settings, and `gulls.js` draws the beach and seagulls. `learn.js` is the Learn tab. Test the first with `node tests/singcore.test.js`. `tests/sing-demo.js` adds a made-up song and a pretend singer for trying the screen in a browser. The rounded Chinese font loads from Google Fonts when you open the stage.
+`singcore.js` finds pitch and melody and scores, `singaudio.js` handles the microphone, mix and recordings, `sing.js` is the screen, `singsetup.js` is the mode choice and settings, and `gulls.js` draws the beach and seagulls. `learn.js` is the Practice tab. Test the first with `node tests/singcore.test.js`. `tests/sing-demo.js` adds a made-up song and a pretend singer for trying the screen in a browser. The rounded Chinese font loads from Google Fonts when you open the stage.
 
 ## Flashcards
-**Start review** opens a full-screen session. Tap the card to turn it, then swipe left for Again, down for Hard, right for Good or up for Easy. The four buttons do the same and show when the word would come back. On a keyboard, use Space, the arrow keys or 1 to 4, and Z to undo.
+**Review now** opens a full-screen session. Tap the card to turn it, then swipe left for Again, down for Hard, right for Good or up for Easy. The four buttons do the same and show when the word would come back. On a keyboard, use Space, the arrow keys or 1 to 4, and Z to undo.
 
 - New words go through short steps (1, 6 or 10 minutes) before their first day. After that the wait grows with each good answer.
-- Finishing a review earns 1 shell a word, 5 more for a pearl (five Good or Easy answers in a row), and a scallop for the collection. Extra practice never changes when a card comes back and earns nothing.
-- Examples are lines from your own songs. New cards a day, hints, pinyin and swiping are in the settings button on the Practice tab.
+- Finishing a review earns 1 shell a word, 5 more for a pearl (five Good or Easy answers in a row), and a scallop for the collection. Extra review never changes when a card comes back and earns nothing.
+- Examples are lines from your own songs, books and saved sentences. New cards a day, hints, pinyin and swiping are in the settings button on the Learn tab.
 
 `srs.js` decides when cards come back, `cards.js` and `cards.css` are the screens. Test the timing with `node tests/srs.test.js`.
+
+## Books
+**Learn → Books → Import a book** takes a `.shellbook` file: a textbook's lessons, already sorted into dialogues, words, grammar, reading and speaking. A scanned PDF can't be read directly. The file stays in the browser, and goes to your own private Google Drive if it is connected, which also brings it to your other devices.
+
+**Never add a textbook or a `.shellbook` file to this repo.** It is public, and the books aren't ours to publish. `.gitignore` leaves out `private/`, PDFs and `.shellbook` files.
+
+- Starting a lesson adds that lesson's words to your new cards. They still arrive a few a day. **Pause** puts away the ones you haven't studied
+- The book and every lesson are a path of shells. Outline is not started, bright pink with a glow is where you are, pink with a tick is finished, gold with stars is mastered, and the open shell with a pearl is the lesson challenge. Tap a shell and it opens in place, one at a time: finished activities, **Start lesson**, new and due words, and a menu with pause and reset. A reset clears that lesson's activities on every device and keeps cards and shells
+- **Start lesson** and **Continue learning** go straight to the next unfinished activity, and **Continue** under each one leads on to the next, through the mock exam and into the next lesson. **Explore lesson** opens the lesson's shells to pick from. Leaving is always safe: half-done exercises, exams, roles and readings are kept on the device (`keepPart` in `lesson.js`), and the place in the lesson syncs
+- Each lesson is a path of dialogues, reading, speaking and a lesson review, and every part is open from the start. Dialogues have tappable words, pinyin and English on their own, speeds, and **Try a role**, alone or with a friend. **Words** opens as flashcards, seven new ones at a time
+- Lines are read by the device's own voice. Speaking uses the browser's speech recognition, and without it you confirm that you said the line
+- A word has one card and one schedule, wherever you meet it. Its sheet lists the lessons, songs, saved sentences and your own sentences it is in, and learning it in a song counts for the lesson
+- **Shells**, each given once: dialogue 15, vocabulary set 25, grammar 20, speaking 30, lesson test 50 (80% or more), perfect test 100, whole lesson mastered 100, whole book 500, and 10 for the first review of a day. `WINS` in `books.js` sets them
+
+`books.js` is the shelf, lessons, dialogues, reading and speaking, `lesson.js` the exercises, quiz, mock exam and writing, `bookart.js` the drawings and `books.css` the look.
 
 ## Songs
 Every song plays from your own audio file (MP3, M4A or WAV). **Import songs**, in Me → Settings, takes many files at once, matches them to the song path by file name and tags, and lets you fix wrong matches. It then finds the lyrics, fits the words, and lists the songs that still need timing by hand.
@@ -82,7 +97,7 @@ The Home recordings have checked times for every line and character in `timing.j
 Words in other languages are highlighted and scored like the Chinese ones: one step per English word, one per Korean or Japanese syllable. Their times come from `timing.js` where known, otherwise they are spread by syllables between the Chinese characters around them. Lyrics are kept in Traditional; stray Simplified characters are changed when Shells opens or lyrics are added.
 
 How the word highlight is timed in other songs, best first:
-1. **Tapped by you**: choose **Tap each word myself** under **••• → Lyric timing** in Learn. These times are never changed by automatic timing.
+1. **Tapped by you**: choose **Tap each word myself** under **••• → Lyric timing** in Practice. These times are never changed by automatic timing.
 2. **Timed by listening**: a small speech model on your device listens for the lyrics you already have, and characters that sound the same. What it can't make out is filled in from the rhythm. The song file is read directly.
 3. **LRCLIB phrases**: some songs there have phrase times, usually one or two per Chinese line. Characters are estimated between them.
 4. **Estimated** from the line's start and end.

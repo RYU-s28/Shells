@@ -11,7 +11,8 @@ const P={layers:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83
 right:'<path d="m9 18 6-6-6-6"/>',plus:'<path d="M5 12h14M12 5v14"/>',back:'<path d="m12 19-7-7 7-7M19 12H5"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
 fire:'<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
 phones:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
-home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+home:'<path d="M12.4 6.4C13 5 14.2 4.6 15.4 4.1C16.2 3.4 17 2.8 17.8 2.8C19.3 2.8 20 4 19.8 5.6C19.7 6.3 19.6 6.9 19.7 7.7C19.9 9 19.5 10.2 18.7 11.3C19.6 13.6 18.6 16 16.2 17.1C14.3 18.1 12.6 18.3 10.8 18.4C9.3 19.2 8.2 21.3 6 21.3C4.4 21.3 3.9 19.9 4.5 18.5C5 17.5 5.4 16.9 5.2 15.9C4.3 12.5 5.2 10 8.2 9.8C8.8 7.6 10.4 6.3 12.4 6.4Z"/><path d="M12.4 6.4C15 6.8 17.2 8.8 18.7 11.3M8.2 9.8C12.3 9.4 15.4 12.5 16.2 17.1M18 6.3L19.3 7.7"/>',
+notes:'<path d="M9 18V5.5L20 3v13"/><path d="M9 9.5 20 7"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
 music:'<path d="m19 6-5.2-3.9a.5.5 0 0 0-.8.4V18"/><circle cx="9" cy="18" r="4"/>',
 mic:'<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
 cloud:'<path d="M17.5 19a4.5 4.5 0 0 0 .5-9 6 6 0 0 0-11.6 1.500A3.800 3.800 0 0 0 7 19z"/>',me:'<path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM4 21a8 8 0 0 1 16 0"/>',star:'<path d="m12 2.500 2.900 6 6.600.9-4.800 4.600 1.200 6.500-5.900-3.200-5.900 3.200 1.200-6.500L2.500 9.400l6.600-.9z"/>',
@@ -57,6 +58,8 @@ let slow=1;const slowText=()=>slow<1?`Slow ${slow}×`:'Slow',rateNow=()=>singRat
 /* filled in by sing.js: the speed Sing wants, and whether a song keeps playing in the small bar */
 let singRate=()=>null,singKeeps=()=>false;
 let autoLyrics=()=>false,lyricsFor=null;
+/* filled in by books.js */
+let syncBooks=async()=>0;
 let sharedBox=()=>'',adminBox=()=>'',wordMatch=()=>{},ownRows=()=>'';
 /* recordings played from someone else's Drive stay in memory only */
 const remoteAudio=new Map();
@@ -226,8 +229,8 @@ function sayCard(){if(R.v!=='session'||R.heard||S.set.aloud!=='on'||!window.spee
 function render(keep){const y=scrollY;cancelAnimationFrame(raf);setRate(rateNow());if(!['karaoke','tap','fit','sing'].includes(R.v)&&!singKeeps()||R.v==='karaoke'&&!(song(R.id)||song(S.last)))M.pause();keepLook();
  /* every screen but these reads words, so it waits for the dictionary */
  const early=dictOn||['home','import','sing'].includes(R.v);if(!early)waitDict();$('#main').dataset.v=R.v;$('#main').innerHTML=early?V[R.v]():'';
- const tab={list:'music',edit:'music',import:'music',tap:'karaoke',fit:'karaoke',sing:'karaoke',admin:'music',words:R.back?'progress':'review',find:R.back?'progress':'review',stats:'progress',mastery:'progress',calendar:'progress',scores:'progress',score:'progress',finds:'progress',settings:'progress',session:'review',recall:'review',talk:'review'}[R.v]||R.v;
- $('#nav').innerHTML=[['home','Home','home'],['karaoke','Learn','book'],['music','Music','music'],['review','Practice','layers'],['progress','Me','me']].map(([v,t,i])=>`<button data-a="go" data-v="${v}" ${v===tab?'class="active" aria-current="page"':''}>${ic(i,23)}${t}</button>`).join('');
+ const tab={list:'music',edit:'music',import:'music',tap:'karaoke',fit:'karaoke',sing:'karaoke',admin:'music',words:R.back?'progress':'review',find:R.back?'progress':'review',stats:'progress',mastery:'progress',calendar:'progress',scores:'progress',score:'progress',finds:'progress',settings:'progress',session:'review',recall:'review',talk:'review',...Object.fromEntries(BOOK_VIEWS.map(v=>[v,'review']))}[R.v]||R.v;
+ $('#nav').innerHTML=[['music','Music','notes'],['karaoke','Practice','book'],['home','Home','home'],['review','Learn','layers'],['progress','Me','me']].map(([v,t,i])=>`<button data-a="go" data-v="${v}" ${v===tab?'class="active" aria-current="page"':''}>${ic(i,28)}${t}</button>`).join('');
  scrollTo(0,keep?y:0);if(!early)return;sayCard();if(R.v==='karaoke'&&R.id)startKaraoke()}
 const go=(v,x={})=>{R={v,...x};render()};
 
@@ -316,7 +319,7 @@ document.addEventListener('input',e=>{if(R.v==='edit'&&/^f-/.test(e.target.id))(
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$('#dlg').open)return;if(R.v==='karaoke'&&e.key===' '&&e.target.tagName!=='BUTTON'&&$('#playBtn')){e.preventDefault();act.play()}});
 
 /* ---------- start ---------- */
-async function start(d){idb=await openDB();try{const s=await get('state');if(s){const b=fresh();S={...b,...s,set:readSet(s.set)}}}catch{}
+async function start(d){idb=await openDB();await openBooks();try{const s=await get('state');if(s){const b=fresh();S={...b,...s,set:readSet(s.set)}}}catch{}
  if(d?.v&&V[d.v]&&!['session','recall','talk','tap','sing'].includes(d.v))R=d;await primeSync();await findAudio();render();afterStart();fillCovers();openApp()}
 window.claude?.hot?.snapshot?.(()=>({v:R.v,id:R.id,q:typeof R.q==='string'?R.q:undefined,draft:R.draft}));
 addEventListener('DOMContentLoaded',()=>{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});});

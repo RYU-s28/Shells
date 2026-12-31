@@ -1,7 +1,7 @@
 'use strict';
-/* Learn: the song with its words. Repeats, pauses, singer fading and shadowing are all decided in tick().
+/* The Practice tab: the song with its words. Repeats, pauses, singer fading and shadowing are all decided in tick().
    Preferences live in S.set.learn, so they are kept between visits and on every synced device.
-   The view is still called 'karaoke' inside the code, because saved links and other files use that name. */
+   The view is still called 'karaoke' (and this file 'learn') inside the code, because saved links and other files use that name. */
 const LO=()=>({...LEARN_DEF,...S.set.learn});
 const SPEEDS=[1,.85,.75,.5];
 Object.assign(P,{again:'<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',replay:'<path d="M3.500 4v5.500H9"/><path d="M4 9.500A9 9 0 1 1 3.200 14"/>',
@@ -15,9 +15,9 @@ const lnRuby=(z,fade)=>pieces(z).map(x=>{if(!x.unit)return`<span>${esc(x.w)}</sp
 const savedLine=(s,l)=>!!s.saved?.includes(l.zh);
 const lnLine=(s,l,i,fade)=>`<div class="lyric ${savedLine(s,l)?'saved':''}" data-a="line" data-i="${i}" style="--n:${Math.max(6,Math.ceil(lineWide(l.zh)))}"><button class="plain num" data-a="line" data-i="${i}" aria-label="Go to line ${i+1}">${l.t!=null?clock(l.t):i+1}</button><div class="lx">${lnRuby(l.zh,fade)}</div></div>`;
 const lnClass=()=>{const o=LO();return`py-${o.pinyin} ${o.english?'':'noEn'} ${o.marks?'':'noHl'}`};
-V.karaoke=()=>{const s=song(R.id)||(S.last&&song(S.last));if(!s)return`<h1>Learn</h1><div class="box"><h2>Choose a song to learn</h2>${S.songs.map(x=>songRow(x,'learn')).join('')}<button class="primary wide" data-a="go" data-v="import">Import songs</button></div>`;
+V.karaoke=()=>{const s=song(R.id)||(S.last&&song(S.last));if(!s)return`<h1>Practice</h1><div class="box"><h2>Choose a song to practice</h2>${S.songs.map(x=>songRow(x,'learn')).join('')}<button class="primary wide" data-a="go" data-v="import">Import songs</button></div>`;
  R.id=s.id;const can=s.audio&&!R.gone,timed=s.lines.some(l=>l.t!=null),o=LO(),n=s.lines.length;
- return`<div class="learn ${n?'full':''} ${lnClass()}"><div class="lnHead"><h1>Learn</h1>${can?`<button class="plain" data-a="singNow" data-id="${s.id}">${ic('mic',26)}Sing it</button>`:''}</div>
+ return`<div class="learn ${n?'full':''} ${lnClass()}"><div class="lnHead"><h1>Practice</h1>${can?`<button class="plain" data-a="singNow" data-id="${s.id}">${ic('mic',26)}Sing it</button>`:''}</div>
 <div class="lnSong">${cover(s)}<span class="songInfo"><b lang="zh-Hant">${esc(show(s.title))}</b><small>${esc(show(hanName((s.artist||'').split(/[·|/]/)[0].trim())))}</small></span><button class="plain" data-a="lnMenu" aria-label="More for this song">${ic('more',26)}</button></div>
 ${can?`<div class="lnSeek"><input id="seek" type="range" min="0" max="${s.dur||100}" step="0.1" value="0" aria-label="Position"><div><span id="lnAt">0:00</span><span id="lnEnd">${s.dur?clock(s.dur):''}</span></div></div>`:`<div class="center">${s.audio&&s.driveId?`<div id="dlBox">${dlBox(s)}</div>`:noSong(s)}</div>`}
 ${n?`<div id="lyrics">${s.lines.map((l,i)=>lnLine(s,l,i,o.fade)).join('')}</div>`:`<div class="box"><h2>Add your lyrics</h2><p role="status">${lyricsFor===s.id?'Loading synced lyrics…':s.times?.length?`Line timing is ready. Paste ${s.times.length} lines to sing along.`:'Paste them once or import a timed file.'}</p><button class="primary wide" data-a="findLyrics" data-id="${s.id}">Find lyrics</button><button class="wide" data-a="edit" data-id="${s.id}">Add them myself</button></div>`}
@@ -103,7 +103,7 @@ const loSave=o=>{S.set.learn={...LO(),...o};save()};
 const loSw=(k,t,sub,on)=>`<label class="loRow"><span>${t}${sub?`<small ${k==='fadeVoc'?'id="loFadeWhy"':''}>${sub}</small>`:''}</span><input type="checkbox" role="switch" class="sw" data-lo="${k}" ${on?'checked':''}></label>`;
 const loSeg=(k,name,list)=>`<div class="seg" role="group" aria-label="${name}">${list.map(([v,t,say])=>`<button data-a="lo" data-k="${k}" data-v="${v}" ${say?`aria-label="${say}"`:''}>${t}</button>`).join('')}</div>`;
 const loStep=(a,id,less,more)=>`<div class="loStep"><button data-a="${a}" data-n="-1" aria-label="${less}">${ic('minus',20)}</button><output id="${id}"></output><button data-a="${a}" data-n="1" aria-label="${more}">${ic('plus',20)}</button></div>`;
-act.lnOptions=()=>{const o=LO(),s=song(R.id);openSheet(`<div class="loHead"><h2>Learn options</h2><button class="plain" data-a="close">Done</button></div>
+act.lnOptions=()=>{const o=LO(),s=song(R.id);openSheet(`<div class="loHead"><h2>Practice options</h2><button class="plain" data-a="close">Done</button></div>
 <h3>Lyrics</h3><div class="loRow stack"><span>Pinyin</span>${loSeg('pinyin','Pinyin',[['always','Always'],['active','Active line'],['off','Off']])}</div>${loSw('english','English translation','',o.english)}${loSw('marks','Highlight words','',o.marks)}
 <h3>Repetition</h3><div class="loRow"><span>Repeats</span>${loSeg('rep','Repeats',[[3,3],[5,5],[10,10],[0,'∞','Keep repeating']])}</div><div class="loRow"><span>Pause between repeats<small>Leave a moment to sing it back.</small></span>${loStep('loGap','loGapV','Shorter pause','Longer pause')}</div>${loSw('fadeVoc','Fade vocals each round','The singer gets quieter each time.',o.fadeVoc)}
 <details class="loMore"><summary>Advanced${ic('down',20)}</summary>${loSw('fade','Automatic pinyin fading','Pinyin gets lighter on words you know.',o.fade)}<div class="loRow stack"><span>Characters</span>${loSeg('chars','Characters',[['t','Traditional'],['s','Simplified']])}</div><div class="loRow"><span>Lyric timing<small>Use + if the lyrics are early.</small></span>${loStep('loShift','loShiftV','Lyrics earlier','Lyrics later')}</div><button class="plain loLink" data-a="lnTiming">More timing tools</button>

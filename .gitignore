@@ -5,3 +5,8 @@ node_modules/
 *.wav
 *.lrc
 shells-backup-*.json
+
+# textbooks and their lesson files stay private: this repo is public
+private/
+*.pdf
+*.shellbook

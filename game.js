@@ -6,7 +6,7 @@ const QUEST_LINES=5,QUEST_SHELLS=20;
 const QUEST_WORDS=[['愛','ài'],['你','nǐ'],['我','wǒ'],['心','xīn'],['天','tiān'],['想','xiǎng'],['風','fēng'],['夢','mèng'],['人','rén'],['來','lái'],['海','hǎi'],['月','yuè'],['說','shuō']],QUEST_SPARE=[['有','yǒu'],['一','yī'],['不','bù'],['的','de']];
 const game=()=>{const g=S.game??={};g.best??={};g.dev??={};g.quest??={};return g};
 const mineG=()=>{const d=game().dev[DEV]??={};d.shells??=0;d.spent??=0;d.xp??=0;return d};
-const shellCount=()=>{const g=game();let n=0;for(const d of Object.values(g.dev))n+=(d.shells||0)-(d.spent||0);for(const q of Object.values(g.quest))if(q.done)n+=QUEST_SHELLS;return Math.max(0,n)};
+const shellCount=()=>{const g=game();let n=0;for(const d of Object.values(g.dev))n+=(d.shells||0)-(d.spent||0);for(const q of Object.values(g.quest))if(q.done)n+=QUEST_SHELLS;for(const v of Object.values(S.won||{}))n+=v;return Math.max(0,n)};
 /* best results are kept by song: stars 0 to 3 and score 0 to 100 */
 const starsFor=v=>v>=80?3:v>=60?2:v>=40?1:0;
 const bestOf=key=>{const b=game().best[key];return b?{...b,stars:Math.max(b.stars||0,starsFor(b.score||0))}:{stars:0,score:0}};

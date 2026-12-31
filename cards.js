@@ -1,10 +1,10 @@
 'use strict';
-/* The Practice tab and its flashcards: the summary, full-screen review, swiping, undo and the finish screen.
+/* The Learn tab and its flashcards: the summary, full-screen review, swiping, undo and the finish screen.
    srs.js decides when a card comes back. Buttons, keys and swipes all end in rateCard(), so they can't disagree. */
 Object.assign(P,{bulb:'<path d="M9 18h6M10 21.500h4M12 2.500a6.500 6.500 0 0 0-4 11.600c.7.6 1 1.400 1 2.200h6c0-.8.300-1.600 1-2.200a6.500 6.500 0 0 0-4-11.600z"/>',undo:'<path d="M4 9h10a6 6 0 0 1 0 12H9M8 4.500 3.500 9 8 13.500"/>',another:'<path d="M20 11a8 8 0 0 0-14.300-4L3 9.500M3 4v5.500h5.500M4 13a8 8 0 0 0 14.300 4l2.700-2.500M21 20v-5.500h-5.500"/>',flag:'<path d="M6 3.500h12v17l-6-4.500-6 4.500z"/>',swipe:'<path d="M12 3v18M3 12h18M9.500 5.500 12 3l2.500 2.500M9.500 18.500 12 21l2.500-2.500M5.500 9.500 3 12l2.500 2.500M18.500 9.500 21 12l-2.500 2.500"/>',
  waves:'<path d="M3 9.500v5h3.500L11 18.500v-13L6.500 9.500z"/><path class="w1" d="M14.500 9a4.200 4.200 0 0 1 0 6"/><path class="w2" d="M17.500 6.500a8 8 0 0 1 0 11"/>'});
 const NEW_A_DAY=[0,3,5,10,15,20,30],GRADES=['Again','Hard','Good','Easy'],PEARL_RUN=5,PEARL_BONUS=5,UNDO_MS=5000;
-const cardOf=id=>S.cards.find(c=>c.id===id),motion=n=>calmMotion()?0:n,inSet=(k,c)=>k==='miss'?c.last===0:k==='tricky'?SRS.tricky(c):k==='star'?c.star:true;
+const cardOf=id=>S.cards.find(c=>c.id===id),motion=n=>calmMotion()?0:n,inSet=(k,c)=>k==='miss'?c.last===0:k==='tricky'?SRS.tricky(c):k==='star'?c.star:k==='songs'?!!c.song:k==='books'?!!c.book:true;
 
 /* ---------- beach ---------- */
 const FAN='<path d="M0 29-11 24C-35 14-47-3-43-18-41-26-33-28-28-26-26-36-16-40-10-36-6-44 6-44 10-36 16-40 26-36 28-26 33-28 41-26 43-18 47-3 35 14 11 24Z" fill="var(--sh,#ffa6bf)" stroke="var(--shL,#ee7a9c)" stroke-width="2.500" stroke-linejoin="round"/><path d="M-3 22-27-24M3 22 27-24M-1.500 21-10-34M1.500 21 10-34M-6 23-40-10M6 23 40-10" fill="none" stroke="var(--shL,#ee7a9c)" stroke-width="2.300" stroke-linecap="round"/><path d="M-17 27C-10 20 10 20 17 27 12 34-12 34-17 27Z" fill="var(--shB,#e2597f)"/>';
@@ -25,25 +25,16 @@ ${wash.slice(0,o.shells||0).map(([x,y,s,k])=>`<g transform="translate(${x} ${y})
 ${o.pearl?'<g transform="translate(262 100)"><g class="bPearl"><circle r="8" fill="#fff6fa" stroke="#e6bfd2" stroke-width="1.500"/><circle cx="-2.500" cy="-3" r="2.300" fill="#fff"/><path d="M4.500 2.500A5 5 0 0 1 0 5.500" stroke="#f0c4d8" stroke-width="1.800" fill="none" stroke-linecap="round"/></g></g>':''}
 <path class="bSpark" d="M338 50 340.500 57 347.500 59.500 340.500 62 338 69 335.500 62 328.500 59.500 335.500 57Z"/><path class="bSpark two" d="M277 63 278.500 67.500 283 69 278.500 70.500 277 75 275.500 70.500 271 69 275.500 67.500Z"/></svg>`}
 
-/* ---------- Practice tab ---------- */
+/* ---------- Learn tab ---------- */
 const brief=c=>meanings(c.zh).head.join('; ')||c.en||'No meaning yet';
-function readyCounts(){const now=Date.now(),back=S.cards.filter(c=>c.reps&&c.due<=now),learn=back.filter(SRS.learning).length,fresh=Math.min(newLeft(),S.cards.filter(c=>!c.reps).length);return{fresh,learn,due:back.length-learn,all:back.length+fresh}}
 /* when the next card comes back, in plain words */
 function nextBack(){const t=Math.min(...S.cards.filter(c=>c.reps&&c.due>Date.now()).map(c=>c.due));if(!isFinite(t))return'';const m=Math.ceil((t-Date.now())/6e4);if(m<60)return`Next card in ${m} ${m===1?'minute':'minutes'}`;if(dayOf(new Date(t))===today())return`Next card in ${Math.round(m/60)} h`;const d=Math.round((new Date(dayOf(new Date(t))+'T12:00')-new Date(today()+'T12:00'))/DAY);return d===1?'Next card tomorrow':`Next card in ${d} days`}
-V.review=()=>{const n=readyCounts(),c=[...S.cards].reverse(),count=k=>S.cards.filter(x=>inSet(k,x)).length,extra=(i,t,v,a,x)=>v===0?'':row(i,t,v??'',a,x),left=S.cards.filter(x=>!x.reps).length;
-return`<div class="flex pHead"><h1>Practice</h1><button class="plain" data-a="rvSettings" aria-label="Review settings">${ic('slid',27)}</button></div>
-<section class="pHero"><div class="pArt">${beach({box:'120 -34 280 170',sun:'296 0'})}</div><h2>${n.all?`${n.all} ${n.all===1?'card':'cards'} ready`:S.cards.length?'All caught up':'No cards yet'}</h2>
-<p>${n.all?`${n.fresh} new · ${n.learn} learning · ${n.due} due`:S.cards.length?nextBack()||(left?'No new cards left for today':''):'Pick words from a song to begin'}</p>
-${n.all?'<button class="primary" data-a="review">Start review</button>':S.cards.length?'<button class="primary" data-a="practice" data-k="all">Practice anyway</button>':'<button class="primary" data-a="go" data-v="find">Find words</button>'}</section>
-<button class="row pWords" data-a="go" data-v="words">${ic('lib',27)}<span><b>My words</b></span><b class="n">${S.cards.length}</b>${ic('right',19)}</button>
-<div class="grid pAdd"><button data-a="card">${ic('plus',22)}Add card</button><button data-a="go" data-v="find">${ic('music',22)}From songs</button></div>
-${c.slice(0,3).map(x=>`<button class="row pWord" data-a="word" data-w="${esc(x.zh)}"><b lang="zh-Hant">${esc(show(x.zh))}</b><span>${esc(brief(x))}</span>${ic('right',19)}</button>`).join('')}
-<h2>Extra practice</h2>${row('warn','Mistakes',count('miss')||'','practice','data-k="miss"')}${row('brain','Recall','','recall')}${extra('redo','Tricky words',count('tricky'),'practice','data-k="tricky"')}${extra('flag','Bookmarked',count('star'),'practice','data-k="star"')}${extra('layers','All flashcards',S.cards.length,'practice','data-k="all"')}${row('talk','Use it in real life','','talk')}`};
+/* the tab itself is in books.js */
 
 /* ---------- a review ---------- */
-const startCards=(q,free)=>{dropBit();go('session',{q:q.map(c=>c.id),free:!!free,done:0,flip:false,hint:false,ex:0,seen:[],missed:[],run:0,pearl:0,undo:[],t0:Date.now(),fin:null,rise:true})};
-act.review=()=>{const q=ready();q.length?startCards(q):toast('No cards are ready yet.')};
-act.practice=d=>{const q=shuffle(S.cards.filter(c=>inSet(d.k,c)));q.length?startCards(q,true):toast('Nothing here to practice yet.')};
+/* ret is the screen to go back to, when it isn't the Learn tab */
+const startCards=(q,free,ret=R.ret)=>{dropBit();go('session',{ret,q:q.map(c=>c.id),free:!!free,done:0,flip:false,hint:false,ex:0,seen:[],missed:[],run:0,pearl:0,undo:[],t0:Date.now(),fin:null,rise:true})};
+act.practice=d=>{const q=shuffle(S.cards.filter(c=>inSet(d.k,c)));q.length?startCards(q,true,null):toast('Nothing here to review yet.')};
 act.rvMistakes=()=>{const q=R.missed.map(cardOf).filter(Boolean);if(q.length)startCards(q,true)};
 const total=()=>R.done+R.q.length,sceneOf=n=>beach({shells:Math.min(4,Math.floor(n/5)),pearl:R.pearl>0,gull:n%6===2});
 const swipeOn=()=>S.set.swipe!=='off';
@@ -65,8 +56,9 @@ const hintOf=c=>S.set.first==='zh'?`<p class="rvPy">${esc(pyOf(c))}</p>`:`<p cla
 function faceHTML(c,flip,hint){const zh=S.set.first==='zh',n=[...c.zh].length,word=`<div class="rvZh" lang="zh-Hant" style="--n:${n}" ${flip?'tabindex="-1"':''}>${esc(show(c.zh))}</div>`,ask=`<p class="rvAsk">${zh?'What does it mean?':'How do you say it?'}</p>`;
  if(!flip)return`${ask}${zh?word:`<div class="rvEn big">${esc(brief(c))}</div>`}${S.set.hint==='off'?'':hint?hintOf(c):`<button class="rvHint" data-a="rvHint">${ic('bulb',22)}Hint</button>`}`;
  const py=esc(pyOf(c));
- return`${ask}${word}<div class="rvSound">${S.set.pinyin==='hide'&&!R.py?'<button class="plain" data-a="rvPy">Show pinyin</button>':`<span class="rvPy">${py}</span>`}<button class="rvSay" data-a="rvSay" data-t="${esc(c.zh)}" aria-label="Hear it">${ic('waves',24)}</button></div><div class="rvEn rise1">${esc(brief(c))}</div><hr><div class="rise1">${exampleHTML(c)}</div>`}
-const badgeOf=c=>`<span class="rvBadge s${stage(c)}">${STAGES[stage(c)]}</span>`;
+ return`${ask}${word}<div class="rvSound">${S.set.pinyin==='hide'&&!R.py?'<button class="plain" data-a="rvPy">Show pinyin</button>':`<span class="rvPy">${py}</span>`}<button class="rvSay" data-a="rvSay" data-t="${esc(c.zh)}" aria-label="Hear it">${ic('waves',24)}</button></div><div class="rvEn rise1">${esc(brief(c))}</div><hr><div class="rise1">${exampleHTML(c)}</div><button class="plain rvTry" data-a="speakTest" data-t="${esc(c.zh)}">${ic('bulb',24)}Try saying it</button>`}
+/* a word from a textbook shows its lesson */
+const badgeOf=c=>c.les?`<span class="rvBadge">Lesson ${+c.les}</span>`:`<span class="rvBadge s${stage(c)}">${STAGES[stage(c)]}</span>`;
 const markBtn=c=>`<button class="plain rvMark" data-a="rvMark" data-id="${c.id}" aria-pressed="${!!c.star}" aria-label="Bookmark">${ic('flag',29)}</button>`;
 /* n is how many cards come before this one. The card underneath only ever gets its front */
 const cardHTML=(c,n,top,flip)=>`<article class="rvCard ${top?'':'under'} ${flip?'back':''}" ${top?'id="rvCard" data-a="flip"':'inert aria-hidden="true"'} data-id="${c.id}"><div class="rvTint"></div><div class="rvTop">${badgeOf(c)}${markBtn(c)}</div><div class="rvFace">${faceHTML(c,flip,top&&R.hint)}</div><div class="rvBeach">${sceneOf(n)}</div><div class="rvRate" aria-hidden="true"><b></b><span></span></div></article>`;
@@ -75,7 +67,7 @@ function footHTML(c){if(!R.flip)return`<button class="primary rvShow" data-a="fl
  return`<p class="rvHow">How well did you remember?</p><div class="rvGrades">${GRADES.map((t,g)=>{const p=SRS.plan(c,g);return`<button class="g${g}" data-a="grade" data-g="${g}" aria-label="${t}, back in ${SRS.long(p)}"><small>${SRS.short(p)}</small><b>${t}</b></button>`}).join('')}</div>`}
 const stackHTML=()=>'<i></i>'.repeat(Math.min(2,Math.max(0,R.q.length-1)));
 V.session=()=>{if(!R.q)return'';R.q=R.q.filter(cardOf);const c=cardOf(R.q[0]);if(!c)return finishHTML();const nx=cardOf(R.q[1]);
-return`<section class="rv" style="--sun:${R.done/total()}"><header class="rvHead"><button class="plain" data-a="rvClose" aria-label="Close review">${ic('x',30)}</button><b id="rvCount">${R.done+1} of ${total()}</b><button class="plain" data-a="rvMenu" aria-label="More options">${ic('more',30)}</button></header>
+return`<section class="rv" style="--sun:${R.done/total()}"><header class="rvHead"><button class="plain" data-a="rvClose" aria-label="Close review">${ic('x',30)}</button><b id="rvCount">Card ${R.done+1} of ${total()}</b><button class="plain" data-a="rvMenu" aria-label="More options">${ic('more',30)}</button></header>
 <div class="rvBar" role="progressbar" aria-label="Review progress" aria-valuemin="0" aria-valuemax="${total()}" aria-valuenow="${R.done}"><i style="width:${100*(R.done+1)/total()}%"></i></div>
 <div class="rvStage ${R.rise?'rise':''}"><div class="rvStack">${stackHTML()}</div>${nx?cardHTML(nx,R.done+1,false,false):''}${cardHTML(c,R.done,true,R.flip)}</div><footer class="rvFoot" id="rvFoot">${footHTML(c)}</footer></section>`};
 /* longer answers scroll inside the card; there an up or down swipe has to start outside the text */
@@ -179,7 +171,7 @@ act.rvGot=closeTeach;
 act.rvTeach=()=>{if(R.v!=='session'||!R.q?.length||!swipeOn()){S.set.swipe='on';delete S.set.swipeSeen;save();close();return toast('It will show on your next answer.')}close();setTimeout(()=>{if(R.flip)return teach(true);act.flip();setTimeout(()=>teach(true),motion(320))},30)};
 
 /* ---------- menu and settings ---------- */
-act.rvClose=()=>{dropBit();window.speechSynthesis?.cancel();settle();go('review')};
+act.rvClose=()=>{dropBit();window.speechSynthesis?.cancel();settle();if(R.ret){R={...R.ret};render()}else go('review')};
 act.rvMenu=()=>{const c=cardOf(R.q?.[0]);if(!c)return;const it=(i,t,a,x='')=>row(i,t,'',a,x),py=R.flip||S.set.first==='zh';openSheet(`<h2>${R.flip||S.set.first==='zh'?esc(show(c.zh)):'This card'}</h2>${R.undo.length?it('undo','Undo last answer','rvUndo'):''}${py?it('mic','Practice saying it','speakTest',`data-t="${esc(c.zh)}"`):''}${R.flip?it('book','Word details','word',`data-w="${esc(c.zh)}"`)+it('edit','Edit card','card',`data-id="${c.id}"`):''}${it('swipe','How swiping works','rvTeach')}${it('slid','Review settings','rvSettings')}`,'wordSheet')};
 act.rvSettings=()=>{const sw=(k,t,sub)=>`<label class="loRow"><span>${t}<small>${sub}</small></span><input type="checkbox" role="switch" class="sw" data-rs="${k}" ${S.set[k]!=='off'&&S.set[k]!=='hide'?'checked':''}></label>`,days=[...new Set([...NEW_A_DAY,S.set.perDay])].sort((a,b)=>a-b);
  openSheet(`<div class="loHead"><h2>Review settings</h2><button class="plain" data-a="close">Done</button></div><h3>Cards</h3><label class="loRow"><span>New cards a day<small>${S.newDone[today()]||0} started today</small></span><select data-rs="perDay">${opts(days.map(x=>[x,x]),S.set.perDay)}</select></label>
@@ -195,9 +187,9 @@ function washUp(){const m=mineG(),have=findsOf(),fresh=FINDS.filter(f=>!have[f[0
 /* another device's shells join by the larger count, like every other total in game.js */
 {const before=merge;merge=r=>{before(r);for(const[d,v]of Object.entries(r.game?.dev||{}))if(v?.finds&&typeof v.finds==='object'){const m=game().dev[d]??={};m.finds??={};for(const[k]of FINDS)if(+v.finds[k]>0)m.finds[k]=Math.max(m.finds[k]||0,+v.finds[k])}}}
 function finishHTML(){const f=R.fin,n=R.seen?.length||0,miss=R.missed.filter(cardOf).length,ok=n-miss,name=f&&FINDS.find(x=>x[0]===f.find)[1],have=findsOf(),secs=f?.secs??(R.secs??=Math.round((Date.now()-R.t0)/1000)),st=streak(),soon=S.cards.filter(c=>SRS.learning(c)&&c.due>Date.now()&&c.due<Date.now()+36e5).length;
- if(!n)return`<section class="rv fin"><div class="finBody"><h1>No cards here</h1><p>These cards are no longer in your words.</p></div><footer class="rvFoot"><button class="primary rvShow" data-a="rvClose">Back to Practice</button></footer></section>`;
+ if(!n)return`<section class="rv fin"><div class="finBody"><h1>No cards here</h1><p>These cards are no longer in your words.</p></div><footer class="rvFoot"><button class="primary rvShow" data-a="rvClose">Go back</button></footer></section>`;
  const cell=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
- return`<section class="rv fin ${f?'':'plain'}"><div class="finBody"><h1>${f?'Review done!':'Practice done!'}</h1>${f?`<p class="finFind">You found a <b>${name.toLowerCase()}</b>${f.first?' · New!':''}</p>`:'<p class="finFind">Extra practice doesn’t change when cards come back.</p>'}
+ return`<section class="rv fin ${f?'':'plain'}"><div class="finBody"><h1>${f?'Review done!':'Extra review done!'}</h1>${f?`<p class="finFind">You found a <b>${name.toLowerCase()}</b>${f.first?' · New!':''}</p>`:'<p class="finFind">Extra review doesn’t change when cards come back.</p>'}
 <div class="finGrid">${cell(n,n===1?'word reviewed':'words reviewed')}${cell(ok,'remembered')}${cell(miss,'to practice more')}${cell(`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`,'time')}${f?cell(`${ic('fire',22)}${st}`,'day streak')+cell(`${coin(21)}+${f.shells}`,R.pearl?'shells with pearl bonus':'shells'):''}</div>
 ${f?`<div class="finSet" role="img" aria-label="${FINDS.filter(x=>have[x[0]]).length} of ${FINDS.length} kinds of shell found">${FINDS.map(x=>`<svg viewBox="-48 -48 96 88" class="${have[x[0]]?'':'no'}" aria-hidden="true">${fanOf(x[0])}</svg>`).join('')}</div>`:''}
 ${f&&soon?`<p>${soon} ${soon===1?'word comes':'words come'} back within the hour.</p>`:''}</div>

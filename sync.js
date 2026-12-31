@@ -88,7 +88,7 @@ async function run(){say('Syncing…');const dir=await folder();let libs=await p
   else if(byId.has(s.driveId)&&byId.get(s.driveId).name!==driveName(s))await api(`${DRIVE}/files/${s.driveId}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:driveName(s)})});
   /* a song that isn't here yet is downloaded when it is tapped; one that was replaced elsewhere is refreshed now */
   if(have&&have!==s.audV&&s.driveV===s.audV&&byId.has(s.driveId)){say(`Downloading ${s.title}…`);await getAudio(s);n++}}catch(e){if(!tok||/full/.test(e.message))throw e;failed.push(s.title)}}
- n+=await saveLyricFiles(dir);
+ n+=await saveLyricFiles(dir);n+=await syncBooks(dir);
  /* write the library last, merging again if another device wrote meanwhile */
  for(let i=0;i<4;i++){const now=await list(prop('shells','library'));if(now.map(f=>f.id+f.version).join()!==libs.map(f=>f.id+f.version).join()){libs=await pull();continue}break}
  track();await upload({name:'shells-library.json',appProperties:{shells:'library'},...(libs[0]?{}:{parents:[dir]})},new Blob([libraryJSON()],{type:'application/json'}),libs[0]?.id);
@@ -123,7 +123,7 @@ act.connectMine=async(d,b)=>{if(b)b.disabled=true;try{if(!live()||!tok.all)await
 let copying=false;
 act.copyPhone=async()=>{if(copying||!syncable)return;copying=true;const was=linked(),draw=(t,p)=>{if(!$('#copyBox')&&$('#dlg').open===false)return;if(!$('#copyBox'))openSheet('<div class="center songCard" id="copyBox"></div>','wordSheet songSheet');$('#copyBox').innerHTML=`<div class="crabBox">${crab('mic')}</div><h2 style="--n:9">${t}</h2>${p==null?'':`<div class="dlBar"><i style="transform:translateX(${p*100-100}%)"></i></div><p><small>Keep this page open.</small></p>`}`};
  try{await signIn();openSheet('<div class="center songCard" id="copyBox"></div>','wordSheet songSheet');draw('Finding songs…',0);const dir=await folder();
-  for(const l of await list(prop('shells','library'))){const r=await(await api(`${DRIVE}/files/${l.id}?alt=media`)).json();merge({songs:(r.songs||[]).map(({played,plays,fav,...s})=>s)})}await findSongs(dir);await store();
+  for(const l of await list(prop('shells','library'))){const r=await(await api(`${DRIVE}/files/${l.id}?alt=media`)).json();merge({songs:(r.songs||[]).map(({played,plays,fav,...s})=>s)})}await findSongs(dir);await syncBooks(dir,true).catch(()=>{});await store();
   const want=S.songs.filter(s=>s.driveId&&!s.remote&&!hasAudio(s));let n=0;const bad=[];for(const s of want){draw(`${n+1} of ${want.length}`,n/want.length);try{await getAudio(s,p=>{const i=$('#copyBox .dlBar i');if(i&&p!=null)i.style.transform=`translateX(${(n+p)/want.length*100-100}%)`})}catch(e){if(e.name==='QuotaExceededError')throw Error('This phone is out of space. The songs copied so far are ready.');bad.push(s.title)}n++}
   await save.quiet();try{navigator.storage?.persist?.()}catch{}const got=S.songs.filter(hasAudio).length;if($('#dlg').open){draw(bad.length?`${got} songs ready`:'All set!');$('#copyBox').insertAdjacentHTML('beforeend',`<p>${got} ${got===1?'song is':'songs are'} on this phone. No login needed from now on.${bad.length?` These didn’t copy: ${bad.map(esc).join(', ')}.`:''}</p><button class="primary wide" data-a="copyDone">Start singing</button>`)}}
  catch(e){toast(e.message==='Failed to fetch'?'You seem to be offline.':e.message);if($('#copyBox'))close()}

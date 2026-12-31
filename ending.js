@@ -104,7 +104,7 @@ async function duetTape(p){const me=en,box=me.el.querySelector('#enRec');if(!p){
  if(en!==me)return;me.tape=p;box.innerHTML=`<button class="enTape" data-a="enTape" data-id="${p.id}" aria-label="Play your recording">${ic('play',28)}<span class="enBars">${bars.map(h=>`<i style="height:${Math.round(h*100)}%"></i>`).join('')}</span><time>${clock(p.dur)}</time></button><p class="enSay small">Your recording</p>`}
 act.enTape=async()=>{const me=en,p=me?.tape;if(!p||me.busy)return;me.busy=true;try{if(pv?.p.id!==p.id)await openPreview({...p});if(en!==me)return stopPreview();await previewToggle();clearInterval(me.beat);let was='';me.beat=setInterval(()=>{if(en!==me)return;previewFollow();const on=!!pv&&previewOn(),e=pv?.has?A:VA,at=pv?e.currentTime/p.dur:0,b=me.el.querySelector('.enTape');if(!b)return clearInterval(me.beat);if(was!==String(on)){was=String(on);b.querySelector('svg').outerHTML=ic(on?'pause':'play',28);b.setAttribute('aria-label',on?'Pause your recording':'Play your recording')}b.querySelectorAll('.enBars i').forEach((x,i,a)=>x.classList.toggle('on',at>0&&i/a.length<=at));if(!pv)clearInterval(me.beat)},120)}catch(e){toast(e.message||'This recording could not be played.')}finally{me.busy=false}};
 
-/* ---------- Learn ---------- */
+/* ---------- Practice (a song with its words) ---------- */
 /* what this sitting covered: lines played from start to end, and words saved since it began */
 let sit=null;
 const sitFor=id=>sit?.id===id?sit:sit={id,at:Date.now(),heard:new Set()};
@@ -112,7 +112,7 @@ const sitFor=id=>sit?.id===id?sit:sit={id,at:Date.now(),heard:new Set()};
 {const before=startKaraoke;startKaraoke=()=>{if(song(R.id))sitFor(R.id);return before()}}
 const sitSaved=(s,x)=>{const own=new Set(songWords(s));return S.cards.filter(c=>c.added>=x.at&&(c.song===s.id||own.has(c.zh)))};
 function learnEnding(){const s=song(R.id),x=sit;if(!s||x?.id!==s.id)return;const fresh=enFresh(s,[...x.heard]),facts=()=>{const n=sitSaved(s,x).length;return`<div><b>${x.heard.size}</b><span>${x.heard.size===1?'line':'lines'}<br>practiced</span></div><hr><div><b>${n}</b><span>${n===1?'word':'words'}<br>saved</span></div>`},foot=()=>{const n=sitSaved(s,x).length;return`<button data-a="enReplay">${ic('replay',25)}Replay</button>${n?`<button class="go" data-a="enMine">Review ${n} ${n===1?'word':'words'}</button>`:'<button class="go" data-a="enBack">Done</button>'}`};
- enShow({id:'lnDone',mode:'learnt',title:s.title,artist:s.artist,score:null,body:`${enKick('Learn','Session complete!')}<div class="enSit enLate">${facts()}</div>`,foot:foot(),moreT:'More',more:`<button class="enWide" data-a="singNow" data-id="${s.id}">Sing it</button><button class="enWide" data-a="enBack">Back to the song</button>`,
+ enShow({id:'lnDone',mode:'learnt',title:s.title,artist:s.artist,score:null,body:`${enKick('Practice','Session complete!')}<div class="enSit enLate">${facts()}</div>`,foot:foot(),moreT:'More',more:`<button class="enWide" data-a="singNow" data-id="${s.id}">Sing it</button><button class="enWide" data-a="enBack">Back to the song</button>`,
   words:()=>{const mine=sitSaved(s,x).map(c=>c.zh);return mine.length?{title:'Saved words',list:mine,tick:false}:{title:'New words',list:fresh}},redo:()=>{en.el.querySelector('.enSit').innerHTML=facts();en.el.querySelector('.enFoot').innerHTML=foot()}});en.el.dataset.song=s.id}
 const sitOver=()=>{enGone();sit=null};
 act.enBack=()=>{sitOver();sitFor(R.id)};
