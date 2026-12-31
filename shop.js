@@ -1,7 +1,7 @@
 'use strict';
 /* Shell Shop: love coupons, things for the crab to wear, and My vouchers. The rules are in shoprules.js, the drawings in shopart.js.
-   S.shop = {list: vouchers, own: {item: {cost, at}}, wear: {shell, on, t}, alert: {url, t}}. Backups and Drive sync carry it. */
-const shopS=()=>{let s=S.shop;if(!s||typeof s!=='object')s=S.shop={};if(!Array.isArray(s.list))s.list=[];s.own??={};s.wear??={};return s};
+   S.shop = {list: vouchers, own: {item: {cost, at}}, wear: {shell, on, t}}. Backups and Drive sync carry it. */
+const shopS=()=>{let s=S.shop;delete s?.alert;if(!s||typeof s!=='object')s=S.shop={};if(!Array.isArray(s.list))s.list=[];s.own??={};s.wear??={};return s};
 const vouchers=()=>shopS().list,shNum=n=>n.toLocaleString('en-US');
 const shBack=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'Asia/Taipei',weekday:'short',day:'numeric',month:'short'}).replace(',','');
 const shDay=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'Asia/Taipei',day:'numeric',month:'short',year:'numeric'});
@@ -27,7 +27,7 @@ ${shTabs([['you','For you'],['style','Style'],['wardrobe','Wardrobe']],R.t||'you
 const V_TABS=[['new','Available'],['ask','Pending'],['used','Used']];
 V.vouchers=()=>{const on=R.t||'new',l=vouchers().filter(v=>v.s===on).sort((a,b)=>(b.used||b.ask||b.at)-(a.used||a.ask||a.at)),n=k=>vouchers().filter(v=>v.s===k).length;
  return`${shHead('My vouchers','shShop',shPurse())}${shTabs(V_TABS.map(([k,t])=>[k,n(k)?`${t} <i>${n(k)}</i>`:t]),on,'shTab')}${on==='new'&&l.length?tip('use'):''}<div class="shList">${l.map(voucherCard).join('')||`<div class="shNone"><b>${{new:'No vouchers yet',ask:'Nothing pending',used:'Used vouchers stay here'}[on]}</b>${on==='new'?'<button class="primary" data-a="shShop">See coupons</button>':''}</div>`}</div>
-<button class="shRow" data-a="shAlert">${ic('heart',26)}<b>Partner alerts</b><em>${paOn()||alertUrl()?'On':'Off'}</em>${ic('right',24)}</button>`};
+<button class="shRow" data-a="shAlert">${ic('heart',26)}<b>Partner alerts</b><em>${paOn()?'On':'Off'}</em>${ic('right',24)}</button>`};
 function voucherCard(v){const c=SHOP.of(v.k),u=v.s==='new'?SHOP.canUse(vouchers(),v.k):{ok:true};
  return`<article class="shVoucher ${v.s}"><div class="shPic">${ticket(v.k)}${v.s==='used'?`<span class="shStamp">Used</span>`:''}</div><div class="shInfo"><h3>${c.name}</h3><b lang="zh-Hant">${c.zh}</b><small>${v.s==='used'?`Used ${shDay(v.used)}`:`Bought ${shDay(v.at)}`}<br>${v.s==='ask'&&v.seen?'Your partner saw it 💗':'No. '+v.id.toUpperCase()}</small></div>${v.s==='new'?`<div class="shActs"><button class="primary" data-a="shUse" data-id="${v.id}" ${u.ok?'':'disabled'}>${u.ok?'Use it':`Ready ${shBack(u.when)}`}</button></div>`:v.s==='ask'?`<div class="shActs"><button data-a="shUndo" data-id="${v.id}">Not yet</button><button class="primary" data-a="shUsed" data-id="${v.id}">It happened</button></div>`:''}</article>`}
 act.shHome=()=>go('home');act.shShop=()=>go('shop');act.shOpen=()=>go('shop');
@@ -59,20 +59,13 @@ act.shUndo=d=>{const v=voucher(d.id);if(v?.s!=='ask')return;v.s='new';delete v.a
 act.shUsed=d=>{const v=voucher(d.id);if(v?.s!=='ask')return;v.s='used';v.used=v.t=Date.now();save();R.t='used';render(true);shHearts()};
 
 /* ---------- the free hug, and telling your partner ---------- */
-/* An alert goes to the linked partner's Shells and the notification address the two of you set, and nowhere else. Without one, the message goes through the phone's share sheet. */
-const alertUrl=()=>{const u=S.shop?.alert?.url;return typeof u==='string'&&/^https:\/\/[^\s/]+\/\S+$/.test(u)?u:''};
-const shSend=async m=>{const c=new AbortController,t=setTimeout(()=>c.abort(),9000);try{return(await fetch(alertUrl(),{method:'POST',body:m,signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'})).ok}catch{return false}finally{clearTimeout(t)}};
+/* An alert goes to the linked partner's Shells, and to their phone if notifications are on there. Otherwise the message goes through the phone's share sheet. */
 let shMsg='';
 const shShare=(c='primary')=>`<button class="${c} wide" data-a="shShare">Send a message</button>`;
-/* in their Shells if you are linked (partner.js), and to the notification address if there is one */
-function shTell(title,msg,pic,k,id){shMsg=msg;const far=!!alertUrl(),p=paOn(),any=far||p;openSheet(`<div class="shBuy center"><div class="shPic">${pic}</div><h2>${title}</h2><div id="shTold" role="status">${any?'<p>Telling your partner…</p>':'<p>Let your partner know.</p>'+shShare()}</div></div>`,'wordSheet');const box=$('#shTold');
- if(any)Promise.all([paTell(k,id),far&&shSend(msg)]).then(([a,b])=>{if(box.isConnected)box.innerHTML=a==='sent'||b?`<p>${b?'Your partner’s alert was sent.':`${esc(paName(p))} will see it in Shells.`}</p>${shShare('plain')}`:a==='later'?'<p>It goes to their Shells once you’re back online.</p>'+shShare():'<p>The alert didn’t go through.</p>'+shShare()})}
+function shTell(title,msg,pic,k,id){shMsg=msg;const p=paOn();openSheet(`<div class="shBuy center"><div class="shPic">${pic}</div><h2>${title}</h2><div id="shTold" role="status">${p?'<p>Telling your partner…</p>':'<p>Let your partner know.</p>'+shShare()}</div></div>`,'wordSheet');const box=$('#shTold');
+ if(p)paTell(k,id).then(a=>{if(box.isConnected)box.innerHTML=a==='phone'?`<p>Sent to ${esc(paWho(p))}’s phone.</p>${shShare('plain')}`:a==='sent'?`<p>${esc(paName(p))} will see it in Shells.</p>${shShare('plain')}`:a==='later'?'<p>It goes to their Shells once you’re back online.</p>'+shShare():'<p>The alert didn’t go through.</p>'+shShare()})}
 act.shHug=()=>{shHearts(24);shTell('Hug time','I need a hug! 緊急抱抱 🤗',hugArt(),'hug','hug-'+uid())};
 act.shShare=async()=>{try{if(navigator.share)await navigator.share({text:shMsg});else{await navigator.clipboard.writeText(shMsg);toast('Message copied')}}catch(e){if(e.name!=='AbortError')toast('This phone could not share it')}};
-/* a topic name is enough: ntfy.sh is added. What went wrong is said in the sheet, as a toast would be behind it */
-const alertFrom=x=>{x=x.trim().replace(/^http:/i,'https:');if(/^[-\w]{1,64}$/.test(x))return'https://ntfy.sh/'+x;if(/^[a-z\d-]+(\.[a-z\d-]+)+\/\S+$/i.test(x))x='https://'+x;return/^https:\/\/[^\s/]+\/\S+$/i.test(x)?x:''};
-act.shAlertSave=async(d,b)=>{const say=t=>{const e=$('#shSay');if(e)e.textContent=t},x=$('#shUrl').value,u=alertFrom(x);if(!u)return say(x.trim()?'Use only letters, numbers, - and _, without spaces.':'Type the topic name first.');shopS().alert={url:u,t:Date.now()};save();$('#shUrl').value=u;b.disabled=true;say('Sending a test…');const ok=await shSend('Shells alerts are on 🐚');if(!b.isConnected)return;b.disabled=false;if(ok){close();if(R.v==='vouchers')render(true);toast('Saved. A test alert was sent')}else say('Saved, but the test didn’t go through. Check your internet and try again.')};
-act.shAlertOff=()=>{shopS().alert={url:'',t:Date.now()};save();close();render(true)};
 /* hearts rise once, over everything, and never catch a tap */
 function shHearts(n=14){if(calmMotion())return;$('.shHearts')?.remove();const d=document.createElement('div'),box=$('#dlg').open?$('#dlg'):document.body;d.className='shHearts';d.setAttribute('aria-hidden','true');d.innerHTML=Array.from({length:n},(_,i)=>`<svg width="26" height="26" viewBox="-13 -12 26 24" style="left:${4+92*((i*.618)%1)}%;--s:${(.7+(i*7%10)/9).toFixed(2)};--r:${(i*37%50)-25}deg;animation-delay:${(i*53%700)}ms">${SA.heart(0,0,1,0,['#ee2f7b','#ff7fa6','#ffb3c9'][i%3])}</svg>`).join('');box.append(d);setTimeout(()=>d.remove(),3000)}
 
@@ -80,8 +73,7 @@ function shHearts(n=14){if(calmMotion())return;$('.shHearts')?.remove();const d=
 {const before=merge;merge=r=>{before(r);const o=r.shop,s=shopS();if(o&&typeof o==='object'){
  const by=new Map(s.list.map(v=>[v.id,v]));for(const x of Array.isArray(o.list)?o.list:[]){const v=SHOP.clean(x);if(v)by.set(v.id,by.has(v.id)?SHOP.newer(by.get(v.id),v):v)}s.list=[...by.values()];
  for(const w of WEAR){const x=o.own?.[w.id];if(x&&!s.own[w.id])s.own[w.id]={cost:Math.min(1e5,Math.max(0,+x.cost||0)),at:+x.at||0}}
- if((+o.wear?.t||0)>(s.wear.t||0))s.wear={shell:wearOf(o.wear.shell)?.id||'',on:wearOf(o.wear.on)?.id||'',t:+o.wear.t};
- if((+o.alert?.t||0)>(s.alert?.t||0))s.alert={url:String(o.alert.url||'').slice(0,300),t:+o.alert.t}}
+ if((+o.wear?.t||0)>(s.wear.t||0))s.wear={shell:wearOf(o.wear.shell)?.id||'',on:wearOf(o.wear.on)?.id||'',t:+o.wear.t};}
  const back=SHOP.settle(s.list,s.own,shellsEarned());if(back.length)toast(`${back.length===1?`${SHOP.of(back[0].k).name} was`:`${back.length} vouchers were`} already taken on your other phone. Your shells are back.`)}}
 /* when a sheet closes, the page under it shows the new numbers */
 $('#dlg').addEventListener('close',()=>{if(['shop','vouchers'].includes(R.v))render(true)});

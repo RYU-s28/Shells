@@ -74,7 +74,7 @@ The bag at the top of Home opens it. Shells buy love coupons and things for the 
 - A coupon that is kept still counts, so they can't be saved up past the limit
 - Vouchers are in `S.shop` and sync through Drive. If two offline phones both take the last coupon, or spend the same shells, the later unused voucher is given back
 - **Partner alerts**, under My vouchers, links two accounts: one makes a code, the other types it in. A used voucher or a hug then shows up in the other one's Shells, and the sender sees when it was seen. `partner.js` does it, and `firestore.rules` lets only those two read the alerts. The code works once, for a day
-- In-app alerts show while Shells is open. For a locked phone, an ntfy address can be typed in too. It is never in this repo. Without either, the message opens the phone's share sheet
+- In-app alerts show while Shells is open. Notifications on a locked phone are sent by a small Cloudflare Worker, set up in [push/README.md](push/README.md). Without a link, the message opens the phone's share sheet
 - `shop.js` is the pages, `shopart.js` the drawings and `WEAR` items, `shop.css` the look. Test: `node tests/shop.test.js`
 
 ## Run it

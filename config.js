@@ -12,3 +12,6 @@ window.SHELLS_SHARED_URL = 'https://script.google.com/macros/s/AKfycbx2BbFIKWTIO
 // Firebase web config, for logging in with an email and password. Public by design: firestore.rules keeps each
 // person's progress to themselves. Leave empty to turn logging in off.
 window.SHELLS_FIREBASE = { apiKey: 'AIzaSyDPtW9JvXNYLw8vyCJebPNb2y25X1xklUk', projectId: 'shells-cea0b' };
+
+// The sender of partner notifications (push/README.md), and its public key. push/setup.mjs fills these in. Empty is off.
+window.SHELLS_PUSH = { url: 'https://shells-push.shells-app.workers.dev', key: 'BNV3RxAwG9xRA-O6k2kc-jW4_pHPWQdmwY_2BxbpidFb2JyxFe_gzXJZnxbe6YbDw0j8FkjGXll9OxxfIhAHdkQ' };

@@ -37,6 +37,18 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
           && request.resource.data.seen == true;
       }
+
+      // Where each one's phones get notifications. The sender (push/worker.js) reads these with the login of whoever sends.
+      match /subs/{id} {
+        function pair() { return get(/databases/$(db)/documents/pairs/$(code)).data; }
+
+        allow read, delete: if isIn(pair());
+        allow create, update: if isIn(pair()) && pair().b != '' && id.size() <= 40
+          && (resource == null || resource.data.by == request.auth.uid)
+          && request.resource.data.keys().hasOnly(['by', 's'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.s is string && request.resource.data.s.size() <= 2000;
+      }
     }
   }
 }

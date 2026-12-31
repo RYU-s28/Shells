@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Shells",
+  "short_name": "Shells",
+  "description": "Learn Chinese through songs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fefafb",
+  "theme_color": "#fefafb",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

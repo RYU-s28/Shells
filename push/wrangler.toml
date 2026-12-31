@@ -1,0 +1,11 @@
+name = "shells-push"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+# None of these are secret. VAPID_SECRET is, and is kept only in Cloudflare (push/setup.mjs puts it there).
+[vars]
+PROJECT = "shells-cea0b"
+SITES = "https://ryu-s28.github.io http://localhost:4178"
+ABOUT = "https://ryu-s28.github.io/Shells/"
+VAPID_KEY = "BNV3RxAwG9xRA-O6k2kc-jW4_pHPWQdmwY_2BxbpidFb2JyxFe_gzXJZnxbe6YbDw0j8FkjGXll9OxxfIhAHdkQ"

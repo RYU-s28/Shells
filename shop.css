@@ -32,5 +32,4 @@ body.dark{--shSky:#4b2f86;--shSea:#35286e;--shLine:#5f55a6;--shSand:#7a569f;--sh
 /* ---------- linked partners ---------- */
 .paCode{display:block;font-size:clamp(34px,11vw,46px);font-weight:900;letter-spacing:.06em;background:var(--shPill);color:var(--fg);border-radius:20px;padding:12px 6px;margin:12px 0;user-select:all;-webkit-user-select:all}
 .paPair{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 4px;color:#e2186c}.paPair .crab{width:104px}.paPair .crab:last-child{transform:scaleX(-1)}
-#paBox label{display:block;text-align:left;margin-top:14px}#paIn{text-transform:uppercase;letter-spacing:.08em;font-weight:800}#paIn::placeholder{font-weight:600;opacity:.5}
-.paMore{margin-top:12px;border-top:1.500px solid var(--shLineC);padding-top:6px;text-align:left}.paMore summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.paPush{border-top:1.500px solid var(--shLineC);margin-top:12px;padding-top:8px}#paBox label{display:block;text-align:left;margin-top:14px}#paIn{text-transform:uppercase;letter-spacing:.08em;font-weight:800}#paIn::placeholder{font-weight:600;opacity:.5}

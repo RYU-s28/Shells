@@ -9,6 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <!-- The first loading screen is written right here so it shows before any other file arrives. load.js reuses it. -->
 <style>
 @font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
@@ -90,54 +91,54 @@ document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'||e.
 var again=function(){location.reload()};
 function stuck(bad){if(B.open)return;B.fail(bad?'The tide went out':'This is taking a while',navigator.onLine===false?'You seem to be offline. Your songs are safe.':'Some files didn’t arrive. Your songs are safe.',['Keep waiting',function(){B.ok('Getting ready…');B.word();B.cycle(B.caps);B.slow=setTimeout(stuck,15000)}],again)}
 B.slow=setTimeout(stuck,15000);
-var l=document.createElement('link');l.rel='stylesheet';l.href="style.css?v=20261264";B.css=new Promise(function(r){l.onload=r;l.onerror=r});document.head.appendChild(l);var g=document.createElement('link');g.rel='stylesheet';g.href="sing.css?v=20261264";document.head.appendChild(g);var c=document.createElement('link');c.rel='stylesheet';c.href="cards.css?v=20261264";document.head.appendChild(c);var n=document.createElement('link');n.rel='stylesheet';n.href="ending.css?v=20261264";document.head.appendChild(n);var e=document.createElement('link');e.rel='stylesheet';e.href="me.css?v=20261264";document.head.appendChild(e);var m=document.createElement('link');m.rel='stylesheet';m.href="music.css?v=20261264";document.head.appendChild(m);var k=document.createElement('link');k.rel='stylesheet';k.href="books.css?v=20261264";document.head.appendChild(k);var h=document.createElement('link');h.rel='stylesheet';h.href="shop.css?v=20261264";document.head.appendChild(h);var w=document.createElement('link');w.rel='stylesheet';w.href="welcome.css?v=20261264";document.head.appendChild(w)})();
+var l=document.createElement('link');l.rel='stylesheet';l.href="style.css?v=20261265";B.css=new Promise(function(r){l.onload=r;l.onerror=r});document.head.appendChild(l);var g=document.createElement('link');g.rel='stylesheet';g.href="sing.css?v=20261265";document.head.appendChild(g);var c=document.createElement('link');c.rel='stylesheet';c.href="cards.css?v=20261265";document.head.appendChild(c);var n=document.createElement('link');n.rel='stylesheet';n.href="ending.css?v=20261265";document.head.appendChild(n);var e=document.createElement('link');e.rel='stylesheet';e.href="me.css?v=20261265";document.head.appendChild(e);var m=document.createElement('link');m.rel='stylesheet';m.href="music.css?v=20261265";document.head.appendChild(m);var k=document.createElement('link');k.rel='stylesheet';k.href="books.css?v=20261265";document.head.appendChild(k);var h=document.createElement('link');h.rel='stylesheet';h.href="shop.css?v=20261265";document.head.appendChild(h);var w=document.createElement('link');w.rel='stylesheet';w.href="welcome.css?v=20261265";document.head.appendChild(w)})();
 </script>
 <noscript><link rel="stylesheet" href="style.css"><p>Shells needs JavaScript.</p></noscript>
 <main id="main"></main>
 <nav id="nav" aria-label="Main"></nav>
 <dialog id="dlg"></dialog>
 <aside id="toast" role="status"></aside>
-<script defer src="vendor/opencc.js?v=20261264"></script>
-<script defer src="config.js?v=20261264"></script>
-<script defer src="covers.js?v=20261264"></script>
-<script defer src="app.js?v=20261264"></script>
-<script defer src="load.js?v=20261264"></script>
-<script defer src="sync.js?v=20261264"></script>
-<script defer src="shared.js?v=20261264"></script>
-<script defer src="lyrics.js?v=20261264"></script>
-<script defer src="own.js?v=20261264"></script>
-<script defer src="admin.js?v=20261264"></script>
-<script defer src="fit.js?v=20261264"></script>
-<script defer src="match.js?v=20261264"></script>
-<script defer src="hear.js?v=20261264"></script>
-<script defer src="tone.js?v=20261264"></script>
-<script defer src="word.js?v=20261264"></script>
-<script defer src="translate.js?v=20261264"></script>
-<script defer src="shoprules.js?v=20261264"></script>
-<script defer src="game.js?v=20261264"></script>
-<script defer src="songs.js?v=20261264"></script>
-<script defer src="import.js?v=20261264"></script>
-<script defer src="timing.js?v=20261264"></script>
-<script defer src="checked.js?v=20261264"></script>
-<script defer src="singcore.js?v=20261264"></script>
-<script defer src="singaudio.js?v=20261264"></script>
-<script defer src="srs.js?v=20261264"></script>
-<script defer src="gulls.js?v=20261264"></script>
-<script defer src="singbar.js?v=20261264"></script><script defer src="sing.js?v=20261264"></script>
-<script defer src="singsetup.js?v=20261264"></script>
-<script defer src="learn.js?v=20261264"></script>
-<script defer src="cards.js?v=20261264"></script>
-<script defer src="ending.js?v=20261264"></script>
-<script defer src="sea.js?v=20261264"></script>
-<script defer src="me.js?v=20261264"></script>
-<script defer src="music.js?v=20261264"></script>
-<script defer src="bookart.js?v=20261264"></script>
-<script defer src="books.js?v=20261264"></script>
-<script defer src="lesson.js?v=20261264"></script>
-<script defer src="shopart.js?v=20261264"></script>
-<script defer src="shop.js?v=20261264"></script>
-<script defer src="account.js?v=20261264"></script>
-<script defer src="partner.js?v=20261264"></script>
-<script defer src="welcome.js?v=20261264"></script>
+<script defer src="vendor/opencc.js?v=20261265"></script>
+<script defer src="config.js?v=20261265"></script>
+<script defer src="covers.js?v=20261265"></script>
+<script defer src="app.js?v=20261265"></script>
+<script defer src="load.js?v=20261265"></script>
+<script defer src="sync.js?v=20261265"></script>
+<script defer src="shared.js?v=20261265"></script>
+<script defer src="lyrics.js?v=20261265"></script>
+<script defer src="own.js?v=20261265"></script>
+<script defer src="admin.js?v=20261265"></script>
+<script defer src="fit.js?v=20261265"></script>
+<script defer src="match.js?v=20261265"></script>
+<script defer src="hear.js?v=20261265"></script>
+<script defer src="tone.js?v=20261265"></script>
+<script defer src="word.js?v=20261265"></script>
+<script defer src="translate.js?v=20261265"></script>
+<script defer src="shoprules.js?v=20261265"></script>
+<script defer src="game.js?v=20261265"></script>
+<script defer src="songs.js?v=20261265"></script>
+<script defer src="import.js?v=20261265"></script>
+<script defer src="timing.js?v=20261265"></script>
+<script defer src="checked.js?v=20261265"></script>
+<script defer src="singcore.js?v=20261265"></script>
+<script defer src="singaudio.js?v=20261265"></script>
+<script defer src="srs.js?v=20261265"></script>
+<script defer src="gulls.js?v=20261265"></script>
+<script defer src="singbar.js?v=20261265"></script><script defer src="sing.js?v=20261265"></script>
+<script defer src="singsetup.js?v=20261265"></script>
+<script defer src="learn.js?v=20261265"></script>
+<script defer src="cards.js?v=20261265"></script>
+<script defer src="ending.js?v=20261265"></script>
+<script defer src="sea.js?v=20261265"></script>
+<script defer src="me.js?v=20261265"></script>
+<script defer src="music.js?v=20261265"></script>
+<script defer src="bookart.js?v=20261265"></script>
+<script defer src="books.js?v=20261265"></script>
+<script defer src="lesson.js?v=20261265"></script>
+<script defer src="shopart.js?v=20261265"></script>
+<script defer src="shop.js?v=20261265"></script>
+<script defer src="account.js?v=20261265"></script>
+<script defer src="partner.js?v=20261265"></script>
+<script defer src="welcome.js?v=20261265"></script>
 </body>
 </html>
