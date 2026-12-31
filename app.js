@@ -229,8 +229,8 @@ function sayCard(){if(R.v!=='session'||R.heard||S.set.aloud!=='on'||!window.spee
 function render(keep){const y=scrollY;cancelAnimationFrame(raf);setRate(rateNow());if(!['karaoke','tap','fit','sing'].includes(R.v)&&!singKeeps()||R.v==='karaoke'&&!(song(R.id)||song(S.last)))M.pause();keepLook();
  /* every screen but these reads words, so it waits for the dictionary */
  const early=dictOn||['home','import','sing'].includes(R.v);if(!early)waitDict();$('#main').dataset.v=R.v;$('#main').innerHTML=early?V[R.v]():'';
- const tab={list:'music',edit:'music',import:'music',tap:'karaoke',fit:'karaoke',sing:'karaoke',admin:'music',words:R.back?'progress':'review',find:R.back?'progress':'review',stats:'progress',mastery:'progress',calendar:'progress',scores:'progress',score:'progress',finds:'progress',settings:'progress',session:'review',recall:'review',talk:'review',...Object.fromEntries(BOOK_VIEWS.map(v=>[v,'review']))}[R.v]||R.v;
- $('#nav').innerHTML=[['music','Music','notes'],['karaoke','Practice','book'],['home','Home','home'],['review','Learn','layers'],['progress','Me','me']].map(([v,t,i])=>`<button data-a="go" data-v="${v}" ${v===tab?'class="active" aria-current="page"':''}>${ic(i,28)}${t}</button>`).join('');
+ const tab={list:'music',edit:'music',import:'music',karaoke:'music',tap:'music',fit:'music',sing:'music',admin:'music',words:R.back?'progress':'review',find:R.back?'progress':'review',stats:'progress',mastery:'progress',calendar:'progress',scores:'progress',score:'progress',finds:'progress',settings:'progress',session:BOOK_VIEWS.includes(R.ret?.v)?'book':'review',recall:'review',talk:'review',...Object.fromEntries(BOOK_VIEWS.map(v=>[v,'book']))}[R.v]||R.v;
+ $('#nav').innerHTML=[['music','Music','notes'],['book','Book','book'],['home','Home','home'],['review','Review','layers'],['progress','Me','me']].map(([v,t,i])=>`<button data-a="go" data-v="${v}" ${v===tab?'class="active" aria-current="page"':''}>${ic(i,28)}${t}</button>`).join('');
  scrollTo(0,keep?y:0);if(!early)return;sayCard();if(R.v==='karaoke'&&R.id)startKaraoke()}
 const go=(v,x={})=>{R={v,...x};render()};
 

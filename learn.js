@@ -15,9 +15,13 @@ const lnRuby=(z,fade)=>pieces(z).map(x=>{if(!x.unit)return`<span>${esc(x.w)}</sp
 const savedLine=(s,l)=>!!s.saved?.includes(l.zh);
 const lnLine=(s,l,i,fade)=>`<div class="lyric ${savedLine(s,l)?'saved':''}" data-a="line" data-i="${i}" style="--n:${Math.max(6,Math.ceil(lineWide(l.zh)))}"><button class="plain num" data-a="line" data-i="${i}" aria-label="Go to line ${i+1}">${l.t!=null?clock(l.t):i+1}</button><div class="lx">${lnRuby(l.zh,fade)}</div></div>`;
 const lnClass=()=>{const o=LO();return`py-${o.pinyin} ${o.english?'':'noEn'} ${o.marks?'':'noHl'}`};
-V.karaoke=()=>{const s=song(R.id)||(S.last&&song(S.last));if(!s)return`<h1>Practice</h1><div class="box"><h2>Choose a song to practice</h2>${S.songs.map(x=>songRow(x,'learn')).join('')}<button class="primary wide" data-a="go" data-v="import">Import songs</button></div>`;
+/* song practice has no tab of its own: Back returns to the screen it was opened from */
+let lnFrom=null;
+{const before=render;let was=null;render=keep=>{if(R.v==='karaoke'&&was&&was!==R&&!['karaoke','tap','fit','edit','import','sing'].includes(was.v))lnFrom=was;was=R;before(keep)}}
+act.lnBack=()=>{R=lnFrom?{...lnFrom}:{v:'music'};render()};
+V.karaoke=()=>{const s=song(R.id)||(S.last&&song(S.last));if(!s)return`${head('Practice','music')}<div class="box"><h2>Choose a song to practice</h2>${S.songs.map(x=>songRow(x,'learn')).join('')}<button class="primary wide" data-a="go" data-v="import">Import songs</button></div>`;
  R.id=s.id;const can=s.audio&&!R.gone,timed=s.lines.some(l=>l.t!=null),o=LO(),n=s.lines.length;
- return`<div class="learn ${n?'full':''} ${lnClass()}"><div class="lnHead"><h1>Practice</h1>${can?`<button class="plain" data-a="singNow" data-id="${s.id}">${ic('mic',26)}Sing it</button>`:''}</div>
+ return`<div class="learn ${n?'full':''} ${lnClass()}"><div class="lnHead"><button class="plain lnBack" data-a="lnBack" aria-label="Back">${ic('chevL',28)}</button><h1>Practice</h1>${can?`<button class="plain" data-a="singNow" data-id="${s.id}">${ic('mic',26)}Sing it</button>`:''}</div>
 <div class="lnSong">${cover(s)}<span class="songInfo"><b lang="zh-Hant">${esc(show(s.title))}</b><small>${esc(show(hanName((s.artist||'').split(/[·|/]/)[0].trim())))}</small></span><button class="plain" data-a="lnMenu" aria-label="More for this song">${ic('more',26)}</button></div>
 ${can?`<div class="lnSeek"><input id="seek" type="range" min="0" max="${s.dur||100}" step="0.1" value="0" aria-label="Position"><div><span id="lnAt">0:00</span><span id="lnEnd">${s.dur?clock(s.dur):''}</span></div></div>`:`<div class="center">${s.audio&&s.driveId?`<div id="dlBox">${dlBox(s)}</div>`:noSong(s)}</div>`}
 ${n?`<div id="lyrics">${s.lines.map((l,i)=>lnLine(s,l,i,o.fade)).join('')}</div>`:`<div class="box"><h2>Add your lyrics</h2><p role="status">${lyricsFor===s.id?'Loading synced lyrics…':s.times?.length?`Line timing is ready. Paste ${s.times.length} lines to sing along.`:'Paste them once or import a timed file.'}</p><button class="primary wide" data-a="findLyrics" data-id="${s.id}">Find lyrics</button><button class="wide" data-a="edit" data-id="${s.id}">Add them myself</button></div>`}

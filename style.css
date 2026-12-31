@@ -202,7 +202,7 @@ body.dark nav:not([hidden]),main[data-v=home]~nav{border:1px solid transparent}b
 /* ---------- Learn ---------- */
 main[data-v=karaoke]{--mark:#d81560;padding:calc(12px + env(safe-area-inset-top)) 12px calc(80px + env(safe-area-inset-bottom))}.dark main[data-v=karaoke]{--mark:#ff5ca6}
 .learn{display:flex;flex-direction:column;gap:2px}.learn.full{height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:480px}.learn>*{flex:none}
-.lnHead{display:flex;align-items:center;justify-content:space-between;padding:0 8px}.lnHead h1{margin:0}.lnHead button{color:var(--mark);font-size:18px;font-weight:800;gap:8px;padding:6px 0}
+.lnHead{display:flex;align-items:center;justify-content:space-between;padding:0 8px}.lnHead h1{margin:0 auto 0 0}.lnHead button{color:var(--mark);font-size:18px;font-weight:800;gap:8px;padding:6px 0}.lnHead .lnBack{color:var(--fg);min-width:40px;margin-left:-10px}
 .lnSong{display:flex;align-items:center;gap:12px;padding:4px 8px}.lnSong .cover{width:50px;height:50px}.lnSong .songInfo{gap:1px}.lnSong .songInfo b{font-size:20px;letter-spacing:0}.lnSong small{font-size:15px;font-weight:700}.lnSong button{color:var(--fg);min-width:44px}
 .lnSeek{padding:0 8px;color:var(--mark)}.lnSeek>div{display:flex;justify-content:space-between;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:-5px}
 #seek{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;min-height:0;margin:0;padding:0;border:0;background:none;cursor:pointer}

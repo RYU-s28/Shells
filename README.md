@@ -5,15 +5,16 @@ Listen → sing → understand the lyrics → remember the words → use them in
 
 ## Tabs
 - **Home**: streak, shells, the next song, a daily quest and the song path (Shore, Shallows, Deep water, Sunset Bay, Moonlight Lagoon, Pearl Paradise and Midnight Ocean)
-- **Practice**: the last song you opened, with synced lyrics, counted line repeats, replay, speed, saved lines and line study. **Options** sets pinyin, English, highlighting, repeats, pauses, singer fading, shadowing and more, and is remembered
+- **Practice**: opened from a song's three dots, its sheet on Home, or **Continue practicing** in Music, with synced lyrics, counted line repeats, replay, speed, saved lines and line study. **Options** sets pinyin, English, highlighting, repeats, pauses, singer fading, shadowing and more, and is remembered
 - **Music**: **Songs** in their shell numbers, with instant search (Chinese, pinyin or artist) and sorting; **Favorites**, filled by the hearts; and **Playlists** with your own names, covers and order. Tapping a song plays it in the bar above the tabs; its three dots hold Sing, Practice, playlists and editing. `music.js` and `music.css` are this tab
-- **Learn**: today's cards in three views. **All** has every word and the extra review, **Songs** the words you saved from songs, and **Books** your textbooks with their lessons
+- **Book**: opens your textbook straight on its lessons, 時代華語 1 unless you used another one last. The books button at the top left lists your books, saved pages and importing
+- **Review**: today's cards in three views. **All** has every word and the extra review, **Songs** the words you saved from songs, and **Books** your textbooks with their lessons
 - **Me**: your name, day or night, this week, Karaoke scores, recordings, saved words, shells and daily goal. **Progress** has week, month and all-time numbers, vocabulary, song mastery and the 14-week calendar. The gear opens Settings, with Google Drive. `me.js` and `me.css` are these screens
 
 Shells turns dark at 6 PM and light again at 6 AM, by the clock on your device. **Day**, **Night** and **Auto** at the top of Me change that, and Settings chooses whether Auto follows the clock or the device.
 
 ## Sing
-**Sing** on a song opens a full-screen stage. **Practice** opens the song in the Practice tab.
+**Sing** on a song opens a full-screen stage. **Practice** opens the song line by line.
 
 - **Modes**: Karaoke is the scored one: stars at 40, 60 and 80, a Perfect Pearl bonus from 95, and more shells for more stars. Sing along and Duet are just for fun, though finishing a duet earns 5 shells. Each has its own remembered settings. **Record my voice** works in all three and starts off for every song. After a song, **Practice mistakes** repeats the hard lines slower
 - **Notes to sing** are read from the song's own recording, on your device, the first time you sing it. They are never made up. A few can be wrong where the music is busy, and if the melody isn't clear there is no score.
@@ -28,19 +29,19 @@ Shells turns dark at 6 PM and light again at 6 AM, by the clock on your device. 
 
 - **History**: every finished song is kept with its date in `S.game.runs`, with score, pitch and timing for Karaoke. It is part of backups and Drive sync. Scores from before the list started only have their best.
 
-`singcore.js` finds pitch and melody and scores, `singaudio.js` handles the microphone, mix and recordings, `sing.js` is the screen, `singsetup.js` is the mode choice and settings, and `gulls.js` draws the beach and seagulls. `learn.js` is the Practice tab. Test the first with `node tests/singcore.test.js`. `tests/sing-demo.js` adds a made-up song and a pretend singer for trying the screen in a browser. The rounded Chinese font loads from Google Fonts when you open the stage.
+`singcore.js` finds pitch and melody and scores, `singaudio.js` handles the microphone, mix and recordings, `sing.js` is the screen, `singsetup.js` is the mode choice and settings, and `gulls.js` draws the beach and seagulls. `learn.js` is the Practice screen. Test the first with `node tests/singcore.test.js`. `tests/sing-demo.js` adds a made-up song and a pretend singer for trying the screen in a browser. The rounded Chinese font loads from Google Fonts when you open the stage.
 
 ## Flashcards
 **Review now** opens a full-screen session. Tap the card to turn it, then swipe left for Again, down for Hard, right for Good or up for Easy. The four buttons do the same and show when the word would come back. On a keyboard, use Space, the arrow keys or 1 to 4, and Z to undo.
 
 - New words go through short steps (1, 6 or 10 minutes) before their first day. After that the wait grows with each good answer.
 - Finishing a review earns 1 shell a word, 5 more for a pearl (five Good or Easy answers in a row), and a scallop for the collection. Extra review never changes when a card comes back and earns nothing.
-- Examples are lines from your own songs, books and saved sentences. New cards a day, hints, pinyin and swiping are in the settings button on the Learn tab.
+- Examples are lines from your own songs, books and saved sentences. New cards a day, hints, pinyin and swiping are in the settings button on the Review tab.
 
 `srs.js` decides when cards come back, `cards.js` and `cards.css` are the screens. Test the timing with `node tests/srs.test.js`.
 
 ## Books
-The authorized **時代華語 1** book is built into Shells and appears automatically under **Learn → Books**. It is stored as the separate `assets/books/shidai-1.shellbook` asset, cached in the browser and by the service worker for offline learning. Google Drive is not needed to access it. You can still import other `.shellbook` files; a scanned PDF can't be read directly.
+The authorized **時代華語 1** book is built into Shells and appears automatically in the **Book** tab. It is stored as the separate `assets/books/shidai-1.shellbook` asset, cached in the browser and by the service worker for offline learning. Google Drive is not needed to access it. You can still import other `.shellbook` files; a scanned PDF can't be read directly.
 
 The bundled book has the permanent ID `shidai-1`. Each lesson's permanent ID is its explicit `id` in the book file, and each vocabulary ID is its exact Traditional Chinese lexicon headword. Keep those IDs unchanged when editing or replacing the book; lesson numbers and display text can change independently. On app startup Shells checks the bundled asset for content changes and refreshes the cached copy without clearing progress. Progress, cards and rewards remain in Shells' separate user data; bump the book's `v` when publishing an improved edition so Drive copies can also recognize it as newer.
 

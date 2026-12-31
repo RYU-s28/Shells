@@ -94,6 +94,8 @@ main:is([data-v=drill],[data-v=lessonEnd]) .finGrid{--face:var(--kCard);grid-tem
 .bkFold{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .22s ease,opacity .22s ease}.bkStop.open>.bkFold{grid-template-rows:1fr;opacity:1}.bkFold>div{overflow:hidden;min-height:0}
 /* in a book the shell stands on the left and everything else, the open part too, runs down beside it */
 .bkPath.side .bkStop{--w:94px;--h:90px;display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--h) + 24px);padding-left:calc(var(--x) + var(--w) + 14px)}.bkPath.side .s-now{--w:112px;--h:107px;--x:21px!important}.side .bkStop.at{min-height:calc(var(--h) + 58px)}
+/* a transform on the row would become what the shell is placed from and make it jump, so only the shell itself moves when pressed */
+.side .bkRow:active{transform:none}.side .bkRow:active .bkShell{transform:translateY(2px)}
 .side .bkRow{position:static;padding:4px 0;min-height:56px;gap:8px}.side .bkRow .bkShell,.side .bkStop.s-now .bkRow .bkShell{position:absolute;left:var(--x);top:12px;width:var(--w);height:var(--h);margin:0}.side .bkStop.at .bkRow .bkShell{top:45px}.side .bkRow .bkWhat>b[lang]{font-size:min(23px,calc((100vw - 240px)/var(--n)))}
 main .bkDots{display:none;color:var(--muted);min-width:40px;min-height:44px;padding:0;margin:0 -10px 0 -7px}.bkStop.open .bkDots{display:grid;place-items:center}
 .side .bkDrop{background:none;border-radius:0;padding:4px 0 10px;margin:0}.bkProg{display:flex;align-items:center;gap:10px}.side .bkProg .bkBar{flex:1 1 0;height:8px;margin:0;background:var(--kTrack)}.bkProg small,.bkStat span{font-size:14.500px;font-weight:600;color:var(--muted);white-space:nowrap}
