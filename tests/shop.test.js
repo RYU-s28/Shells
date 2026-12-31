@@ -33,3 +33,5 @@ assert.equal(S.clean({id:'<b>',k:'pats',at:1,s:'new'}),null);assert.equal(S.clea
 /* two kept bobas can't both be used in one week */
 l=[V('boba','2027-01-05T10:00','used',{ask:T('2027-01-12T10:00')}),V('boba','2027-01-12T09:00')];assert.ok(!S.canUse(l,'boba',T('2027-01-13T10:00')).ok);assert.ok(S.canUse(l,'boba',T('2027-01-18T00:00')).ok);assert.ok(S.canUse(l,'pats',now).ok);
 assert.equal(S.COUPONS.length,9);console.log('all good');
+/* seen by the partner: kept from either copy, but not on to the next use */
+{const a={id:'v9000001',k:'pats',cost:200,at:1,s:'ask',ask:5,t:5},b={...a,seen:9};assert.equal(S.newer(a,b).seen,9);assert.equal(S.newer(b,a).seen,9);assert.equal(S.clean(b).seen,9);assert.ok(!S.newer(b,{...a,s:'new',ask:undefined,t:12}).seen);assert.ok(!S.newer(b,{...a,ask:20,t:20}).seen)}

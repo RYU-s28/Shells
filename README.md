@@ -73,7 +73,8 @@ The bag at the top of Home opens it. Shells buy love coupons and things for the 
 - Prices and limits are the `COUPONS` list in `shoprules.js`. Weeks start on Monday and months on the 1st, both in Taiwan time. A full date day comes back two months after the last one was bought or used
 - A coupon that is kept still counts, so they can't be saved up past the limit
 - Vouchers are in `S.shop` and sync through Drive. If two offline phones both take the last coupon, or spend the same shells, the later unused voucher is given back
-- Partner alerts go to a notification address typed in under My vouchers. It is never in this repo. Without one, the message opens the phone's share sheet
+- **Partner alerts**, under My vouchers, links two accounts: one makes a code, the other types it in. A used voucher or a hug then shows up in the other one's Shells, and the sender sees when it was seen. `partner.js` does it, and `firestore.rules` lets only those two read the alerts. The code works once, for a day
+- In-app alerts show while Shells is open. For a locked phone, an ntfy address can be typed in too. It is never in this repo. Without either, the message opens the phone's share sheet
 - `shop.js` is the pages, `shopart.js` the drawings and `WEAR` items, `shop.css` the look. Test: `node tests/shop.test.js`
 
 ## Run it
@@ -95,7 +96,7 @@ An optional email and password login keeps words, scores, book progress, shells 
 
 1. In [Firebase](https://console.firebase.google.com/), create a project. Google Analytics is not needed.
 2. **Authentication → Sign-in method**: turn on **Email/Password**.
-3. **Firestore Database**: create one in production mode. In **Rules**, paste `firestore.rules` and publish. They let each person open only their own progress.
+3. **Firestore Database**: create one in production mode. In **Rules**, paste `firestore.rules` and publish. They let each person open only their own progress, and linked partners their own alerts. Publish them again whenever that file changes.
 4. **Project settings → Your apps**: add a **Web app** and copy its `apiKey` and `projectId` into `SHELLS_FIREBASE` in `config.js`. Both are public by design.
 5. Create your accounts in Shells. To keep strangers from making accounts, then turn off **Enable create (sign-up)** in **Authentication → Settings → User actions**.
 

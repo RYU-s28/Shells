@@ -1,9 +1,42 @@
 rules_version = '2';
-// Each person can only open their own saved progress. Everything else is closed.
+// Each person can only open their own saved progress, and the two people in a pair their own alerts. Everything else is closed.
 service cloud.firestore {
   match /databases/{db}/documents {
     match /users/{uid} {
       allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Two linked partners. The id is the code one makes and the other types in: it works once, for a day.
+    match /pairs/{code} {
+      function isIn(d) { return request.auth != null && (request.auth.uid == d.a || request.auth.uid == d.b); }
+      function isName(n) { return n is string && n.size() <= 40; }
+
+      allow get: if request.auth != null && (resource == null || resource.data.b == '' || isIn(resource.data));
+      allow create: if request.auth != null && code.matches('^[A-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['a', 'b', 'an', 'bn', 'at'])
+        && request.resource.data.a == request.auth.uid && request.resource.data.b == ''
+        && isName(request.resource.data.an) && request.resource.data.bn == ''
+        && request.resource.data.at == request.time;
+      allow update: if request.auth != null && resource.data.b == '' && resource.data.a != request.auth.uid
+        && request.time < resource.data.at + duration.value(1, 'd')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['b', 'bn'])
+        && request.resource.data.b == request.auth.uid && isName(request.resource.data.bn);
+      allow delete: if isIn(resource.data);
+
+      // What one tells the other. Only the one who gets it can mark it as seen.
+      match /alerts/{id} {
+        function pair() { return get(/databases/$(db)/documents/pairs/$(code)).data; }
+
+        allow read, delete: if isIn(pair());
+        allow create: if isIn(pair()) && pair().b != '' && id.size() <= 60
+          && request.resource.data.keys().hasOnly(['by', 'k', 'at', 'seen'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.k is string && request.resource.data.k.size() <= 20
+          && request.resource.data.at == request.time && request.resource.data.seen == false;
+        allow update: if isIn(pair()) && resource.data.by != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
+          && request.resource.data.seen == true;
+      }
     }
   }
 }

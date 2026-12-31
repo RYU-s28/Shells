@@ -32,8 +32,10 @@ const SHOP=(()=>{
  function canUse(list,k,now=Date.now()){const c=of(k);if(!c?.max||c.per==='two')return{ok:true};const from=start(c.per,now);return live(list,k).filter(v=>v.ask>=from).length<c.max?{ok:true}:{ok:false,when:next(c.per,now)}}
  const spent=(list,own={})=>list.reduce((n,v)=>n+(v.s==='void'?0:v.cost),0)+Object.values(own).reduce((n,o)=>n+(+o.cost||0),0);
  /* one voucher from two devices: the later change wins, and used stays used */
- const newer=(a,b)=>a.s==='used'&&b.s!=='used'?a:b.s==='used'&&a.s!=='used'?b:(b.t||0)>(a.t||0)?b:a;
- const clean=v=>{const c=of(v?.k),n=x=>Number.isFinite(+x)&&+x>0?+x:0;return c&&/^[a-z0-9]{6,24}$/.test(v.id)&&n(v.at)&&['new','ask','used','void'].includes(v.s)?{id:v.id,k:c.id,cost:Math.min(1e5,n(v.cost)),at:n(v.at),s:v.s,t:n(v.t),...n(v.ask)?{ask:n(v.ask)}:{},...n(v.used)?{used:n(v.used)}:{}}:null};
+ const pick=(a,b)=>a.s==='used'&&b.s!=='used'?a:b.s==='used'&&a.s!=='used'?b:(b.t||0)>(a.t||0)?b:a;
+ /* seen is when the partner saw it. It stays with that use of the voucher */
+ const newer=(a,b)=>{const v=pick(a,b),l=[a,b].filter(x=>x.seen&&x.ask===v.ask).map(x=>x.seen);return l.length?{...v,seen:Math.min(...l)}:v};
+ const clean=v=>{const c=of(v?.k),n=x=>Number.isFinite(+x)&&+x>0?+x:0;return c&&/^[a-z0-9]{6,24}$/.test(v.id)&&n(v.at)&&['new','ask','used','void'].includes(v.s)?{id:v.id,k:c.id,cost:Math.min(1e5,n(v.cost)),at:n(v.at),s:v.s,t:n(v.t),...n(v.ask)?{ask:n(v.ask)}:{},...n(v.used)?{used:n(v.used)}:{},...n(v.ask)&&n(v.seen)?{seen:n(v.seen)}:{}}:null};
  /* Two phones that were offline can each buy the last one. Every device comes to the same answer: the later, unused one is given back.
     earned is every shell ever earned. Returns the vouchers that were given back */
  function settle(list,own,earned,now=Date.now()){const back=[],off=v=>{v.s='void';v.t=Math.max(now,(v.t||0)+1);back.push(v)},by=(a,b)=>a.at-b.at||(a.id<b.id?-1:1);

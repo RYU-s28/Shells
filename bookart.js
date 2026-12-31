@@ -10,7 +10,7 @@ pips:'<g class="kDot"><ellipse cx="0" cy="0" rx="4.500" ry="2.800"/><ellipse cx=
 tea:(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse class="kSh" cx="4" cy="60" rx="34" ry="6"/><path stroke="#e2316b" stroke-width="7" stroke-linecap="round" d="M7-24 15-52"/><path fill="#f6d7b0" d="M-26-14H26L20 54Q19 60 13 60H-13Q-19 60-20 54Z"/><path fill="#fff" opacity=".55" d="M-26-14H-17L-12 60H-13Q-19 60-20 54Z"/><path fill="#fff" opacity=".7" d="M-24.500 0H24.500L25.500-14H-25.500Z"/><rect x="-31" y="-23" width="62" height="11" rx="5.500" fill="#ff9db8"/><g fill="#5b2a20"><circle cx="-10" cy="22" r="4.600"/><circle cx="3" cy="17" r="4.600"/><circle cx="12" cy="28" r="4.600"/><circle cx="-3" cy="32" r="4.600"/><circle cx="-12" cy="41" r="4.600"/><circle cx="8" cy="43" r="4.600"/><circle cx="-1" cy="50" r="4.600"/></g></g>`,
 /* the same hermit crab and fan shell as on Home, this time with a book */
 inner:svg=>svg.replace(/^<svg[^>]*>|<\/svg>$/g,''),
-reader:(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${BA.inner(crab('book'))}</g>`,
+reader:(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${BA.inner(dress(crab('book'),S.shop?.wear))}</g>`,
 shell:(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${BA.inner(shoreShell)}</g>`,
 pop:(x,y,r=0)=>`<path class="kPop" transform="translate(${x} ${y}) rotate(${r})" d="M-9-3-14-11M0-6 0-16M9-3 14-11"/>`,
 /* sea and sand from left to right; the sand is higher on the right */
