@@ -7,7 +7,7 @@ Listen → sing → understand the lyrics → remember the words → use them in
 - **Home**: streak, shells, the next song, a daily quest and the song path (Shore, Shallows, Deep water, Sunset Bay, Moonlight Lagoon, Pearl Paradise and Midnight Ocean)
 - **Practice**: opened from a song's three dots, its sheet on Home, or **Continue practicing** in Music, with synced lyrics, counted line repeats, replay, speed, saved lines and line study. **Options** sets pinyin, English, highlighting, repeats, pauses, singer fading, shadowing and more, and is remembered
 - **Music**: **Songs** in their shell numbers, with instant search (Chinese, pinyin or artist) and sorting; **Favorites**, filled by the hearts; and **Playlists** with your own names, covers and order. Tapping a song plays it in the bar above the tabs; its three dots hold Sing, Practice, playlists and editing. `music.js` and `music.css` are this tab
-- **Book**: opens your textbook straight on its lessons, 時代華語 1 unless you used another one last. The books button at the top left lists your books, saved pages and importing
+- **Book**: opens your textbook straight on its lessons, 時代華語 1 unless you used another one last. The books button at the top left lists your books and saved pages
 - **Review**: today's cards in three views. **All** has every word and the extra review, **Songs** the words you saved from songs, and **Books** your textbooks with their lessons
 - **Me**: your name, day or night, this week, Karaoke scores, recordings, saved words, shells and daily goal. **Progress** has week, month and all-time numbers, vocabulary, song mastery and the 14-week calendar. The gear opens Settings, with Google Drive. `me.js` and `me.css` are these screens
 
@@ -41,7 +41,7 @@ Shells turns dark at 6 PM and light again at 6 AM, by the clock on your device. 
 `srs.js` decides when cards come back, `cards.js` and `cards.css` are the screens. Test the timing with `node tests/srs.test.js`.
 
 ## Books
-The authorized **時代華語 1** book is built into Shells and appears automatically in the **Book** tab. It is stored as the separate `assets/books/shidai-1.shellbook` asset, cached in the browser and by the service worker for offline learning. Google Drive is not needed to access it. You can still import other `.shellbook` files; a scanned PDF can't be read directly.
+The authorized **時代華語 1** book is built into Shells and appears automatically in the **Book** tab. It is stored as the separate `assets/books/shidai-1.shellbook` asset, cached in the browser and by the service worker for offline learning. Google Drive is not needed to access it. There is no import or remove button: books are added as assets.
 
 The bundled book has the permanent ID `shidai-1`. Each lesson's permanent ID is its explicit `id` in the book file, and each vocabulary ID is its exact Traditional Chinese lexicon headword. Keep those IDs unchanged when editing or replacing the book; lesson numbers and display text can change independently. On app startup Shells checks the bundled asset for content changes and refreshes the cached copy without clearing progress. Progress, cards and rewards remain in Shells' separate user data; bump the book's `v` when publishing an improved edition so Drive copies can also recognize it as newer.
 
