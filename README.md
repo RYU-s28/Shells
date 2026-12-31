@@ -53,6 +53,8 @@ Only include textbooks in this public repository when you own them or have permi
 - Each lesson is a path of dialogues, reading, speaking and a lesson review, and every part is open from the start. Dialogues have tappable words, pinyin and English on their own, speeds, and **Try a role**, alone or with a friend. **Words** opens as flashcards, seven new ones at a time
 - Lines are read by the device's own voice. Speaking uses the browser's speech recognition, and without it you confirm that you said the line
 - A word has one card and one schedule, wherever you meet it. Its sheet lists the lessons, songs, saved sentences and your own sentences it is in, and learning it in a song counts for the lesson
+- **Skip**, beside **Explore lesson**, is for lessons someone already knows: the mock exam, and 95% or more marks the whole lesson as completed (`done['1.v.out']`). A lower score changes nothing. It gives the test's shells only, and the words stay to be learned
+- Speaking can be skipped anywhere, but a step with skipped speaking isn't finished until those lines are said. Each end screen offers just the skipped ones
 - **Shells**, each given once: dialogue 15, vocabulary set 25, grammar 20, speaking 30, lesson test 50 (80% or more), perfect test 100, whole lesson mastered 100, whole book 500, and 10 for the first review of a day. `WINS` in `books.js` sets them
 
 `books.js` is the shelf, lessons, dialogues, reading and speaking, `lesson.js` the exercises, quiz, mock exam and writing, `bookart.js` the drawings and `books.css` the look.

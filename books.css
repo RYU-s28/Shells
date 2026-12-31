@@ -117,7 +117,7 @@ main .bkShore.under{opacity:1}
 @media(max-width:400px){.bkStat{gap:5px}.bkStat span{font-size:13.500px;letter-spacing:-.01em}.bkStat>svg{width:22px}main .bkStat .plain{font-size:15px}}
 @media(max-width:385px){.bkStat{gap:4px}.bkStat>svg{width:19px}.bkStat span,.bkProg small{font-size:13px}main .bkStat .plain{font-size:14.500px}}
 @media(max-width:350px){.bkStat{gap:4px}.bkStat>svg{width:19px}.bkStat span{font-size:12.500px}main .bkStat .plain{font-size:14px}}
-main .side .primary.bkCta{width:100%;margin-bottom:0}main .bkLook{width:100%;min-height:44px;color:var(--fg);font-weight:800;font-size:16.500px}.bkLook u,.bkPast u,.bkPair u{text-underline-offset:5px;text-decoration-thickness:1.500px}
+main .side .primary.bkCta{width:100%;margin-bottom:0}main .bkLooks{display:flex;justify-content:center;gap:26px}main .bkLooks .bkLook{width:auto;white-space:nowrap;padding-inline:4px}main .bkLook{width:100%;min-height:44px;color:var(--fg);font-weight:800;font-size:16.500px}.bkLook u,.bkPast u,.bkPair u{text-underline-offset:5px;text-decoration-thickness:1.500px}
 .bkFoot .bkUp,.fin .bkUp{margin:2px 0 8px;text-align:center;font-size:16px;font-weight:600;color:var(--muted)}.bkUp b{color:var(--fg)}
 main .bkPast,main .bkPair .plain{min-height:44px;color:var(--muted);font-size:16px;font-weight:700;width:100%}.bkPair{display:flex}main .bkPair .plain{flex:1 1 0;width:auto}main .bkPair .plain:first-child{color:var(--fg)}
 main .fin>.finX{position:absolute;left:8px;right:auto;margin:0;width:48px;top:calc(8px + env(safe-area-inset-top));z-index:5;min-width:48px;min-height:48px;padding:0;color:var(--fg)}

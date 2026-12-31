@@ -1,7 +1,7 @@
 'use strict';
 /* Exercises for a textbook lesson: grammar, the quiz, the mock exam and writing. One screen, V.drill, shows them all.
    An item is {k,q,o,a}: pick and fill choose from o, order builds a sentence from t, hear plays z first, say is spoken. */
-const PASS=80;
+const PASS=80,SKIP_AT=95;
 const mix=(o,a)=>{const v=o[a],l=shuffle(o);return{o:l,a:l.indexOf(v)}};
 /* wrong answers never share a meaning word with the right one, so only one answer fits */
 const gist=t=>new Set(t.toLowerCase().match(/[a-z’']{3,}/g)||[t]);
@@ -19,6 +19,9 @@ function startDrill(kind,x){const b=bookBy(x.b),l=lessonBy(b,x.n);let items;
 /* a place that was kept goes on without asking again */
 const examDoor=x=>openSheet(`<div class="center"><h2>Mock exam</h2><p>Listening, vocabulary, grammar and reading for the whole lesson. No hints, and the answers come at the end.</p><button class="primary wide" data-a="exGo" data-b="${x.b}" data-n="${x.n}">Start the exam</button></div>`,'wordSheet');
 act.exGo=d=>{close();startDrill('exam',{b:d.b,n:+d.n,s:'v'})};
+/* the skip test: the mock exam, taken before the lesson. SKIP_AT or more finishes the lesson, less changes nothing */
+act.bkTestOut=d=>openSheet(`<div class="center"><h2>Already know Lesson ${+d.n}?</h2><p>Pass the mock exam to complete it.</p><button class="primary wide" data-a="bkOutGo" data-b="${esc(d.b)}" data-n="${+d.n}">Take the test</button><button class="plain wide" data-a="close">Not now</button></div>`,'wordSheet');
+act.bkOutGo=d=>{close();exitTo='book';const x={b:d.b,n:+d.n,s:'v'};if(!resumePart(x,'out'))startDrill('exam',{...x,out:1})};
 const hearItem=()=>{const q=R.items?.[R.i];if(q?.k==='hear'){hush();sayOut(q.z,bkSet.rate).then(ok=>ok===null&&noVoice())}};
 act.exHear=()=>hearItem();
 const markIn=(z,m)=>m&&z.includes(m)?esc(show(z)).replace(esc(show(m)),x=>`<mark>${x}</mark>`):esc(show(z));
@@ -37,8 +40,8 @@ function itemHTML(q,g){if(q.k==='fill'){const[a,z]=q.zh.split('___');return`<h2 
 V.drill=()=>{const b=bookBy(R.b),l=lessonBy(b,R.n);if(!R.items||!l)return R={v:'book'},V.book();if(R.end)return drillEnd(b,l);const q=R.items[R.i],p=partBy(l,R.s),g=R.kind==='gram'?p.d.grammar[q.g]:null,exam=R.kind==='exam',can=q.k==='order'?R.tray.length===q.t.length:q.k==='say'?R.state:R.pick!=null;if(q.k==='order'&&R.bitsOf!==R.i){R.bitsOf=R.i;do R.bits=shuffle(q.t.map((_,i)=>i));while(R.bits.every((x,i)=>x===i))}
 /* a new pattern gets a page of its own before its first question */
 const meet=g&&q.first&&!q.again&&R.met!==R.i,at=`${R.b}:${R.n}.`,pay=g?wons()[at+R.s+'.gram']?0:WINS.gram[0]:(wons()[at+'test']?0:WINS.test[0])+(wons()[at+'perfect']?0:WINS.perfect[0]);
-return`<header class="bkHead drill"><button class="plain" data-a="exLeave" aria-label="Back">${ic('x',28)}</button><div><small>${R.i+1} / ${R.items.length}</small>${meter((R.i+(R.state?1:.4))/R.items.length)}</div>${R.kind!=='quiz'&&pay?shellPill('+'+pay,`Worth up to ${pay} shells`):shellPill(shellCount(),shellCount()+' shells')}</header>
-<div class="bkTitle"><h1>${g?zhPart(g.title):{quiz:'Quiz',exam:'Mock exam'}[R.kind]}${ART.pop()}</h1>${g?pageBtn(R.b,R.n,R.s+'.gram',`Grammar · ${p.d.title}`):`<span class="bkChip part">${q.part}</span>`}</div>
+return`<header class="bkHead drill"><button class="plain" data-a="exLeave" aria-label="Back">${ic('x',28)}</button><div><small>${R.i+1} / ${R.items.length}</small>${meter((R.i-(R.skips?.length||0)+(R.state?1:.4))/R.items.length)}</div>${R.kind!=='quiz'&&pay?shellPill('+'+pay,`Worth up to ${pay} shells`):shellPill(shellCount(),shellCount()+' shells')}</header>
+<div class="bkTitle"><h1>${g?zhPart(g.title):R.out?'Skip test':{quiz:'Quiz',exam:'Mock exam'}[R.kind]}${ART.pop()}</h1>${g?pageBtn(R.b,R.n,R.s+'.gram',`Grammar · ${p.d.title}`):`<span class="bkChip part">${q.part}</span>`}</div>
 ${meet?`${ruleCard(g)}<footer class="bkFoot"><button class="primary" data-a="exMeet">Try it</button></footer>`:`${g?R.rule?ruleCard(g):`<button class="plain bkRuleBtn" data-a="exRule">${ic('book',20)}See the pattern</button>`:''}<div class="bkItem">${itemHTML(q,q.first?g:null)}</div>
 <footer class="bkFoot drill">${R.state&&!exam?niceBox(q,g):''}<button class="primary" data-a="exCheck" ${can?'':'disabled'}>${R.state||q.k==='say'?'Continue':exam?'Next':'Check'}</button>${q.k==='say'&&!R.state?'<button class="plain wide bkSkip" data-a="exSkip">Skip for now</button>':''}<div class="bkShore">${ART.star()}</div></footer>`}`};
 /* the crab says why, or what it should have been */
@@ -50,18 +53,20 @@ act.exRule=()=>{R.rule=true;render(true)};act.exPick=d=>{if(R.state)return;R.pic
 act.exAdd=d=>{if(!R.tray.includes(+d.i))R.tray.push(+d.i);render(true)};act.exBack=d=>{R.tray.splice(+d.i,1);render(true)};act.exTip=()=>{R.tip=true;render(true)};
 const isRight=q=>q.k==='order'?[q.t.join(''),...q.alt||[]].includes(R.tray.map(i=>q.t[i]).join('')):R.pick===q.a;
 act.exSay=(d,b)=>{hush();const me=R,i=R.i,q=R.items[i];listen(b,h=>{if(R!==me||R.i!==i)return;const r=score(txt(q),h);R.heard=r.ok;R.said=verdict(r);R.tip=true;logSay(r.s>=GOOD);if(r.s>=GOOD)R.state='ok';render(true)})};
-act.exSaid=()=>{R.state='ok';R.said='Nice!';render(true)};act.exSkip=()=>nextItem();
+act.exSaid=()=>{R.state='ok';R.said='Nice!';render(true)};act.exSkip=()=>{(R.skips??=[]).push(R.items[R.i]);nextItem()};
+/* only the spoken questions that were skipped */
+act.exSkipped=()=>{Object.assign(R,{items:R.skips,skips:[],i:0,end:null,met:null,bitsOf:null});render()};
 act.exCheck=()=>{const q=R.items[R.i];if(R.state)return nextItem();const ok=isRight(q),yours=q.k==='order'?R.tray.map(i=>q.t[i]).join('')+q.end:q.o[R.pick];if(ok){if(!q.again)R.right++}else{if(!q.again)R.miss.push({q,yours});if(R.kind==='gram')R.items.push({...q,again:1,first:false,...q.k==='order'?{}:mix(q.o,q.a)})}
  if(R.kind==='exam')return nextItem();R.state=ok?'ok':'no';if(q.k==='order'||q.k==='fill'){hush();sayOut(answerOf(q),bkSet.rate)}render(true)};
 function nextItem(){stopRec();hush();Object.assign(R,{i:R.i+1,pick:null,tray:[],state:'',tip:false,said:'',heard:null,rule:false});if(R.i>=R.items.length)endDrill();render();hearItem()}
-function endDrill(){const x=R,score100=Math.round(100*x.right/x.all),lid=lessonId(lessonBy(bookBy(x.b),x.n));let shells=0;if(x.kind==='gram')shells=finishStep(x.b,x.n,x.s+'.gram',true);else{const d=prog(x.b).done;if(score100>=PASS)d[lid+'.v.pass']??=Date.now();if(score100===100)d[lid+'.v.perfect']??=Date.now();const best=prog(x.b).best??={},k=lid+'.'+x.kind;best[k]=Math.max(best[k]||0,score100);save();shells=finishStep(x.b,x.n,'v.'+x.kind,true)}
+function endDrill(){const x=R,score100=Math.round(100*x.right/x.all),lid=lessonId(lessonBy(bookBy(x.b),x.n));let shells=0;if(x.kind==='gram'){if(!x.skips?.length)shells=finishStep(x.b,x.n,x.s+'.gram',true)}else if(!x.out||score100>=SKIP_AT){const d=prog(x.b).done;if(x.out)d[lid+'.v.out']??=Date.now();if(score100>=PASS)d[lid+'.v.pass']??=Date.now();if(score100===100)d[lid+'.v.perfect']??=Date.now();const best=prog(x.b).best??={},k=lid+'.'+x.kind;best[k]=Math.max(best[k]||0,score100);save();shells=finishStep(x.b,x.n,'v.'+x.kind,true)}
  x.end={score:score100,shells,secs:Math.round((Date.now()-x.t0)/1000)}}
-function drillEnd(b,l){const e=R.end,gram=R.kind==='gram',cell=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`,parts=['Listening','Vocabulary','Grammar','Reading'].map(p=>[p,R.items.filter(q=>q.part===p).length,R.miss.filter(m=>m.q.part===p).length]).filter(p=>p[1]);
-return bkHead(gram?'Grammar':R.kind==='quiz'?'Quiz':'Mock exam','bkExit','','<i></i>','x')+`<section class="bkHero end"><div class="bkScene">${ART.hero()}</div><h1>${gram?'Grammar done!':e.score===100?'Perfect!':e.score>=PASS?'You passed!':'Good practice'}</h1></section><div class="finGrid">${gram?'':cell(e.score+'%','score')}${cell(`${Math.floor(e.secs/60)}:${pad(e.secs%60)}`,'time')}${cell(`${coin(21)}+${e.shells}`,'shells')}</div>
-${R.kind==='exam'?`<div class="bkBreak">${parts.map(([p,n,m])=>`<div><span>${p}</span>${meter((n-m)/n)}<b>${n-m}/${n}</b></div>`).join('')}</div>`:''}${!gram&&e.score<PASS?`<p>You need ${PASS}% to pass.</p>`:''}
+function drillEnd(b,l){const e=R.end,gram=R.kind==='gram',skip=gram&&!stepDone(b,l,partBy(l,R.s),'gram')&&R.skips?.length||0,out=R.out,passed=out&&e.score>=SKIP_AT,need=out?SKIP_AT:PASS,cell=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`,parts=['Listening','Vocabulary','Grammar','Reading'].map(p=>[p,R.items.filter(q=>q.part===p).length,R.miss.filter(m=>m.q.part===p).length]).filter(p=>p[1]);
+return bkHead(gram?'Grammar':R.kind==='quiz'?'Quiz':out?'Skip test':'Mock exam','bkExit','','<i></i>','x')+`<section class="bkHero end"><div class="bkScene">${ART.hero()}</div><h1>${skip?'Almost done!':gram?'Grammar done!':passed?'You know this lesson!':out?'Not yet':e.score===100?'Perfect!':e.score>=PASS?'You passed!':'Good practice'}</h1></section><div class="finGrid">${gram?'':cell(e.score+'%','score')}${cell(`${Math.floor(e.secs/60)}:${pad(e.secs%60)}`,'time')}${cell(`${coin(21)}+${e.shells}`,'shells')}</div>
+${R.kind==='exam'?`<div class="bkBreak">${parts.map(([p,n,m])=>`<div><span>${p}</span>${meter((n-m)/n)}<b>${n-m}/${n}</b></div>`).join('')}</div>`:''}${skip?`<p>You skipped ${skip} speaking ${skip===1?'question':'questions'}, so this step isn’t finished yet.</p>`:passed?`<p>Lesson ${l.n} is marked as completed.</p>`:!gram&&e.score<need?`<p>${out?'You didn’t pass this time, so nothing has changed.':`You need ${need}% to pass.`}</p>`:''}
 ${R.miss.length&&!gram?`<h2>To look at again</h2>${R.miss.map(({q,yours})=>`<div class="bkMiss"><small>${esc(q.big?show(q.big):q.k==='hear'?q.zh?'What you heard':show(q.z):q.k==='fill'||q.k==='order'?q.en:q.q)}</small><p class="yes" ${HAN.test(answerOf(q))?'lang="zh-Hant"':''}>${esc(show(answerOf(q)))}</p><p class="no">${esc(show(yours))}</p></div>`).join('')}`:''}
-<footer class="bkFoot">${onward(true)}${gram?'':`<button class="plain wide" data-a="exAgain">Try again</button>`}</footer>`}
-act.exAgain=()=>startDrill(R.kind,{b:R.b,n:R.n,s:R.s});
+<footer class="bkFoot">${skip?`<button class="primary" data-a="exSkipped">Say the skipped ${skip===1?'one':'ones'}</button>${onward(false)}`:out&&!passed?`<button class="primary" data-a="bkBegin" data-b="${b.id}" data-n="${l.n}">Learn this lesson</button>`:onward(true)}${gram||passed?'':`<button class="plain wide" data-a="exAgain">Try again</button>`}</footer>`}
+act.exAgain=()=>startDrill(R.kind,{b:R.b,n:R.n,s:R.s,...R.out?{out:1}:{}});
 act.exLeave=()=>act.bkExit();
 
 /* ---------- writing ---------- */
@@ -79,7 +84,7 @@ const lessonSteps=(b,l)=>partsOf(l).flatMap(p=>p.steps.map(s=>({p,k:s[0],key:p.k
 function resumeAt(b,l){const a=lessonSteps(b,l),i=Math.max(0,a.findIndex(x=>x.key===prog(b.id).pos?.[lessonId(l)]));return[...a.slice(i),...a.slice(0,i)].find(x=>!x.ok)||null}
 /* which activity is on the screen */
 function hereNow(){if(R.v==='session'){const s=R.ret?.study,k=R.ret?.step;return s&&k?{b:s[0],n:s[1],key:k.join('.')}:null}
- const k={dialog:R.s+'.listen',role:R.s+'.role',read:'r.read',ink:'r.write',speakup:'s.say',drill:R.kind==='gram'?R.s+'.gram':'v.'+R.kind}[R.v];return k?{b:R.b,n:R.n,key:k}:null}
+ const k={dialog:R.s+'.listen',role:R.s+'.role',read:'r.read',ink:'r.write',speakup:'s.say',drill:R.kind==='gram'?R.s+'.gram':R.out?'v.out':'v.'+R.kind}[R.v];return k?{b:R.b,n:R.n,key:k}:null}
 const afterThis=h=>{const b=bookBy(h.b),a=lessonSteps(b,lessonBy(b,h.n));return a.slice(a.findIndex(x=>x.key===h.key)+1).find(x=>!x.ok)||null};
 /* the way on, under every activity. Not finished yet: a quiet way past it */
 function onward(done,c=''){const h=hereNow();if(!h)return'';if(!done)return`<button class="plain bkPast" data-a="bkOn"><u>Skip for now</u></button>`;const x=afterThis(h);return`<p class="bkUp">Next: <b>${x?`${x.p.d?x.p.sub+' · ':''}${x.en}`:'Lesson '+h.n+' finish'}</b></p><button class="primary ${c}" data-a="bkOn">Continue</button>`}
