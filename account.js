@@ -61,6 +61,8 @@ act.acLogin=()=>acSheet(ls('shells-owner')||!acHas()?'in':'up',acWho?.email||'')
 const acBad=t=>{const e=$('#acBad');if(e)e.textContent=t};
 form.acIn=async f=>{const b=f.querySelector('.primary'),up=f.dataset.m==='up',email=$('#acMail').value.trim(),password=$('#acPass').value,t=b.textContent;if(b.disabled)return;b.disabled=true;b.textContent='One moment…';acBad('');
  try{const j=await acPost(AC_ID+(up?':signUp':':signInWithPassword'),JSON.stringify({email,password,returnSecureToken:true})),me={uid:j.localId,email:j.email||email,rt:j.refreshToken,id:j.idToken,sec:j.expiresIn},owner=ls('shells-owner');
+  /* a new phone's settings give way to the account's */
+  if(!up&&owner!==me.uid&&!acHas())S.setMod=0;
   if(owner===me.uid||!acHas())return await acEnter(me,!!owner&&owner!==me.uid);
   if(owner)return acAsk(me,'This phone has someone else’s progress','It will be replaced here by yours. Theirs stays in their account.',[['Use mine',true]]);
   if(up)return await acEnter(me,false);

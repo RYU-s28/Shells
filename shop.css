@@ -1,13 +1,9 @@
-/* Shell Shop, My vouchers and the two ways in on Home */
+/* Shell Shop, My vouchers and the shop button on Home */
 body{--shSky:#ffd9df;--shSea:#4fb7b8;--shLine:#bfe9e6;--shSand:#fbdcae;--shEdge:#fff6ea;--shSh:#c98f5c;--shPill:#f9e3ea;--shPillT:#6d3b51;--shCard:#fffdfd;--shLineC:#e9d5dc;--shTab:#f7e6ef}
 body.dark{--shSky:#4b2f86;--shSea:#35286e;--shLine:#5f55a6;--shSand:#7a569f;--shEdge:#9a78bf;--shSh:#3c2461;--shPill:#6a4273;--shPillT:#f7e4f5;--shCard:#401d46;--shLineC:#6a3d70;--shTab:#371739}
 /* ---------- Home ---------- */
 .hCount{align-items:center}
 .hShop{min-height:44px;padding:6px 14px 6px 11px;gap:7px;border-radius:24px;background:#f9c3d8;color:var(--hink);font-size:19px;font-weight:900;box-shadow:none;margin:-4px -4px -4px 0}.hShop svg{color:#d3126a}.dark .hShop{background:#5a2a5c}.dark .hShop svg{color:#ff5ca6}
-.hStall{position:absolute;z-index:1;right:14px;bottom:166px;width:70px;height:55px;min-height:0;padding:0;background:none;box-shadow:none;border-radius:18px;transform-origin:60% 92%}.hStall svg{width:100%;height:100%;display:block}.hStall:active{transform:scale(.95)}.hStall.hop{animation:shHop .33s ease-out}
-@keyframes shHop{35%{transform:translateY(-7px) scale(1.06,1.03)}70%{transform:translateY(0) scale(1.05,.95)}}
-.sIn{fill:#8c4a3a}.sLamp{fill:#ffe9b8}.dark .sIn{fill:#ffb648}.dark .sGoods{opacity:.75}.dark .sLamp{fill:#fffbe6}.dark .hStall svg{filter:drop-shadow(0 0 7px #ffb64870)}
-.hero .py2{line-height:23.800px;max-width:calc(100% - 72px);font-size:clamp(12.500px,calc((min(100vw,640px) - 112px)/(var(--l)*.53)),17px)}
 /* ---------- the shop ---------- */
 .shHead{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:4px;margin:-6px 0 10px -8px}.shHead h1{font-size:27px;margin:0}.shHead button{color:var(--fg);padding:0;min-width:44px}
 .shPurse{display:inline-flex;align-items:center;gap:7px;font-size:23px;letter-spacing:-.02em}.shPurse svg,.shPrice svg{color:#ff5c93}
@@ -31,5 +27,5 @@ body.dark{--shSky:#4b2f86;--shSea:#35286e;--shLine:#5f55a6;--shSand:#7a569f;--sh
 .shBuy h2{margin:12px 0 0;font-size:27px}.shBuy b[lang]{font-size:18px;color:var(--muted)}.shBuy p{margin:6px 0 10px}.shBuy .shPic{width:min(270px,76%);margin:0 auto;clear:both}.shBuy .shPic.wear{padding:12px 40px}.shBuy .hugArt{position:static;height:auto;aspect-ratio:240/184;border-radius:22px;display:block}.shBuy .got{animation:shGot .5s ease-out}@keyframes shGot{from{transform:scale(.7) rotate(-8deg);opacity:0}60%{transform:scale(1.05) rotate(2deg);opacity:1}}.shBuy ol{margin:0 0 12px;padding-left:22px;color:var(--muted)}.shBuy .primary svg{margin-left:2px}
 .shSum{margin:0 0 12px;background:var(--shPill);border-radius:18px;padding:6px 16px}.shSum div{display:flex;justify-content:space-between;align-items:center;padding:6px 0}.shSum dt{color:var(--shPillT)}.shSum dd{margin:0;font-weight:900;font-size:19px;display:flex;align-items:center;gap:5px;color:var(--fg)}.shSum svg{color:#ff5c93}
 .shHearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:60}.shHearts svg{position:absolute;bottom:-34px;opacity:0;animation:shRise 2.1s ease-out both}@keyframes shRise{0%{transform:scale(var(--s));opacity:0}12%{opacity:1}100%{transform:translateY(-82vh) scale(var(--s)) rotate(var(--r));opacity:0}}
-@media(prefers-reduced-motion:reduce){.hugHearts,.hStall.hop,.shBuy .got{animation:none}}
+@media(prefers-reduced-motion:reduce){.hugHearts,.shBuy .got{animation:none}}
 @media(min-width:560px){.shHug>div{right:60px}}

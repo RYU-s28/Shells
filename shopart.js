@@ -1,5 +1,5 @@
 'use strict';
-/* Drawings for Shell Shop: the stall on the hill, the hug, the coupon tickets and what the crab can wear.
+/* Drawings for Shell Shop: the hug, the coupon tickets and what the crab can wear.
    They all use the one hermit crab from songs.js, with another face, shell or pose. */
 Object.assign(P,{bag:'<path d="M5 8h14l1 11.500a1.800 1.800 0 0 1-1.800 2H5.800a1.800 1.800 0 0 1-1.800-2Z"/><path d="M8.500 11V6.500a3.500 3.500 0 0 1 7 0V11M9.500 15q2.500 2 5 0"/>'});
 const SA={
@@ -36,10 +36,6 @@ const ticket=(k,c='')=>`<svg class="ticket ${c}" viewBox="0 0 214 128" preserveA
 /* the free hug on top. Its sky, sea and sand follow day and night in shop.css */
 const hugArt=()=>`<svg class="hugArt" viewBox="0 0 364 184" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><rect class="gSky" x="-20" y="-60" width="900" height="250"/><g class="gDay"><circle cx="236" cy="18" r="13" fill="#ffd08f"/><path fill="#fff" opacity=".8" d="M12 34q2-10 12-9 6-12 20-7 12-4 15 7 12 0 12 9ZM286 26q2-9 12-8 6-10 18-6 12-6 18 5 14-1 14 9Z"/></g><g class="gNight">${SA.stars([[24,22,1.500],[66,14,2],[112,12,1.300],[44,38,1.200],[196,24,1.500],[274,22,1.700],[340,36,1.400]])}${SA.moon(240,20,.95)}</g><path class="gSea" d="M-20 104Q80 98 180 104T900 102V200H-20Z"/><path class="gLine" d="M250 118h16M320 112h18M8 120h14M196 126h12"/><path class="gSand" d="M-20 142Q60 128 170 138T372 132 900 134V200H-20Z"/><path class="gEdge" d="M-20 142Q60 128 170 138T372 132 900 134"/>
 <ellipse class="gShade" cx="98" cy="153" rx="84" ry="8"/>${SA.crab(137,50,.47,{flip:1})}${SA.crab(66,68,.385)}<g class="hugHearts">${SA.heart(120,38,1.450)}${SA.heart(94,46,.85,-14,'#f0578f')}${SA.heart(141,54,.75,12,'#f0578f')}</g><g transform="translate(158 152) scale(.3)">${BA.inner(shoreShell)}</g></svg>`;
-/* the stall on the pink water behind the crab */
-const stall=()=>`<svg viewBox="0 0 84 66" aria-hidden="true"><ellipse cx="50" cy="60" rx="29" ry="3.500" fill="#5b1238" opacity=".22"/>
-<path fill="#a8683f" d="M27 24H31V60H27ZM69 24H73V60H69Z"/><rect class="sIn" x="31" y="24" width="38" height="20"/><g class="sGoods"><path fill="#ff9dba" d="M34 44a5 5 0 0 1 10 0Z"/><path fill="#fff1d6" d="M46 44a4.500 4.500 0 0 1 9 0Z"/><path fill="#ff7fa6" d="M57 44a5 5 0 0 1 10 0Z"/></g><circle class="sLamp" cx="50" cy="31" r="3"/><path fill="#c98754" d="M24 43H76V60H24Z"/><path fill="#e2a671" d="M22 41H78V46H22Z"/><path stroke="#a8683f" stroke-width="1" d="M24 53H34M66 53H76"/><rect x="33" y="47.500" width="34" height="10.500" rx="2.500" fill="#fff1d6"/><text x="50" y="55.800" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.500" fill="#7c2a4a">Shop</text>
-<path fill="#ff7fa6" d="M50 5C36 5 24 12 20 26H80C76 12 64 5 50 5Z"/><path fill="#fff" d="M42 5.600C35 9 32 17 31.500 26H42.500C43 17 44.500 9 48 5ZM58 5.600C65 9 68 17 68.500 26H57.500C57 17 55.500 9 52 5Z"/><path fill="#ff7fa6" d="M20 25.500H32A6 6 0 0 1 20 25.500ZM44 25.500H56A6 6 0 0 1 44 25.500ZM68 25.500H80A6 6 0 0 1 68 25.500Z"/><path fill="#fff" d="M32 25.500H44A6 6 0 0 1 32 25.500ZM56 25.500H68A6 6 0 0 1 56 25.500Z"/><circle cx="50" cy="4.500" r="3" fill="#e11466"/></svg>`;
 
 /* ---------- what the crab wears ---------- */
 /* colors in the order of the shell's own: light, stripe, highlight, line */

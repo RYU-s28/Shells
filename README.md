@@ -68,7 +68,7 @@ The path itself is the `PATH` list in `songs.js`. Stars, shells and quests are i
 
 ## Shell Shop
 
-The bag in the header and the stall behind the crab on Home both open it. Shells buy love coupons and things for the crab to wear. The Emergency Hug is always free.
+The bag at the top of Home opens it. Shells buy love coupons and things for the crab to wear. The Emergency Hug is always free.
 
 - Prices and limits are the `COUPONS` list in `shoprules.js`. Weeks start on Monday and months on the 1st, both in Taiwan time. A full date day comes back two months after the last one was bought or used
 - A coupon that is kept still counts, so they can't be saved up past the limit
@@ -86,6 +86,9 @@ npm start
 Then open http://localhost:4178. Use Chrome for pronunciation practice.
 
 Songs, lyrics and progress stay in your browser unless you log in or connect Google Drive. No audio is included in this repository.
+
+## First time
+`welcome.js` shows three welcome screens to someone with no progress, account or Drive on the phone, and one-time tips on the first lesson, Karaoke and voucher. The words are in `HI` and `HINTS`. **Me → Settings → Show the welcome again** brings the screens back.
 
 ## Log in
 An optional email and password login keeps words, scores, book progress, shells and vouchers online, and the same on every phone. Songs, favorites and saved song lines are not part of it. The code is `account.js`, and it stays hidden until `config.js` has a Firebase config.

@@ -26,12 +26,11 @@ ${shTabs([['you','For you'],['style','Style'],['wardrobe','Wardrobe']],R.t||'you
 <button class="shRow" data-a="go" data-v="vouchers">${ic('book',28)}<b>My vouchers</b>${vouchers().some(v=>v.s==='new')?`<em>${vouchers().filter(v=>v.s==='new').length}</em>`:''}${ic('right',24)}</button>`;
 const V_TABS=[['new','Available'],['ask','Pending'],['used','Used']];
 V.vouchers=()=>{const on=R.t||'new',l=vouchers().filter(v=>v.s===on).sort((a,b)=>(b.used||b.ask||b.at)-(a.used||a.ask||a.at)),n=k=>vouchers().filter(v=>v.s===k).length;
- return`${shHead('My vouchers','shShop',shPurse())}${shTabs(V_TABS.map(([k,t])=>[k,n(k)?`${t} <i>${n(k)}</i>`:t]),on,'shTab')}<div class="shList">${l.map(voucherCard).join('')||`<div class="shNone"><b>${{new:'No vouchers yet',ask:'Nothing pending',used:'Used vouchers stay here'}[on]}</b>${on==='new'?'<button class="primary" data-a="shShop">See coupons</button>':''}</div>`}</div>
+ return`${shHead('My vouchers','shShop',shPurse())}${shTabs(V_TABS.map(([k,t])=>[k,n(k)?`${t} <i>${n(k)}</i>`:t]),on,'shTab')}${on==='new'&&l.length?tip('use'):''}<div class="shList">${l.map(voucherCard).join('')||`<div class="shNone"><b>${{new:'No vouchers yet',ask:'Nothing pending',used:'Used vouchers stay here'}[on]}</b>${on==='new'?'<button class="primary" data-a="shShop">See coupons</button>':''}</div>`}</div>
 <button class="shRow" data-a="shAlert">${ic('heart',26)}<b>Partner alerts</b><em>${alertUrl()?'On':'Off'}</em>${ic('right',24)}</button>`};
 function voucherCard(v){const c=SHOP.of(v.k),u=v.s==='new'?SHOP.canUse(vouchers(),v.k):{ok:true};
  return`<article class="shVoucher ${v.s}"><div class="shPic">${ticket(v.k)}${v.s==='used'?`<span class="shStamp">Used</span>`:''}</div><div class="shInfo"><h3>${c.name}</h3><b lang="zh-Hant">${c.zh}</b><small>${v.s==='used'?`Used ${shDay(v.used)}`:`Bought ${shDay(v.at)}`}<br>No. ${v.id.toUpperCase()}</small></div>${v.s==='new'?`<div class="shActs"><button class="primary" data-a="shUse" data-id="${v.id}" ${u.ok?'':'disabled'}>${u.ok?'Use it':`Ready ${shBack(u.when)}`}</button></div>`:v.s==='ask'?`<div class="shActs"><button data-a="shUndo" data-id="${v.id}">Not yet</button><button class="primary" data-a="shUsed" data-id="${v.id}">It happened</button></div>`:''}</article>`}
 act.shHome=()=>go('home');act.shShop=()=>go('shop');act.shOpen=()=>go('shop');
-act.shStall=(d,b)=>{if(b.classList.contains('hop'))return;if(calmMotion())return go('shop');b.classList.add('hop');setTimeout(()=>{if(R.v==='home')go('shop')},330)};
 act.shTab=d=>{R.t=d.k;render(true)};
 
 /* ---------- buying ---------- */
