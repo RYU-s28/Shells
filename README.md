@@ -66,6 +66,16 @@ Files stay in the browser, and go to your private Google Drive if it is connecte
 
 The path itself is the `PATH` list in `songs.js`. Stars, shells and quests are in `game.js`.
 
+## Shell Shop
+
+The bag in the header and the stall behind the crab on Home both open it. Shells buy love coupons and things for the crab to wear. The Emergency Hug is always free.
+
+- Prices and limits are the `COUPONS` list in `shoprules.js`. Weeks start on Monday and months on the 1st, both in Taiwan time. A full date day comes back two months after the last one was bought or used
+- A coupon that is kept still counts, so they can't be saved up past the limit
+- Vouchers are in `S.shop` and sync through Drive. If two offline phones both take the last coupon, or spend the same shells, the later unused voucher is given back
+- Partner alerts go to a notification address typed in under My vouchers. It is never in this repo. Without one, the message opens the phone's share sheet
+- `shop.js` is the pages, `shopart.js` the drawings and `WEAR` items, `shop.css` the look. Test: `node tests/shop.test.js`
+
 ## Run it
 There is nothing to build.
 
@@ -75,7 +85,16 @@ npm start
 
 Then open http://localhost:4178. Use Chrome for pronunciation practice.
 
-Songs, lyrics and progress stay in your browser unless you connect Google Drive. No audio is included in this repository.
+Songs, lyrics and progress stay in your browser unless you log in or connect Google Drive. No audio is included in this repository.
+
+## Log in
+An optional email and password login keeps words, scores, book progress, shells and vouchers online, and the same on every phone. Songs, favorites and saved song lines are not part of it. The code is `account.js`, and it stays hidden until `config.js` has a Firebase config.
+
+1. In [Firebase](https://console.firebase.google.com/), create a project. Google Analytics is not needed.
+2. **Authentication → Sign-in method**: turn on **Email/Password**.
+3. **Firestore Database**: create one in production mode. In **Rules**, paste `firestore.rules` and publish. They let each person open only their own progress.
+4. **Project settings → Your apps**: add a **Web app** and copy its `apiKey` and `projectId` into `SHELLS_FIREBASE` in `config.js`. Both are public by design.
+5. Create your accounts in Shells. To keep strangers from making accounts, then turn off **Enable create (sign-up)** in **Authentication → Settings → User actions**.
 
 ## Google Drive sync
 Shells keeps songs, lyrics, cards and progress the same on every device, using a `Shells library` folder in your own Google Drive. Songs you put in that folder yourself show up in the app, matched by name. You can move the folder anywhere in your Drive, and it can stay private.
