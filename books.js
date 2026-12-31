@@ -1,9 +1,9 @@
 'use strict';
 /* Textbooks inside the Learn tab: the book, its lessons, dialogues, reading, speaking and word sheets. Exercises and quizzes are in lesson.js.
-   The app holds no textbook text. A book arrives as a private .shellbook file and stays in this browser, and in the person's own Drive if they sync.
-   A word has one card however many places it shows up in, so a lesson, a song and a saved sentence all share one review schedule. */
+   Bundled books are standalone assets. A word has one card however many places it shows up in, so a lesson, a song and a saved sentence all share one review schedule. */
 let BOOKS=[];
 const bookBy=id=>BOOKS.find(b=>b.id===id),lessonBy=(b,n)=>b?.lessons.find(l=>l.n===+n);
+const lessonId=l=>String(l.id??l.n),vocabId=w=>w;
 /* what was finished, by lesson, part and step: done['1.d1.listen']. Only the first time is kept, so two devices can simply be joined */
 const prog=id=>{const p=(S.books??={})[id]??={};p.on??={};p.done??={};p.fill??={};return p};
 const wons=()=>S.won??={},keptOf=()=>S.kept??={};
@@ -12,7 +12,7 @@ const txt=o=>o.w.join(''),n2=n=>pad(n);
 
 /* ---------- bringing a book in ---------- */
 function checkBook(raw){const b=JSON.parse(raw);if(b?.shellbook!==1||!/^[\w-]{1,60}$/.test(b.id)||!Array.isArray(b.lessons)||!b.lex||typeof b.lex!=='object')throw Error('shape');
- for(const l of b.lessons){l.n=+l.n;if(!l.n||!l.soon&&(!Array.isArray(l.d)||!l.r||!l.s))throw Error('shape')}return b}
+ const ids=new Set();for(const l of b.lessons){l.n=+l.n;l.id=String(l.id??l.n);if(!l.n||!/^[\w-]{1,60}$/.test(l.id)||ids.has(l.id)||!l.soon&&(!Array.isArray(l.d)||!l.r||!l.s))throw Error('shape');ids.add(l.id)}return b}
 const storeBooks=()=>put('books',BOOKS);
 async function takeBook(b){BOOKS=[...BOOKS.filter(x=>x.id!==b.id),b];sentCache.clear();bookWords=null;await storeBooks();try{navigator.storage?.persist?.()}catch{}}
 pickFile.book=async f=>{const file=f[0];if(/\.pdf$/i.test(file.name)||file.type==='application/pdf')return openSheet(`<h2>This is the scanned book</h2><p>Shells can’t find the lessons in a scan by itself. Choose the lesson file that was made from it. Its name ends in <b>.shellbook</b>.</p><button class="primary wide" data-a="close">OK</button>`,'wordSheet');
@@ -20,19 +20,22 @@ pickFile.book=async f=>{const file=f[0];if(/\.pdf$/i.test(file.name)||file.type=
 act.bkRemove=d=>{const b=bookBy(d.b);if(b)openSheet(`<h2>Remove ${esc(b.title)}?</h2><p>Your cards, progress and shells stay. You can import the book again later.</p><div class="grid"><button data-a="close">Keep it</button><button class="danger" data-a="bkGone" data-b="${b.id}">Remove</button></div>`)};
 act.bkGone=async d=>{BOOKS=BOOKS.filter(b=>b.id!==d.b);bookWords=null;prog(d.b).gone=Date.now();await storeBooks();save();close();go('review')};
 const hereBook=id=>{const p=S.books?.[id]||{};return!((p.gone||0)>(p.added||0))};
-/* the person's own Drive carries their book to their other devices */
+/* The person's own Drive can carry imported books to their other devices. */
 syncBooks=async(dir,only)=>{const files=await list(prop('shells','book'));let n=0;for(const f of files){const id=f.appProperties.book,v=+f.appProperties.v||0,mine=bookBy(id);if(!only&&!hereBook(id)){await trash(f.id);continue}if(mine&&(mine.v||0)>=v)continue;try{await takeBook(checkBook(await(await api(`${DRIVE}/files/${clean(f.id)}?alt=media`)).text()));n++}catch(e){if(!tok)throw e}}
  if(!only)for(const b of BOOKS){const f=files.find(x=>x.appProperties.book===b.id);if(f&&(+f.appProperties.v||0)>=(b.v||0))continue;await upload({name:b.title+'.shellbook',appProperties:{shells:'book',book:b.id,v:String(b.v||0)},...(f?{}:{parents:[dir]})},new Blob([JSON.stringify(b)],{type:'application/json'}),f?.id);n++}return n};
-async function openBooks(){try{const l=await get('books');if(Array.isArray(l))BOOKS=l}catch{}}
+async function openBooks(){const saved=await get('books');if(Array.isArray(saved))BOOKS=saved;
+ try{const r=await fetch('assets/books/shidai-1.shellbook',{cache:'no-cache'});if(!r.ok)throw Error(`Bundled book request failed (${r.status}).`);const b=checkBook(await r.text()),mine=bookBy(b.id);if(!mine||JSON.stringify(mine)!==JSON.stringify(b))await takeBook(b)}
+ catch(e){if(!bookBy('shidai-1')){console.error('Could not load the bundled book.',e);toast('The built-in book could not be loaded. Connect to the internet and try again.');return}if(navigator.onLine){console.error('Could not check for bundled book updates.',e);toast('Could not check for book updates. Your saved book is still available.')}}
+}
 {const before=merge;merge=r=>{before(r);
- for(const[id,v]of Object.entries(r.books||{})){if(!/^[\w-]{1,60}$/.test(id)||!v||typeof v!=='object')continue;const p=prog(id),cut=p.reset??={};for(const[n,t]of Object.entries(v.reset||{}))cut[n]=Math.max(cut[n]||0,+t||0);for(const[k,t]of Object.entries(v.done||{}))p.done[k]=Math.min(p.done[k]>(cut[parseInt(k)]||0)?p.done[k]:Infinity,+t>(cut[parseInt(k)]||0)?+t:Infinity);for(const k in p.done)if(!(p.done[k]<Infinity&&p.done[k]>(cut[parseInt(k)]||0)))delete p.done[k];for(const[k,t]of Object.entries(v.on||{}))if(Math.abs(+t||0)>Math.abs(p.on[k]||0))p.on[k]=+t;for(const k of['added','gone','seen'])if((+v[k]||0)>(p[k]||0)){p[k]=+v[k];if(k==='seen'){p.at=v.at;p.pos={...p.pos,...v.pos}}}p.pos={...v.pos,...p.pos};p.fill={...v.fill,...p.fill}}
+ for(const[id,v]of Object.entries(r.books||{})){if(!/^[\w-]{1,60}$/.test(id)||!v||typeof v!=='object')continue;const p=prog(id),cut=p.reset??={};for(const[n,t]of Object.entries(v.reset||{}))cut[n]=Math.max(cut[n]||0,+t||0);for(const[k,t]of Object.entries(v.done||{})){const lid=k.split('.')[0];p.done[k]=Math.min(p.done[k]>(cut[lid]||0)?p.done[k]:Infinity,+t>(cut[lid]||0)?+t:Infinity)}for(const k in p.done){const lid=k.split('.')[0];if(!(p.done[k]<Infinity&&p.done[k]>(cut[lid]||0)))delete p.done[k]}for(const[k,t]of Object.entries(v.on||{}))if(Math.abs(+t||0)>Math.abs(p.on[k]||0))p.on[k]=+t;for(const k of['added','gone','seen'])if((+v[k]||0)>(p[k]||0)){p[k]=+v[k];if(k==='seen'){p.at=v.at;p.pos={...p.pos,...v.pos}}}p.pos={...v.pos,...p.pos};p.fill={...v.fill,...p.fill}}
  for(const[k,n]of Object.entries(r.won||{}))wons()[k]=Math.max(wons()[k]||0,+n||0);
  for(const[k,o]of Object.entries(r.kept||{}))if(o&&(+o.at||0)>(keptOf()[k]?.at||0))keptOf()[k]=o}}
 
 /* ---------- words ---------- */
 let bookWords=null;
 /* the first lesson a word is taught in */
-function whereOf(w){if(!bookWords){bookWords=new Map();for(const b of BOOKS)for(const l of b.lessons)if(!l.soon)for(const s of partsOf(l))for(const x of s.words||[])if(!bookWords.has(x))bookWords.set(x,{b,l,s})}return bookWords.get(w)}
+function whereOf(w){if(!bookWords){bookWords=new Map();for(const b of BOOKS)for(const l of b.lessons)if(!l.soon)for(const s of partsOf(l))for(const x of s.words||[])if(!bookWords.has(vocabId(x)))bookWords.set(vocabId(x),{b,l,s})}return bookWords.get(vocabId(w))}
 const partsOf=l=>[...l.d.map((d,i)=>({k:'d'+(i+1),no:i+1,title:d.title,sub:`Dialogue ${i+1}`,words:d.words,d,steps:[['listen','聽對話','Listen'],['words','學單字','Words'],['gram','學文法','Grammar'],['role','練習','Try a role']]})),
  {k:'r',no:l.d.length+1,title:l.r.zh,en:l.r.en,sub:'Reading',words:l.r.words,steps:[['read','讀短文','Read'],['words','學單字','Words'],['write','寫漢字','Write']]},
  {k:'s',icon:'flagUp',title:l.s.title,sub:'Speaking',steps:[['say','開口說','Speak']]},{k:'v',icon:'tick',title:'Review and earn rewards',sub:'Lesson challenge',steps:[['cards','複習單字','Flashcards'],['quiz','小測驗','Quiz'],['exam','模擬考','Mock exam']]}];
@@ -67,15 +70,15 @@ function placesOf(w){const at=whereOf(w),songs=songsWith(w).slice(0,3),k=Object.
 /* ---------- shells ---------- */
 const WINS={talk:[15,'Dialogue complete'],set:[25,'Vocabulary set mastered'],gram:[20,'Grammar complete'],say:[30,'Speaking challenge finished'],test:[50,'Lesson test passed'],perfect:[100,'Perfect score'],lesson:[100,'Lesson mastered'],book:[500,'Book finished'],day:[10,'Daily review']};
 function win(key,kind){if(wons()[key])return 0;wons()[key]=WINS[kind][0];return WINS[kind][0]}
-const stepDone=(b,l,p,k)=>k==='words'?p.words.every(begun):k==='cards'?wordsIn(l).every(begun):!!prog(b.id).done[`${l.n}.${p.k}.${k}`];
+const stepDone=(b,l,p,k)=>k==='words'?p.words.every(begun):k==='cards'?wordsIn(l).every(begun):!!prog(b.id).done[`${lessonId(l)}.${p.k}.${k}`];
 const allDone=(b,l)=>!l.soon&&partsOf(l).every(p=>p.steps.every(s=>stepDone(b,l,p,s[0])));
 /* gives every reward that is due and not given yet, and says so */
 function checkWins(quiet){let n=0;const why=[],give=(key,k)=>{const x=win(key,k);if(x){n+=x;why.push(WINS[k][1])}};
- for(const b of BOOKS){const d=prog(b.id).done;for(const l of b.lessons){if(l.soon)continue;const at=`${b.id}:${l.n}.`;for(const p of partsOf(l)){if(p.d){if(d[`${l.n}.${p.k}.listen`]&&d[`${l.n}.${p.k}.role`])give(at+p.k+'.talk','talk');if(d[`${l.n}.${p.k}.gram`])give(at+p.k+'.gram','gram')}if(p.words?.every(mastered))give(at+p.k+'.set','set')}
-  if(d[l.n+'.s.say'])give(at+'say','say');if(d[l.n+'.v.pass'])give(at+'test','test');if(d[l.n+'.v.perfect'])give(at+'perfect','perfect');if(allDone(b,l)&&wordsIn(l).every(mastered))give(at+'lesson','lesson')}
+ for(const b of BOOKS){const d=prog(b.id).done;for(const l of b.lessons){if(l.soon)continue;const lid=lessonId(l),at=`${b.id}:${lid}.`;for(const p of partsOf(l)){if(p.d){if(d[`${lid}.${p.k}.listen`]&&d[`${lid}.${p.k}.role`])give(at+p.k+'.talk','talk');if(d[`${lid}.${p.k}.gram`])give(at+p.k+'.gram','gram')}if(p.words?.every(mastered))give(at+p.k+'.set','set')}
+  if(d[lid+'.s.say'])give(at+'say','say');if(d[lid+'.v.pass'])give(at+'test','test');if(d[lid+'.v.perfect'])give(at+'perfect','perfect');if(allDone(b,l)&&wordsIn(l).every(mastered))give(at+'lesson','lesson')}
   if(b.lessons.every(l=>l.soon&&l.note||wons()[`${b.id}:${l.n}.lesson`]))give(b.id+':book','book')}
  if(n){save();if(!quiet)setTimeout(()=>toast(`+${n} shells · ${why.join(', ')}`),350)}return n}
-function finishStep(b,n,k,quiet){const d=prog(b).done,key=n+'.'+k;if(!d[key]){d[key]=Date.now();save()}return checkWins(quiet)}
+function finishStep(b,n,k,quiet){const d=prog(b).done,key=lessonId(lessonBy(bookBy(b),n)||{n})+'.'+k;if(!d[key]){d[key]=Date.now();save()}return checkWins(quiet)}
 {const before=washUp;washUp=()=>{const f=before();const day=win('day:'+today(),'day');f.shells+=day;f.day=day;checkWins();return f}}
 
 /* ---------- saved pages and sentences ---------- */
@@ -129,24 +132,24 @@ const bkHead=(t,a,x='',right='<i></i>',i='chevL',c='')=>`<header class="bkHead $
 act.bkOpen=d=>go('book',{b:d.b});
 const inLesson=(b,l)=>{const w=wordsIn(l),c=w.map(cardFor).filter(Boolean),now=Date.now();return{w,due:c.filter(x=>x.reps&&x.due<=now),fresh:c.filter(x=>!x.reps),left:w.filter(x=>!cardFor(x)&&!S.known.includes(x)),begun:w.filter(begun).length}};
 /* the big button and the bubble of a lesson: put its words with the new cards the first time, then go to the activity she left */
-act.bkBegin=d=>{const b=bookBy(d.b),l=lessonBy(b,d.n),x=resumeAt(b,l);if(!(prog(d.b).on[l.n]>0))act.bkStart(d);exitTo='book';x?act.bkStep({b:b.id,n:l.n,s:x.p.k,k:x.k}):act.bkLesson(d)};
+act.bkBegin=d=>{const b=bookBy(d.b),l=lessonBy(b,d.n),x=resumeAt(b,l);if(!(prog(d.b).on[lessonId(l)]>0))act.bkStart(d);exitTo='book';x?act.bkStep({b:b.id,n:l.n,s:x.p.k,k:x.k}):act.bkLesson(d)};
 /* the controls of an open lesson, all counted from what is saved */
-function lessonDrop(b,l){const x=inLesson(b,l),steps=partsOf(l).flatMap(p=>p.steps.map(s=>stepDone(b,l,p,s[0]))),n=steps.filter(Boolean).length,at=`data-b="${b.id}" data-n="${l.n}"`,fresh=x.w.length-x.begun,due=x.due.length,some=n>0||prog(b.id).on[l.n]>0,rev=Math.min(due,5),learn=Math.min(fresh,newLeft()||S.set.perDay||5);
+function lessonDrop(b,l){const x=inLesson(b,l),steps=partsOf(l).flatMap(p=>p.steps.map(s=>stepDone(b,l,p,s[0]))),n=steps.filter(Boolean).length,at=`data-b="${b.id}" data-n="${l.n}"`,fresh=x.w.length-x.begun,due=x.due.length,some=n>0||prog(b.id).on[lessonId(l)]>0,rev=Math.min(due,5),learn=Math.min(fresh,newLeft()||S.set.perDay||5);
 return`<div class="bkProg">${meter(n/steps.length)}<small>${n}/${steps.length} activities</small></div>${n===steps.length?`<button class="primary bkCta" data-a="bkLesson" ${at}>Explore lesson</button>`:`<button class="primary bkCta" data-a="bkBegin" ${at}>${some?'Continue learning':'Start lesson'}</button><button class="plain bkLook" data-a="bkLesson" ${at}><u>Explore lesson</u></button>`}<div class="bkStat">${ic('cards2',25)}<span>${fresh} new · ${due} due</span><button class="plain" data-a="bkCards" ${at} data-from="book" data-c="${due?rev:learn}">${due?`Review ${rev}`:fresh?`Learn ${learn}`:'Practice'}</button></div>`}
 P.cards2='<rect x="2.500" y="5.500" width="11" height="15" rx="2.400" transform="rotate(-9 8 13)"/><rect x="10" y="3.500" width="11" height="15" rx="2.400" transform="rotate(9 15.500 11)" fill="var(--bg)"/>';
-act.bkMenu=d=>{const b=bookBy(d.b),l=lessonBy(b,d.n),x=`data-b="${b.id}" data-n="${l.n}"`,on=prog(b.id).on[l.n]>0,any=Object.keys(prog(b.id).done).some(k=>parseInt(k)===l.n);
+act.bkMenu=d=>{const b=bookBy(d.b),l=lessonBy(b,d.n),id=lessonId(l),x=`data-b="${b.id}" data-n="${l.n}"`,on=prog(b.id).on[id]>0,any=Object.keys(prog(b.id).done).some(k=>k.startsWith(id+'.'));
 openSheet(`<h2>Lesson ${l.n} · <span lang="zh-Hant">${esc(show(l.zh))}</span></h2>${row('layers','Flashcards','','bkCards',x+' data-from="book"')}${row('lib','Word list',wordsIn(l).length,'bkVocab',x)}${on?row('pause','Pause this lesson','','bkPause',x):''}${any?row('redo','Reset progress','','bkReset',x):''}`,'wordSheet')};
 act.bkReset=d=>openSheet(`<h2>Reset Lesson ${+d.n}?</h2><p>Its dialogues, grammar, reading, speaking and tests go back to not done. Your flashcards, known words and earned shells stay, so word activities you finished stay ticked.</p><div class="grid"><button data-a="close">Cancel</button><button class="danger" data-a="bkResetGo" data-b="${esc(d.b)}" data-n="${+d.n}">Reset</button></div>`,'wordSheet');
-act.bkResetGo=d=>{const p=prog(d.b);for(const k in p.done)if(parseInt(k)===+d.n)delete p.done[k];(p.reset??={})[+d.n]=Date.now();delete p.pos?.[+d.n];dropParts(d.b,d.n);save();close();render(true);toast(`Lesson ${+d.n} is reset.`)};
+act.bkResetGo=d=>{const p=prog(d.b),id=lessonId(lessonBy(bookBy(d.b),d.n)||{n:+d.n});for(const k in p.done)if(k.startsWith(id+'.'))delete p.done[k];(p.reset??={})[id]=Date.now();delete p.pos?.[id];dropParts(d.b,d.n);save();close();render(true);toast(`Lesson ${+d.n} is reset.`)};
 V.book=()=>{const b=bookBy(R.b);if(!b){R={v:'review'};return V.review()}R.open??=atLesson(b).n;const real=b.lessons.filter(l=>!l.soon),fin=real.filter(l=>allDone(b,l)).length,here=atLesson(b),no=b.title.match(/\d+$/)?.[0];
-return bkHead(esc(b.title),'bkShelf','',shellPill(shellCount(),shellCount()+' shells'),'chevL','pill')+`<section class="bkTopper">${ART.banner(true)}<h2>${no?'Book '+no:'Lessons'}</h2><p>${fin} / ${real.length} lessons</p>${meter(fin/real.length)}</section>`+pathOf(b.lessons.map((l,i)=>{const open=R.open===l.n&&!l.soon,done=allDone(b,l),on=prog(b.id).on[l.n]>0,at=l===here&&!done,part=l.soon?0:partOf(b,l),kind=l.soon?'soon':done&&wons()[`${b.id}:${l.n}.lesson`]?'gold':done?'soft':at?'now':on||part?'some':'line';
+return bkHead(esc(b.title),'bkShelf','',shellPill(shellCount(),shellCount()+' shells'),'chevL','pill')+`<section class="bkTopper">${ART.banner(true)}<h2>${no?'Book '+no:'Lessons'}</h2><p>${fin} / ${real.length} lessons</p>${meter(fin/real.length)}</section>`+pathOf(b.lessons.map((l,i)=>{const open=R.open===l.n&&!l.soon,done=allDone(b,l),on=prog(b.id).on[lessonId(l)]>0,at=l===here&&!done,part=l.soon?0:partOf(b,l),kind=l.soon?'soon':done&&wons()[`${b.id}:${lessonId(l)}.lesson`]?'gold':done?'soft':at?'now':on||part?'some':'line';
 return pathStop(i,{kind,ok:kind==='soft',inner:`<b>${n2(l.n)}</b>`,t:l.zh,zh:1,sub:l.en,open,act:`data-a="${l.soon?'bkSoon':'bkFold'}" data-n="${l.n}"`,tag:l.soon?l.note?'Coming later':'Not added yet':'',bub:at?`<button class="bkBub1" data-a="bkBegin" data-b="${b.id}" data-n="${l.n}">${part||on?'Continue':'Start'}${ART.pop()}</button>`:'',
 drop:l.soon?null:lessonDrop(b,l),menu:l.soon?'':`<button class="plain bkDots" data-a="bkMenu" data-b="${b.id}" data-n="${l.n}" aria-label="More for lesson ${l.n}">${ic('more',19)}</button>`})}),'side')+`<button class="plain bkRemove" data-a="bkRemove" data-b="${b.id}">Remove this book</button><div class="bkShore under tall">${ART.home()}</div>`};
 act.bkFold=(d,b)=>{R.open=foldTo(b)?+d.n:0};act.bkSoon=d=>toast(lessonBy(bookBy(R.b),d.n)?.note||'This lesson isn’t in your book file yet.');
 /* starting a lesson puts its words with the new cards. They still come a few at a time */
-act.bkStart=d=>{const b=bookBy(d.b),l=lessonBy(b,d.n);for(const w of wordsIn(l)){const c=cardFor(w);if(c){if(!c.book)Object.assign(c,{book:b.id,les:l.n})}else if(!S.known.includes(w))addBookCard(b,w)}const p=prog(b.id);p.on[l.n]=Date.now();p.at=l.n;p.seen=Date.now();save();checkWins();render(true);toast(`Lesson ${l.n} started. ${S.set.perDay} new words a day.`)};
+act.bkStart=d=>{const b=bookBy(d.b),l=lessonBy(b,d.n);for(const w of wordsIn(l)){const c=cardFor(w);if(c){if(!c.book)Object.assign(c,{book:b.id,les:l.n})}else if(!S.known.includes(w))addBookCard(b,w)}const p=prog(b.id);p.on[lessonId(l)]=Date.now();p.at=l.n;p.seen=Date.now();save();checkWins();render(true);toast(`Lesson ${l.n} started. ${S.set.perDay} new words a day.`)};
 /* words that were studied, or that came from a song, keep their cards */
-act.bkPause=d=>{close();const b=bookBy(d.b),l=lessonBy(b,d.n),w=new Set(wordsIn(l)),n=S.cards.length;S.cards=S.cards.filter(c=>c.reps||c.song||c.star||c.book!==b.id||!w.has(c.zh));prog(b.id).on[l.n]=-Date.now();save();render(true);toast(`Lesson paused. ${n-S.cards.length} new words put away.`)};
+act.bkPause=d=>{close();const b=bookBy(d.b),l=lessonBy(b,d.n),w=new Set(wordsIn(l)),n=S.cards.length;S.cards=S.cards.filter(c=>c.reps||c.song||c.star||c.book!==b.id||!w.has(c.zh));prog(b.id).on[lessonId(l)]=-Date.now();save();render(true);toast(`Lesson paused. ${n-S.cards.length} new words put away.`)};
 act.bkReview=d=>{const x=inLesson(bookBy(d.b),lessonBy(bookBy(d.b),d.n)),q=[...x.due,...x.fresh.slice(0,newLeft())];if(q.length)startCards(q,false,{v:'book',b:d.b,open:+d.n})};
 
 /* ---------- a lesson's path ---------- */
@@ -159,7 +162,7 @@ bub:at?`<button class="bkBub1" data-a="bkStep" data-b="${b.id}" data-n="${l.n}" 
 drop:`<ol class="bkSteps">${p.steps.map(([k,zh,en])=>{const ok=stepDone(b,l,p,k),now=at&&nx.k===k,w=k==='words'?p.words:k==='cards'?wordsIn(l):null;return`<li class="${ok?'ok':''} ${now?'now':''}"><i class="bkDot">${ok?ic('tick',14):''}</i><button data-a="bkStep" data-b="${b.id}" data-n="${l.n}" data-s="${p.k}" data-k="${k}"><b lang="zh-Hant">${zh}</b><small>${en}${w&&!ok?` · ${w.filter(begun).length}/${w.length}`:''}</small>${ok?`<i class="bkTick" aria-label="Done">${ic('tick',16)}</i>`:now?`<i class="bkGo2">${ic('play',15)}</i>`:''}</button></li>`}).join('')}</ol>`})}))}
 <div class="bkMoreOf">${songs.size?`<button class="bkGo" data-a="bkSongs" data-b="${b.id}" data-n="${l.n}">${ic('notes',24)}<span><b>In your songs</b><small>${songs.size} of these words</small></span>${ic('right',22)}</button>`:''}<button class="plain" data-a="bkVocab" data-b="${b.id}" data-n="${l.n}">Word list</button></div><div class="bkShore">${ART.shore()}</div>`};
 act.bkPart=(d,b)=>{R.open=foldTo(b)?d.k:''};
-act.bkStep=d=>{hush();close();const x={b:d.b,n:+d.n,s:d.s},b=bookBy(d.b),l=lessonBy(b,d.n);if(!l||l.soon)return;const p=prog(b.id);p.at=l.n;p.seen=Date.now();(p.pos??={})[l.n]=d.s+'.'+d.k;save.quiet();if(resumePart(x,d.k))return;({listen:()=>go('dialog',{...x,i:-1,heard:[]}),words:()=>act.bkCards({...x,k:'words'}),cards:()=>act.bkCards({...x,s:'',back:'v',k:'cards'}),gram:()=>startDrill('gram',x),role:()=>{go('dialog',{...x,i:-1,heard:[]});act.bkRoles()},read:()=>go('read',{...x,q:0,pick:null}),write:()=>go('ink',x),say:()=>go('speakup',{...x,i:0,said:0}),quiz:()=>startDrill('quiz',x),exam:()=>examDoor(x)})[d.k]?.()};
+act.bkStep=d=>{hush();close();const x={b:d.b,n:+d.n,s:d.s},b=bookBy(d.b),l=lessonBy(b,d.n);if(!l||l.soon)return;const p=prog(b.id);p.at=l.n;p.seen=Date.now();(p.pos??={})[lessonId(l)]=d.s+'.'+d.k;save.quiet();if(resumePart(x,d.k))return;({listen:()=>go('dialog',{...x,i:-1,heard:[]}),words:()=>act.bkCards({...x,k:'words'}),cards:()=>act.bkCards({...x,s:'',back:'v',k:'cards'}),gram:()=>startDrill('gram',x),role:()=>{go('dialog',{...x,i:-1,heard:[]});act.bkRoles()},read:()=>go('read',{...x,q:0,pick:null}),write:()=>go('ink',x),say:()=>go('speakup',{...x,i:0,said:0}),quiz:()=>startDrill('quiz',x),exam:()=>examDoor(x)})[d.k]?.()};
 const toLesson=()=>`data-b="${R.b}" data-n="${R.n}" data-s="${R.s||''}"`;
 act.bkSongs=d=>{const l=lessonBy(bookBy(d.b),d.n),by=new Map();for(const w of wordsIn(l))for(const x of songsWith(w)){const e=by.get(x.s)||{i:x.i,w:[]};e.w.push(w);by.set(x.s,e)}openSheet(`<h2>In your songs</h2><p>Words you learn in a song count here too.</p>${[...by].sort((a,b)=>b[1].w.length-a[1].w.length).map(([s,e])=>`<button class="bkGo" data-a="bkSing" data-id="${s.id}" data-i="${e.i}"><span><b lang="zh-Hant">${esc(show(s.title))}</b><small>${e.w.length} ${e.w.length===1?'word':'words'} · <span lang="zh-Hant">${esc(show(e.w.slice(0,6).join(' ')))}</span></small></span>${ic('right',22)}</button>`).join('')}`,'wordSheet')};
 
@@ -226,7 +229,7 @@ act.bkRate=(d,b)=>{bkSet.rate={.6:.8,.8:1,1:.6}[bkSet.rate]||.8;keepSet();b.text
 
 /* ---------- taking a role ---------- */
 act.bkRoles=()=>{pauseTalk();const b=bookBy(R.b),who=[...new Set(talkLines().map(l=>l.by))];openSheet(`<h2>Who will you be?</h2><p>Shells speaks the other lines. You answer out loud.</p>${who.map(w=>`<button class="bkGo" data-a="bkRole" data-w="${esc(w)}">${face(castOf(b,w))}<span><b lang="zh-Hant">${esc(show(w))}</b><small>${esc(pyIn(b,w))}</small></span>${ic('right',22)}</button>`).join('')}<button class="bkGo" data-a="bkRole" data-w="">${ic('users',30)}<span><b>Practice with me</b><small>Two people, one phone</small></span>${ic('right',22)}</button>`,'wordSheet')};
-act.bkRole=d=>{close();(prog(R.b).pos??={})[R.n]=R.s+'.role';go('role',{b:R.b,n:R.n,s:R.s,me:d.w,i:0,said:0,res:{}});roleTurn()};
+act.bkRole=d=>{close();const l=lessonBy(bookBy(R.b),R.n);(prog(R.b).pos??={})[lessonId(l)]=R.s+'.role';go('role',{b:R.b,n:R.n,s:R.s,me:d.w,i:0,said:0,res:{}});roleTurn()};
 const mineNow=()=>!R.me||talkLines()[R.i]?.by===R.me;
 V.role=()=>{const b=bookBy(R.b),l=lessonBy(b,R.n),p=partBy(l,R.s),lines=p.d.lines,o=lines[R.i],mine=o&&mineNow(),end=R.i>=lines.length;
 return bkHead(R.me?'Try a role':'Practice with me','bkExit','','<i></i>','x')+`<div class="bkBar top"><i style="width:${100*R.i/lines.length}%"></i></div>${flags()}<div class="bkTalk ${bkSet.py?'':'noPy'}">${lines.slice(0,R.i+1).map((x,i)=>{const me=R.me&&x.by===R.me,now=i===R.i,r=R.res[i];return bubble(b,x,i,onLeft(b,lines,x.by),`<div>${!R.me||me&&now?`<em class="bkWho">${R.me?'Your line':esc(show(x.by))}</em>`:''}${me&&now&&R.hid&&!r?'<p class="bkHid">• • •</p>':`<p lang="zh-Hant">${r?.ok?charMarks(x,r.ok):lineHTML(x)}</p>`}${bkSet.en||me&&now?`<small>${esc(x.en)}</small>`:''}</div>`,now?'now':'')}).join('')}</div>

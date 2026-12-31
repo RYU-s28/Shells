@@ -40,9 +40,11 @@ Shells turns dark at 6 PM and light again at 6 AM, by the clock on your device. 
 `srs.js` decides when cards come back, `cards.js` and `cards.css` are the screens. Test the timing with `node tests/srs.test.js`.
 
 ## Books
-**Learn → Books → Import a book** takes a `.shellbook` file: a textbook's lessons, already sorted into dialogues, words, grammar, reading and speaking. A scanned PDF can't be read directly. The file stays in the browser, and goes to your own private Google Drive if it is connected, which also brings it to your other devices.
+The authorized **時代華語 1** book is built into Shells and appears automatically under **Learn → Books**. It is stored as the separate `assets/books/shidai-1.shellbook` asset, cached in the browser and by the service worker for offline learning. Google Drive is not needed to access it. You can still import other `.shellbook` files; a scanned PDF can't be read directly.
 
-**Never add a textbook or a `.shellbook` file to this repo.** It is public, and the books aren't ours to publish. `.gitignore` leaves out `private/`, PDFs and `.shellbook` files.
+The bundled book has the permanent ID `shidai-1`. Each lesson's permanent ID is its explicit `id` in the book file, and each vocabulary ID is its exact Traditional Chinese lexicon headword. Keep those IDs unchanged when editing or replacing the book; lesson numbers and display text can change independently. On app startup Shells checks the bundled asset for content changes and refreshes the cached copy without clearing progress. Progress, cards and rewards remain in Shells' separate user data; bump the book's `v` when publishing an improved edition so Drive copies can also recognize it as newer.
+
+Only include textbooks in this public repository when you own them or have permission to redistribute them publicly. PDFs and private source material remain ignored; `.gitignore` allows only the authorized bundled `.shellbook` asset.
 
 - Starting a lesson adds that lesson's words to your new cards. They still arrive a few a day. **Pause** puts away the ones you haven't studied
 - The book and every lesson are a path of shells. Outline is not started, bright pink with a glow is where you are, pink with a tick is finished, gold with stars is mastered, and the open shell with a pearl is the lesson challenge. Tap a shell and it opens in place, one at a time: finished activities, **Start lesson**, new and due words, and a menu with pause and reset. A reset clears that lesson's activities on every device and keeps cards and shells

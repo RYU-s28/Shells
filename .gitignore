@@ -10,3 +10,4 @@ shells-backup-*.json
 private/
 *.pdf
 *.shellbook
+!assets/books/shidai-1.shellbook

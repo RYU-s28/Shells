@@ -54,7 +54,7 @@ act.exSaid=()=>{R.state='ok';R.said='Nice!';render(true)};act.exSkip=()=>nextIte
 act.exCheck=()=>{const q=R.items[R.i];if(R.state)return nextItem();const ok=isRight(q),yours=q.k==='order'?R.tray.map(i=>q.t[i]).join('')+q.end:q.o[R.pick];if(ok){if(!q.again)R.right++}else{if(!q.again)R.miss.push({q,yours});if(R.kind==='gram')R.items.push({...q,again:1,first:false,...q.k==='order'?{}:mix(q.o,q.a)})}
  if(R.kind==='exam')return nextItem();R.state=ok?'ok':'no';if(q.k==='order'||q.k==='fill'){hush();sayOut(answerOf(q),bkSet.rate)}render(true)};
 function nextItem(){stopRec();hush();Object.assign(R,{i:R.i+1,pick:null,tray:[],state:'',tip:false,said:'',heard:null,rule:false});if(R.i>=R.items.length)endDrill();render();hearItem()}
-function endDrill(){const x=R,score100=Math.round(100*x.right/x.all);let shells=0;if(x.kind==='gram')shells=finishStep(x.b,x.n,x.s+'.gram',true);else{const d=prog(x.b).done;if(score100>=PASS)d[x.n+'.v.pass']??=Date.now();if(score100===100)d[x.n+'.v.perfect']??=Date.now();const best=prog(x.b).best??={},k=x.n+'.'+x.kind;best[k]=Math.max(best[k]||0,score100);save();shells=finishStep(x.b,x.n,'v.'+x.kind,true)}
+function endDrill(){const x=R,score100=Math.round(100*x.right/x.all),lid=lessonId(lessonBy(bookBy(x.b),x.n));let shells=0;if(x.kind==='gram')shells=finishStep(x.b,x.n,x.s+'.gram',true);else{const d=prog(x.b).done;if(score100>=PASS)d[lid+'.v.pass']??=Date.now();if(score100===100)d[lid+'.v.perfect']??=Date.now();const best=prog(x.b).best??={},k=lid+'.'+x.kind;best[k]=Math.max(best[k]||0,score100);save();shells=finishStep(x.b,x.n,'v.'+x.kind,true)}
  x.end={score:score100,shells,secs:Math.round((Date.now()-x.t0)/1000)}}
 function drillEnd(b,l){const e=R.end,gram=R.kind==='gram',cell=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`,parts=['Listening','Vocabulary','Grammar','Reading'].map(p=>[p,R.items.filter(q=>q.part===p).length,R.miss.filter(m=>m.q.part===p).length]).filter(p=>p[1]);
 return bkHead(gram?'Grammar':R.kind==='quiz'?'Quiz':'Mock exam','bkExit','','<i></i>','x')+`<section class="bkHero end"><div class="bkScene">${ART.hero()}</div><h1>${gram?'Grammar done!':e.score===100?'Perfect!':e.score>=PASS?'You passed!':'Good practice'}</h1></section><div class="finGrid">${gram?'':cell(e.score+'%','score')}${cell(`${Math.floor(e.secs/60)}:${pad(e.secs%60)}`,'time')}${cell(`${coin(21)}+${e.shells}`,'shells')}</div>
@@ -65,18 +65,18 @@ act.exAgain=()=>startDrill(R.kind,{b:R.b,n:R.n,s:R.s});
 act.exLeave=()=>act.bkExit();
 
 /* ---------- writing ---------- */
-V.ink=()=>{const l=lessonBy(bookBy(R.b),R.n),c=[...l.write],d=prog(R.b).done,ok=x=>d[`${R.n}.w.${x}`],nx=c.find(x=>!ok(x));
+V.ink=()=>{const l=lessonBy(bookBy(R.b),R.n),lid=lessonId(l),c=[...l.write],d=prog(R.b).done,ok=x=>d[`${lid}.w.${x}`],nx=c.find(x=>!ok(x));
 return bkHead('Writing','bkExit','',pageBtn(R.b,R.n,'r.write','Writing'))+ART.banner(false)+`<h2>Write each one, stroke by stroke</h2><div class="bkInk">${c.map(x=>`<button data-a="bkInk" data-w="${esc(x)}" class="${ok(x)?'ok':''}" lang="zh-Hant">${esc(show(x))}${ok(x)?`<i class="bkTick">${ic('tick',14)}</i>`:''}</button>`).join('')}</div><footer class="bkFoot">${nx?`<button class="primary" data-a="bkInk" data-w="${esc(nx)}">${c.some(ok)?'Keep writing':'Start writing'}</button>${onward(false)}`:onward(true)}</footer>`};
-wroteChar=ch=>{if(R.v!=='ink')return;const l=lessonBy(bookBy(R.b),R.n),x=[...l.write].find(c=>c===ch||show(c)===ch);if(!x)return;const d=prog(R.b).done;d[`${R.n}.w.${x}`]??=Date.now();save();if([...l.write].every(c=>d[`${R.n}.w.${c}`]))finishStep(R.b,R.n,'r.write');
+wroteChar=ch=>{if(R.v!=='ink')return;const l=lessonBy(bookBy(R.b),R.n),lid=lessonId(l),x=[...l.write].find(c=>c===ch||show(c)===ch);if(!x)return;const d=prog(R.b).done;d[`${lid}.w.${x}`]??=Date.now();save();if([...l.write].every(c=>d[`${lid}.w.${c}`]))finishStep(R.b,R.n,'r.write');
  /* the next character comes by itself */
- const me=R,left=[...l.write].find(c=>!d[`${R.n}.w.${c}`]);setTimeout(()=>{if(R!==me||!$('#dlg').open||W?.w!==x)return;left?act.bkInk({w:left}):close()},1300)};
+ const me=R,left=[...l.write].find(c=>!d[`${lid}.w.${c}`]);setTimeout(()=>{if(R!==me||!$('#dlg').open||W?.w!==x)return;left?act.bkInk({w:left}):close()},1300)};
 
 /* ---------- one activity after another ---------- */
 /* where the cross leads: back to the book, or to the lesson's shells when she came from there */
 let exitTo='lesson';
 const lessonSteps=(b,l)=>partsOf(l).flatMap(p=>p.steps.map(s=>({p,k:s[0],key:p.k+'.'+s[0],en:{role:'Roleplay',words:'Vocabulary',say:'Speaking',read:'Reading',write:'Writing'}[s[0]]||s[2],ok:stepDone(b,l,p,s[0])})));
 /* the activity she left, or the next one that isn't finished */
-function resumeAt(b,l){const a=lessonSteps(b,l),i=Math.max(0,a.findIndex(x=>x.key===prog(b.id).pos?.[l.n]));return[...a.slice(i),...a.slice(0,i)].find(x=>!x.ok)||null}
+function resumeAt(b,l){const a=lessonSteps(b,l),i=Math.max(0,a.findIndex(x=>x.key===prog(b.id).pos?.[lessonId(l)]));return[...a.slice(i),...a.slice(0,i)].find(x=>!x.ok)||null}
 /* which activity is on the screen */
 function hereNow(){if(R.v==='session'){const s=R.ret?.study,k=R.ret?.step;return s&&k?{b:s[0],n:s[1],key:k.join('.')}:null}
  const k={dialog:R.s+'.listen',role:R.s+'.role',read:'r.read',ink:'r.write',speakup:'s.say',drill:R.kind==='gram'?R.s+'.gram':'v.'+R.kind}[R.v];return k?{b:R.b,n:R.n,key:k}:null}
@@ -89,16 +89,16 @@ act.bkSayAgain=()=>go('speakup',{b:R.b,n:R.n,s:R.s,i:0,said:0});
 
 /* half of an activity, kept on this device so she goes on where she stopped */
 const PARTS_AT='shells-book-part',partsKept=()=>{try{return JSON.parse(ls(PARTS_AT)||'{}')||{}}catch{return{}}};
-const partKey=h=>`${h.b}:${h.n}.${h.key}`;
+const partKey=h=>{const b=bookBy(h.b),l=lessonBy(b,h.n);return`${h.b}:${l?lessonId(l):h.n}.${h.key}`};
 function keepPart(){const h=R.v!=='session'&&R.v!=='ink'&&hereNow();if(!h)return;const b=bookBy(h.b),l=lessonBy(b,h.n);if(!l)return;const all=partsKept(),k=partKey(h),was=all[k],over={dialog:()=>stepDone(b,l,partBy(l,R.s),'listen'),role:()=>R.i>=talkLines().length,read:()=>R.q>=l.r.q.length,speakup:()=>R.i>=l.s.turns.length,drill:()=>R.end}[R.v](),begun=R.v==='dialog'?R.heard?.length:R.v==='read'?R.q||R.pick!=null:R.v==='drill'?R.i||R.state||R.met!=null:R.i||R.said;
  if(over||!begun){if(!over||!was)return;delete all[k]}else{const{play,hid,...x}=R;all[k]={at:Date.now(),v:b.v||0,r:{...x,spent:R.t0?Date.now()-R.t0:0}};for(const o of Object.keys(all).sort((x,y)=>all[y].at-all[x].at).slice(8))delete all[o]}
  ls(PARTS_AT,JSON.stringify(all))}
-const dropParts=(b,n)=>{const all=partsKept();for(const k in all)if(k.startsWith(`${b}:${+n}.`))delete all[k];ls(PARTS_AT,JSON.stringify(all))};
-function resumePart(x,k){const o=partsKept()[partKey({b:x.b,n:x.n,key:x.s+'.'+k})],b=bookBy(x.b);if(!o?.r||o.v!==(b.v||0)||k!=='exam'&&stepDone(b,lessonBy(b,x.n),partBy(lessonBy(b,x.n),x.s),k))return false;
+const dropParts=(b,n)=>{const all=partsKept(),l=lessonBy(bookBy(b),n),id=l?lessonId(l):String(+n);for(const k in all)if(k.startsWith(`${b}:${id}.`))delete all[k];ls(PARTS_AT,JSON.stringify(all))};
+function resumePart(x,k){const o=partsKept()[partKey({b:x.b,n:x.n,key:x.s+'.'+k})],b=bookBy(x.b);if(!o?.r||k!=='exam'&&stepDone(b,lessonBy(b,x.n),partBy(lessonBy(b,x.n),x.s),k))return false;
  const{v,spent,...r}=o.r;if(v==='dialog')r.i=-1;if(r.t0)r.t0=Date.now()-spent;go(v,r);if(v==='role')roleTurn();if(v==='drill')hearItem();return true}
 
 /* ---------- the end of a lesson ---------- */
-V.lessonEnd=()=>{const b=bookBy(R.b),l=lessonBy(b,R.n);if(!l)return R={v:'review'},V.review();const a=lessonSteps(b,l),left=a.filter(x=>!x.ok),nx=b.lessons.find(x=>x.n>l.n&&!x.soon),w=wordsIn(l),best=prog(b.id).best?.[l.n+'.exam'],at=n=>`data-b="${b.id}" data-n="${n}"`,cell=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
+V.lessonEnd=()=>{const b=bookBy(R.b),l=lessonBy(b,R.n);if(!l)return R={v:'review'},V.review();const a=lessonSteps(b,l),left=a.filter(x=>!x.ok),nx=b.lessons.find(x=>x.n>l.n&&!x.soon),w=wordsIn(l),best=prog(b.id).best?.[lessonId(l)+'.exam'],at=n=>`data-b="${b.id}" data-n="${n}"`,cell=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
 return bkHead('Lesson '+l.n,'bkOpen',at(l.n),'<i></i>','x')+`<section class="bkHero les"><div class="bkScene">${ART.sandy()}</div><h1 lang="zh-Hant" style="--n:${l.zh.length}">${esc(show(l.zh))}</h1><p>${esc(l.en)}</p></section><div class="bkEndAll"><h2>${left.length?'Almost there!':'Lesson complete!'}${ART.pop()}</h2>${left.length?`<p>${left.length} ${left.length===1?'activity':'activities'} left: ${[...new Set(left.map(x=>x.en.toLowerCase()))].join(', ')}</p>`:''}</div>
 <div class="finGrid">${cell(`${a.length-left.length}/${a.length}`,'activities')}${cell(`${w.filter(begun).length}/${w.length}`,'words met')}${best==null?'':cell(best+'%','best exam')}</div>${nx&&!left.length?`<div class="bkNextUpL">${ART.stop('line',`<b>${n2(nx.n)}</b>`)}<span><small>Up next</small><b lang="zh-Hant">${esc(show(nx.zh))}</b><small>${esc(nx.en)}</small></span></div>`:''}
 <footer class="bkFoot">${left.length?`<button class="primary" data-a="bkLeft" ${at(l.n)}>Finish what’s left</button>`:''}${nx?`<button class="${left.length?'plain wide':'primary'}" data-a="bkBegin" ${at(nx.n)}>${allDone(b,nx)?'Go':'Continue'} to Lesson ${nx.n}${ic('right',21)}</button>`:''}<button class="${nx||left.length?'plain wide':'primary'}" data-a="bkOpen" data-b="${b.id}">Back to the book</button><div class="bkShore">${ART.star()}</div></footer>`};
