@@ -6,12 +6,13 @@ function useChecked(s){const x=typeof CHECKED==='object'&&CHECKED.songs[s.remote
  else{let p=0;for(const k of keys){const i=x.findIndex((r,q)=>q>=p&&r[0]===k);pair.push(i);if(i>=0)p=i+1}if(pair.filter(i=>i>=0).length<keys.length*.6)return false}
  /* LRCLIB can time every line to the character; only some lines like that means a person tapped them */
  const exact=s.lines.filter(l=>l.c&&!l.cc).length,byHand=l=>l.own||l.c&&!l.cc&&exact<s.lines.length*.9;
- s.lines.forEach((l,i)=>{const r=x[pair[i]];if(!r||byHand(l))return;const[,t,e,c]=r;l.t=t;l.e=e;delete l.a;delete l.h;if(c&&c.length===[...l.zh].filter(z=>HAN.test(z)).length){l.c=c.map(v=>v/100);l.cc=1;l.h=1}else{delete l.c;delete l.cc}});
+ /* a nudge made in Options stays when only this list is newer */
+ const sh=s.checked&&s.shift||0;s.lines.forEach((l,i)=>{const r=x[pair[i]];if(!r||byHand(l))return;const[,t,e,c,u]=r;l.t=sh?Math.max(0,+(t+sh).toFixed(2)):t;l.e=sh?+(e+sh).toFixed(2):e;delete l.a;delete l.h;if(u)l.u=u.map(v=>v/100);else delete l.u;if(c&&c.length===[...l.zh].filter(z=>HAN.test(z)).length){l.c=c.map(v=>v/100);l.cc=1;l.h=1}else{delete l.c;delete l.cc}});
  /* a line this list doesn't know goes just before the next one it does */
  for(let i=s.lines.length-1;i>=0;i--)if(pair[i]<0&&!byHand(s.lines[i])){const l=s.lines[i],a=s.lines[i-1],b=s.lines[i+1],lo=pair[i-1]>=0?a.t:0,hi=b?.t??lo+4;if(l.t==null||l.t<=lo||l.t>=hi){l.t=+(lo+(hi-lo)*.6).toFixed(2);l.e=null;delete l.c;delete l.cc;delete l.a}}
- s.est=false;delete s.shift;delete s.lrc;s.phrased=true;s.checked=CHECKED.v;s.matched=matchKey(s);return true}
+ s.est=false;if(!sh)delete s.shift;delete s.lrc;s.phrased=true;s.checked=CHECKED.v;s.matched=matchKey(s);return true}
 /* songs saved before this list existed are corrected when Shells opens, new ones as soon as their lyrics arrive */
-{const find=findAudio;findAudio=async()=>{await find();try{let n=0;for(const s of S.songs)if(useChecked(s))n++;if(n)save()}catch{}}}
+{const find=findAudio;findAudio=async()=>{await find();try{let n=0;for(const s of S.songs)if(useChecked(s))n++;if(n)save();getDict().then(()=>{if(fixStray()){save();if(R.v==='karaoke'||R.v==='music')render(true)}}).catch(()=>{})}catch{}}}
 {const apply=applyHit;applyHit=async(s,x)=>{delete s.checked;const ok=await apply(s,x);if(useChecked(s)){await save();return true}return ok}}
 {const merge=mergeTimes;mergeTimes=(s,x,replace)=>{const how=merge(s,x,replace);if(how)delete s.checked;return useChecked(s)?'timed':how}}
 

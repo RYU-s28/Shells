@@ -53,7 +53,7 @@ function mergeTimes(s,x,replace){const L=readHit(x,s),keys=L.map(l=>plainKey(l.z
  const gaps=got.filter(([l])=>l.t!=null).map(([l,h])=>l.t-h.t).sort((a,b)=>a-b),mid=gaps[gaps.length>>1];
  if(!s.est&&gaps.length>=need*.6&&gaps.filter(g=>Math.abs(g-mid)<.4).length>=gaps.length*.8){let n=0;for(const[l,h]of got)if(l.t!=null&&Math.abs(l.t-h.t-mid)<.4&&h.a&&(!l.c||l.cc)){l.a=h.a;n++}if(n)delete s.matched;return n||replace?'kept':null}
  if(!replace&&s.lines.some(l=>l.t!=null))return null;
- for(const[l,h]of got){if(l.c&&!l.cc)continue;l.t=h.t;l.e=h.e;delete l.c;delete l.cc;if(h.c)l.c=h.c;h.a?l.a=h.a:delete l.a}
+ for(const[l,h]of got){if(l.c&&!l.cc)continue;l.t=h.t;l.e=h.e;delete l.c;delete l.cc;delete l.u;if(h.c)l.c=h.c;h.a?l.a=h.a:delete l.a}
  /* lines LRCLIB does not have are spread between their neighbours */
  s.lines.forEach((l,i)=>{if(pair[i]||l.c&&!l.cc)return;const b=s.lines[i-1],k=s.lines.findIndex((o,q)=>q>i&&pair[q]),t0=b?b.e??b.t+2:0,t1=k<0?t0+3*(s.lines.length-i):s.lines[k].t,n=(k<0?s.lines.length:k)-i;l.t=+t0.toFixed(2);l.e=+Math.max(t0+.3,t0+(t1-t0)/n).toFixed(2);delete l.c;delete l.cc;delete l.a});
  s.est=false;s.lrc=true;delete s.matched;return'timed'}

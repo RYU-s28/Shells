@@ -70,7 +70,7 @@ hr{border:0;border-top:1px solid var(--edge)}
 .bubble.right{margin-left:auto;color:#fff;background:#ce1965}.bubble small{display:block;color:inherit}
 .lyword{cursor:pointer;margin:0 2px;border-bottom:2px solid transparent;display:inline-block}
 .u0{border-color:#3285db}.u1{border-color:#ff8a1f}.u2{border-color:#e84387}
-.current .lyword rb,.current .lyword.np{background:linear-gradient(90deg,var(--sung,#eb5a96) var(--p,0%),var(--fg) var(--p,0%));background-clip:text;-webkit-background-clip:text;color:transparent}
+.current .lyword rb,.current .lyo:not(ruby),.current ruby.lyo rb{background:linear-gradient(90deg,var(--sung,#eb5a96) var(--p,0%),var(--fg) var(--p,0%));background-clip:text;-webkit-background-clip:text;color:transparent}
 .vocalRest .lyword{opacity:.75}
 rt{font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--muted)}
 .chart{display:flex;align-items:flex-end;gap:10px;padding:14px 4px 0;text-align:center;font-size:13px}.chart div{flex:1 1 0}
@@ -213,11 +213,11 @@ main[data-v=karaoke]{--mark:#d81560;padding:calc(12px + env(safe-area-inset-top)
 .lyric .num{grid-column:1;grid-row:2;font-size:15px;font-weight:600;color:var(--muted);padding:0;min-height:40px;font-variant-numeric:tabular-nums;justify-content:center}
 .lyric.saved:not(.current)::before{content:'';position:absolute;right:2px;top:50%;width:9px;height:13px;margin-top:-7px;background:var(--mark);clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
 .lyric.current{color:var(--fg);background:var(--soft);padding:6px 0 13px;margin:5px 0;cursor:default}.lyric.current::after{content:'';position:absolute;inset:0 auto 0 0;width:16px;border-left:5px solid var(--mark);border-radius:16px 0 0 16px}
-.current .lx{font-size:clamp(23px,calc((min(100vw,640px) - 122px)/var(--n)),30px);font-weight:900;line-height:1.35}.current .num{color:var(--mark);font-weight:800;font-size:16px;padding-left:5px;align-self:end;margin-bottom:1px}
+.lx{word-break:keep-all}.current .lx{font-size:clamp(23px,calc((min(100vw,640px) - 122px)/var(--n)),30px);font-weight:900;line-height:1.35}.current .num{color:var(--mark);font-weight:800;font-size:16px;padding-left:5px;align-self:end;margin-bottom:1px}
 .lnTop{grid-column:2/4;grid-row:1;display:flex;align-items:center;justify-content:space-between;min-height:34px}#lnRound{display:flex;align-items:center;gap:7px;color:var(--mark);font-size:15px;font-weight:800}#lnMark{min-height:44px;min-width:44px;margin:-6px 3px -6px 0;padding:0;color:var(--fg)}#lnMark[aria-pressed=true]{background:none!important;color:var(--mark)!important}#lnMark[aria-pressed=true] path{fill:currentColor}
 #lineEnglish{grid-column:2;grid-row:3;text-align:center;font-size:15.500px;font-weight:600;line-height:1.35;margin-top:3px;text-wrap:balance}#lineEnglish:empty,.noEn #lineEnglish{display:none}
 .lyric rt{font-size:12.500px;letter-spacing:0;padding:0 1px}.py-off .lyric rt,.py-active .lyric:not(.current) rt{display:none}.current .lyword{margin:0;padding:0 1px}
-.noHl .current .lyword rb{background:none;color:inherit}.learn .current .lyword{--sung:var(--mark)}
+.noHl .current :is(.lyword rb,.lyo,.lyo rb){background:none;color:inherit}.learn .current :is(.lyword,.lyo){--sung:var(--mark)}
 .lnPlay{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 10px}.lnPlay button{width:52px;height:52px;padding:0;background:none;box-shadow:none;color:var(--fg);border-radius:16px}.lnPlay .lnBig{width:74px;height:74px;border-radius:50%;background:#d81560;color:#fff;box-shadow:0 4px 12px #ce196540}.lnPlay .lnBig:active{background:#a81050}.dark .lnPlay .lnBig{box-shadow:none}
 .lnPlay .lnLoop[aria-pressed=true]{background:var(--soft)!important;color:var(--mark)!important}
 .lnTools{display:grid;grid-template-columns:1fr 1.550fr 1.300fr;gap:10px}.lnTools button{min-height:46px;padding:6px 4px;gap:8px;border-radius:14px;box-shadow:none;color:var(--mark);font-size:16px;font-weight:800;white-space:nowrap}

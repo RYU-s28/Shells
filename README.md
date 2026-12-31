@@ -79,6 +79,8 @@ When you open a song without line times, Shells looks it up on LRCLIB by title, 
 
 The Home recordings have checked times for every line and character in `timing.js`, measured from those exact files (`tests/time-songs.js` shows how) and applied by `checked.js`. They replace times made for another copy of the song, except lines you tapped yourself.
 
+Words in other languages are highlighted and scored like the Chinese ones: one step per English word, one per Korean or Japanese syllable. Their times come from `timing.js` where known, otherwise they are spread by syllables between the Chinese characters around them. Lyrics are kept in Traditional; stray Simplified characters are changed when Shells opens or lyrics are added.
+
 How the word highlight is timed in other songs, best first:
 1. **Tapped by you**: choose **Tap each word myself** under **••• → Lyric timing** in Learn. These times are never changed by automatic timing.
 2. **Timed by listening**: a small speech model on your device listens for the lyrics you already have, and characters that sound the same. What it can't make out is filled in from the rhythm. The song file is read directly.

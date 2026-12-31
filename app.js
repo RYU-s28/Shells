@@ -66,7 +66,13 @@ const song=id=>S.songs.find(s=>s.id===id), cardFor=zh=>S.cards.find(c=>c.zh===zh
 
 /* ---------- Chinese: conversion, dictionary, pinyin ---------- */
 const OC=window.OpenCC, s2t=OC.Converter({from:'cn',to:'tw'}), t2s=OC.Converter({from:'tw',to:'cn'});
-function toTrad(text){let simp=0,trad=0;for(const c of text)if(HAN.test(c)){if(s2t(c)!==c)simp++;if(t2s(c)!==c)trad++}return simp>trad?s2t(text):text}
+function toTrad(text){let simp=0,trad=0;for(const c of text)if(HAN.test(c)){if(s2t(c)!==c)simp++;if(t2s(c)!==c)trad++}return tidyTrad(simp>trad?s2t(text):text)}
+/* Traditional lyrics can hold a few stray Simplified characters. One that no Traditional word uses is changed, and so is
+   后 or 里 where only the other form makes a word */
+const tidyTrad=text=>{if(!dictOn)return text;const a=[...text];return a.map((c,i)=>{if(!HAN.test(c))return c;const t=s2t(c);if(!D.has(c))return t!==c&&D.has(t)?t:c;const f={后:'後',里:'裡'}[c];if(!f)return c;const near=x=>D.has((a[i-1]||'')+x)&&!!a[i-1]||D.has(x+(a[i+1]||''))&&!!a[i+1];return near(f)&&!near(c)?f:c}).join('')};
+/* songs saved earlier get the same care once the dictionary is here */
+function fixStray(){let n=0;for(const s of S.songs){const kept=s.matched&&s.matched===matchKey(s);let hit=0;for(const k of['title','artist'])if(s[k]){const z=tidyTrad(s[k]);if(z!==s[k]){s[k]=z;hit++}}
+  for(const l of s.lines||[]){const z=tidyTrad(l.zh);if(z===l.zh)continue;const at=s.saved?.indexOf(l.zh)??-1;if(at>=0)s.saved[at]=z;l.zh=z;hit++}if(hit&&kept)s.matched=matchKey(s);n+=hit}return n}
 /* some Traditional lyrics still have the Simplified 于 */
 const tradLyrics=z=>toTrad(z)===z&&t2s(z)!==z?z.replace(/于/g,'於'):toTrad(z);
 const show=z=>S.set.chars==='s'?t2s(z):z;
@@ -75,6 +81,7 @@ const D=new Map();let dictOn=false;
 function fillDict(text){for(const l of text.split('\n')){const i=l.indexOf('\t');D.set(l.slice(0,i),l.slice(i+1))}segCache.clear();dictOn=true}
 const FIX={'和':['han4','and; with'],'的':['de5','(possessive particle); of'],'了':['le5','(completed action or change)'],'著':['zhe5','(ongoing action)'],'地':['de5','-ly (adverb particle)'],'得':['de5','(links a verb to how it is done)'],'還':['hai2','still; also; yet'],'都':['dou1','all; both'],'沒':['mei2','not; have not'],'為':['wei4','for; because of'],'那':['na4','that; then'],'過':['guo4','to pass; (past experience)'],'要':['yao4','to want; will; must'],'只':['zhi3','only; just'],'個':['ge5','(general measure word)'],'好':['hao3','good; very'],'看':['kan4','to look; to see'],'給':['gei3','to give; for; to'],'說':['shuo1','to say; to speak'],'長':['chang2','long']};
 Object.assign(FIX,{'會':['hui4','can; will; to know how to'],'行':['xing2','to go; OK'],'重':['zhong4','heavy'],'空':['kong1','empty; sky'],'種':['zhong3','kind; type'],'中':['zhong1','middle; in'],'少':['shao3','few; little'],'當':['dang1','when; to be'],'分':['fen1','to divide; minute'],'間':['jian1','between; room'],'轉':['zhuan3','to turn'],'落':['luo4','to fall'],'相':['xiang1','each other'],'與':['yu3','and; with'],'覺':['jue2','to feel'],'樂':['le4','happy'],'不':['bu4','not; no'],'你':['ni3','you'],'我':['wo3','I; me'],'他':['ta1','he; him'],'她':['ta1','she; her'],'是':['shi4','to be'],'在':['zai4','at; in; (doing now)'],'有':['you3','to have; there is'],'就':['jiu4','then; just; right away'],'被':['bei4','by (passive)'],'把':['ba3','(moves the object before the verb)'],'一':['yi1','one; a'],'上':['shang4','on; up'],'下':['xia4','under; down'],'大':['da4','big'],'難':['nan2','difficult'],'倒':['dao4','instead; to pour'],'背':['bei4','back; to memorize'],'教':['jiao1','to teach'],'彈':['tan2','to play (strings); to bounce'],'吧':['ba5','(suggestion particle)'],'嗎':['ma5','(question particle)'],'呢':['ne5','(and…? particle)'],'啊':['a5','(exclamation)']});
+Object.assign(FIX,{'從':['cong2','from; since'],'聽':['ting1','to listen; to hear'],'作':['zuo4','to do; to make'],'強':['qiang2','strong'],'南':['nan2','south'],'更':['geng4','more; even more'],'騎':['qi2','to ride'],'哦':['o2','(oh, I see)'],'誒':['ei2','(hey)'],'熬':['ao2','to endure; to simmer'],'供':['gong4','to offer (at an altar)']});
 const TONES={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù','ü':'ǖǘǚǜ'};
 function syl(s){s=s.toLowerCase().replace(/u:|v/g,'ü');const m=s.match(/^([a-zü]+)([1-5])$/);if(!m)return s;const[,b,t]=m;if(t==='5')return b;
  let i=b.search(/[ae]/);if(i<0)i=b.indexOf('ou');if(i<0)for(let k=b.length-1;k>=0;k--)if(TONES[b[k]]){i=k;break}
@@ -89,6 +96,19 @@ function seg(line){const key=line+S.cards.length;if(segCache.has(key))return seg
   for(let i=n-1;i>=0;i--)for(let L=1;L<=Math.min(6,n-i);L++){const w=c.slice(i,i+L).join('');if(L>1&&!D.has(w)&&!cardSet.has(w))continue;const cost=best[i+L].cost+1+(L===1&&!FIX[w]?.2:0)-(cardSet.has(w)?.3:0);if(!best[i]||cost<best[i].cost)best[i]={cost,L,w}}
   for(let i=0;i<n;i+=best[i].L)out.push({w:best[i].w,han:true})}
  if(segCache.size>2000)segCache.clear();segCache.set(key,out);return out}
+/* A line in the order it is sung. Chinese is one unit per character. English and other languages are one per word, Korean and
+   Japanese one per syllable. n is how many syllables a unit has. Whatever isn't sung, such as brackets, has unit:false */
+const OTHER=/[\p{Script=Hangul}]|[\p{Script=Hiragana}\p{Script=Katakana}]ー?|\d+(?:\.\d+)?(?:°C|℃)?|[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
+const beats=w=>/^[\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(w)?1:Math.max(1,(w.toLowerCase().replace(/['’]/g,'').replace(/([^aeiouyl])e$/,'$1').match(/[aeiouy]+/g)||[]).length);
+/* 105 is sung yì bǎi líng wǔ */
+const numPy=n=>{const d='零一二三四五六七八九',out=[];if(n>9999||n%1)return[];if(!n)return['líng'];let gap=false;for(const[v,u]of[[1000,'千'],[100,'百'],[10,'十'],[1,'']]){const k=Math.floor(n/v)%10;if(!k){gap=out.length>0;continue}if(gap)out.push('零');gap=false;if(!(v===10&&k===1&&!out.length))out.push(d[k]);if(u)out.push(u)}return out.map((c,i)=>c==='一'&&/[百千]/.test(out[i+1]||'')?'yì':look(c).syls[0])};
+function pieces(zh){const han=HAN.test(zh),out=[];for(const x of seg(zh)){if(x.han){const y=look(x.w).syls;out.push({w:x.w,han:true,unit:true,py:y});continue}
+  let at=0;for(const m of x.w.matchAll(OTHER)){if(m.index>at)out.push({w:x.w.slice(at,m.index),unit:false});at=m.index+m[0].length;const num=han&&/^\d/.test(m[0]),py=num?[...numPy(parseFloat(m[0])),.../C|℃/.test(m[0])?['dù']:[]]:[];out.push({w:m[0],unit:true,py,n:py.length||beats(m[0])})}
+  if(at<x.w.length)out.push({w:x.w.slice(at),unit:false})}return out}
+const unitsOf=zh=>pieces(zh).filter(x=>x.unit).flatMap(x=>x.han?[...x.w].map((ch,i)=>({ch,han:true,py:x.py[i]||'',n:1})):[{ch:x.w,py:x.py.join(' '),n:x.n}]);
+/* how wide a piece is, in Chinese characters */
+const wide=x=>x.han?[...x.w].length:x.unit?/^[\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(x.w)?.96:x.w.length*.53+.1:x.w.trim()?x.w.length*.36:.3;
+const lineWide=zh=>pieces(zh).reduce((a,x)=>a+wide(x),0);
 const linePy=z=>seg(z).map(s=>s.han?look(s.w).py:s.w.trim()).filter(Boolean).join(' ');
 const songWords=s=>!s.lines.length?s.words||[]:[...new Set(s.lines.flatMap(l=>seg(l.zh).filter(x=>x.han).map(x=>x.w)))];
 const GRAMMAR=[[/著迷於/,'著迷於 + noun','to be fascinated by something'],[/越.{1,4}越/,'越 A 越 B','the more A, the more B'],[/只要.*就/,'只要 A 就 B','as long as A, then B'],[/一.{1,6}就/,'一 A 就 B','as soon as A, B happens'],[/如果|要是/,'如果 A，(就) B','if A, then B'],[/因為/,'因為 A，所以 B','because A, so B'],[/雖然/,'雖然 A，但是 B','although A, B'],[/不是.*而是/,'不是 A 而是 B','not A but B'],[/除了/,'除了 A (以外)','except for / besides A'],[/連.*(都|也)/,'連 A 都 / 也 …','even A …'],[/從.*到/,'從 A 到 B','from A to B'],[/把/,'把 + object + verb','puts the object before the verb: what is done to it'],[/被/,'被 + doer + verb','passive: done by someone'],[/比(?!賽|較)/,'A 比 B + adjective','A is more … than B'],[/像.*(一樣|似的)?/,'像 A 一樣','like / as if A'],[/正在|在.{1,3}著/,'正在 + verb','doing something right now'],[/還沒/,'還沒 + verb','not yet done'],[/再也不|再也沒/,'再也不 + verb','never again'],[/.得.{1,2}(?!到)/,'verb + 得 + description','how an action is done'],[/不到|得到/,'verb + 得到 / 不到','able / unable to reach the result'],[/讓/,'讓 + person + verb','to let or make someone do something'],[/是.+的$/,'是 … 的','stresses when, where, how or who'],[/.過(?!去|來|程)/,'verb + 過','have done before (experience)'],[/.著(?!迷|急)/,'verb + 著','an ongoing state'],[/了$/,'… 了','a change or completed action'],[/別(?!人|的)/,'別 + verb','don’t …']];
@@ -123,6 +143,16 @@ const endOf=(s,i)=>{const l=s.lines[i],nx=s.lines.slice(i+1).find(x=>x.t!=null);
    with the last one held a little longer. */
 const startsOf=(l,e,N)=>{if(l.c?.length===N)return l.c;const a=(l.a||[]).filter(p=>p[0]<N);if(a[0]?.[0]!==0)a.unshift([0,0]);
  return a.flatMap(([i,t],k)=>{const n=(a[k+1]?.[0]??N)-i,g=Math.max(.02,Math.min(.9,((a[k+1]?.[1]??e-l.t)-t)/(n+.6)));return Array.from({length:n},(_,q)=>t+q*g)})};
+/* When each unit of the line starts, in seconds after the line. Chinese comes from startsOf. The rest is known (l.u), or fits
+   in between by syllables: after the character before it, up to the next character or the end of the line */
+function unitStarts(l,e,U=unitsOf(l.zh)){const H=U.filter(u=>u.han).length,len=e-l.t;if(H===U.length)return startsOf(l,e,H);
+ if(l.u?.length===U.length-H&&(!H||l.c?.length===H)){let h=0,o=0;const r=U.map(u=>u.han?l.c[h++]:l.u[o++]);if(r.every((v,i)=>!i||v>=r[i-1]))return r}
+ const sum=a=>a.reduce((q,u)=>q+u.n,0),W=sum(U);if(!H||!l.c&&!l.a){const g=Math.max(.02,Math.min(.9,len/(W+.4)));let q=0;return U.map(u=>{const t=q*g;q+=u.n;return t})}
+ const hs=startsOf(l,e,H),r=[];let h=0;for(let i=0;i<U.length;){if(U[i].han){r.push(hs[h++]);i++;continue}let j=i;while(j<U.length&&!U[j].han)j++;const run=U.slice(i,j),w=sum(run),q=j<U.length?hs[h]:len;let from,g;
+  if(!h){g=q>.12*w?q/w:.2;from=q-g*w}else{g=Math.max(.01,Math.min(.9,(q-hs[h-1])/(w+1)));from=hs[h-1]+(q-hs[h-1]>g*(w+1)?Math.min(.9,g):g)}
+  for(const u of run){r.push(from);from+=g*u.n}i=j}return r}
+/* how many units have been sung, d seconds into the line: c holds their starts and end is where the line stops */
+const sungIn=(c,end,d)=>{let k=-1;while(k+1<c.length&&c[k+1]<=d)k++;return k<0?-1:k+Math.min(1,(d-c[k])/Math.max(.05,(k+1<c.length?c[k+1]:end)-c[k]))};
 /* how many of the line's N characters have been sung at time t */
 const sungAt=(l,e,t,N)=>{const d=t-l.t,c=startsOf(l,e,N);let k=-1;while(k+1<N&&c[k+1]<=d)k++;return k<0?-1:k+Math.min(1,(d-c[k])/Math.max(.05,(k+1<N?c[k+1]:e-l.t)-c[k]))};
 /* Estimate: find where the voice band is active, then spread syllables over those stretches. */

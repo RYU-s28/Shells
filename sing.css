@@ -23,7 +23,7 @@ html:has(#sing){overflow:hidden}
 .cur .sc b{background:linear-gradient(90deg,var(--sung,var(--pink)) var(--p,0%),var(--ink) var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sc i{position:absolute;left:-60%;right:-60%;bottom:calc(100% + var(--u)*1.500);font:700 calc(var(--u)*var(--ps))/1.2 var(--lat);font-style:normal;color:var(--ink);opacity:0;transition:opacity .3s}.cur .sc i{opacity:1}
 .sl[data-who="1"]{--sung:#0f9c94}
-.sx{padding:0 .12em}
+.sx{padding:0 .12em}.sc.so{width:auto;padding:0 .05em}.so i{left:-1em;right:-1em;white-space:nowrap}
 .sgEn{position:absolute;left:0;right:0;top:calc(var(--u)*118);text-align:center;font:700 calc(var(--u)*12.500)/1.2 var(--lat);color:var(--soft);padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
 .sgWho{position:absolute;left:calc(var(--u)*16);top:calc(var(--u)*-8);font:900 calc(var(--u)*14)/1 var(--lat);color:var(--soft)}
 #sing .sgPill{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + var(--u)*8);z-index:3;background:#fbe3ec;color:var(--lip);border-radius:99px;padding:calc(var(--u)*5) calc(var(--u)*13);font:800 calc(var(--u)*12.500)/1.2 var(--lat);white-space:nowrap;min-height:28px}

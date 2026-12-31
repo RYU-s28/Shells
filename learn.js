@@ -10,10 +10,10 @@ Object.assign(P,{again:'<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h
 /* ---------- the screen ---------- */
 const hanzi=z=>[...z].filter(c=>HAN.test(c)).length;
 /* pinyin gets lighter as a word is learned, when that is turned on */
-const lnRuby=(z,fade)=>seg(z).map(x=>{if(!x.han)return`<span>${esc(x.w)}</span>`;const l=look(x.w),c=cardFor(x.w),g=S.known.includes(x.w)?4:c?stage(c):0,op=fade?[1,.75,.35,0,0][g]:1,u=c?`u${stage(c)===0?0:stage(c)<3?1:2}`:'';
+const lnRuby=(z,fade)=>pieces(z).map(x=>{if(!x.unit)return`<span>${esc(x.w)}</span>`;if(!x.han)return x.py.length?`<ruby class="lyo"><rb>${esc(x.w)}</rb><rt>${esc(x.py.join(' '))}</rt></ruby>`:`<span class="lyo">${esc(x.w)}</span>`;const l=look(x.w),c=cardFor(x.w),g=S.known.includes(x.w)?4:c?stage(c):0,op=fade?[1,.75,.35,0,0][g]:1,u=c?`u${stage(c)===0?0:stage(c)<3?1:2}`:'';
  return`<span class="lyword ${u}" data-a="word" data-w="${esc(x.w)}"><ruby>${[...show(x.w)].map((ch,i)=>`<rb>${esc(ch)}</rb><rt style="opacity:${op}">${esc(l.syls[i]||'')}</rt>`).join('')}</ruby></span>`}).join('');
 const savedLine=(s,l)=>!!s.saved?.includes(l.zh);
-const lnLine=(s,l,i,fade)=>`<div class="lyric ${savedLine(s,l)?'saved':''}" data-a="line" data-i="${i}" style="--n:${Math.max(6,hanzi(l.zh))}"><button class="plain num" data-a="line" data-i="${i}" aria-label="Go to line ${i+1}">${l.t!=null?clock(l.t):i+1}</button><div class="lx">${lnRuby(l.zh,fade)}</div></div>`;
+const lnLine=(s,l,i,fade)=>`<div class="lyric ${savedLine(s,l)?'saved':''}" data-a="line" data-i="${i}" style="--n:${Math.max(6,Math.ceil(lineWide(l.zh)))}"><button class="plain num" data-a="line" data-i="${i}" aria-label="Go to line ${i+1}">${l.t!=null?clock(l.t):i+1}</button><div class="lx">${lnRuby(l.zh,fade)}</div></div>`;
 const lnClass=()=>{const o=LO();return`py-${o.pinyin} ${o.english?'':'noEn'} ${o.marks?'':'noHl'}`};
 V.karaoke=()=>{const s=song(R.id)||(S.last&&song(S.last));if(!s)return`<h1>Learn</h1><div class="box"><h2>Choose a song to learn</h2>${S.songs.map(x=>songRow(x,'learn')).join('')}<button class="primary wide" data-a="go" data-v="import">Import songs</button></div>`;
  R.id=s.id;const can=s.audio&&!R.gone,timed=s.lines.some(l=>l.t!=null),o=LO(),n=s.lines.length;
@@ -59,8 +59,9 @@ function tick(){const s=song(R.id);if(R.v!=='karaoke'||!s)return;raf=requestAnim
   if(held){const l=s.lines[looped],e=endOf(s,looped);if(A.ended||t>=e+.12&&t<e+3)lineOver(s,looped);else if(t<l.t-1||t>=e+3)M.t=l.t}
   else if(LO().shadow&&!loop&&!A.ended&&cur>=0&&cur!==passed&&s.lines[cur].t!=null){const e=endOf(s,cur);if(t>=e-.03&&t<e+.5)lineOver(s,cur)}}
  if(turn)return;const i=held?looped:lineAt(s,t);if(!clip)heardLine(s,i,t);if(i>=0&&i!==cur)setLine(s,i);const tn=$('#tmNow');if(tn&&cur>=0)put(tn,`Line ${cur+1} starts at ${s.lines[cur].t==null?'–':s.lines[cur].t.toFixed(2)+'s'}`);
- const el=$('#lyrics .current');if(!el||i<0)return;const l=s.lines[i],e=endOf(s,i),ws=[...el.querySelectorAll('.lyword')],n=ws.map(w=>[...w.dataset.w].length),pos=sungAt(l,e,t,n.reduce((a,b)=>a+b,0));let a=0;el.classList.toggle('vocalRest',t>e);
- ws.forEach((w,j)=>{w.querySelectorAll('rb').forEach((r,q)=>r.style.setProperty('--p',Math.max(0,Math.min(1,pos-a-q))*100+'%'));a+=n[j]})}
+ const el=$('#lyrics .current');if(!el||i<0)return;const l=s.lines[i],e=endOf(s,i),pos=sungIn(unitStarts(l,e),e-l.t,t-l.t);el.classList.toggle('vocalRest',t>e);
+ /* every character and every word of another language, in the order they are sung */
+ el.querySelectorAll('.lyword rb,.lyo').forEach((r,q)=>r.style.setProperty('--p',Math.max(0,Math.min(1,pos-q))*100+'%'))}
 $('#dlg').addEventListener('close',()=>{if(R.v==='karaoke')setTimeout(scrollLine,30)});
 
 /* ---------- the singer's voice ---------- */
